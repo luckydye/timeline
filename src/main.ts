@@ -101,9 +101,9 @@ function updateMap() {
       const currentTime = new Date(point.timestamp);
       const prevTime = new Date(prevPoint.timestamp);
       const timeDiffMs = currentTime - prevTime;
-      const timeDiffHours = timeDiffMs / (1000 * 60 * 60);
+      const timeDiffHours = timeDiffMs / (1000 * 60 * 30);
 
-      if (timeDiffMs <= 0) return false; // Skip invalid time sequences
+      // if (timeDiffMs <= 0) return false; // Skip invalid time sequences
 
       const distance = calculateDistance(
         prevPoint.lat,

@@ -18,7 +18,9 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": {
+        "connect-src": "ipc: http://ipc.localhost https://home.luckydye.de"
+      }
     }
   },
   "bundle": {
