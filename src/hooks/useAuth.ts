@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { API_CONFIG, getApiUrl, getAuthHeaders } from "../config";
 
 export interface User {
@@ -26,12 +26,21 @@ export const useAuth = (): AuthState & AuthMethods => {
     isAuthenticated: false,
     token: null,
     user: null,
-    isLoading: false,
+    isLoading: true, // Start with loading true to prevent flash
     error: null,
   });
 
+  // Track verification to prevent concurrent calls
+  const verificationInProgress = useRef<boolean>(false);
+
   // Verify if a token is still valid
   const verifyToken = useCallback(async (token: string): Promise<boolean> => {
+    // Prevent concurrent verification calls
+    if (verificationInProgress.current) {
+      return false;
+    }
+
+    verificationInProgress.current = true;
     try {
       // Handle different token formats (JWT vs API Key)
       const isJWT = token.startsWith("eyJ");
@@ -39,9 +48,16 @@ export const useAuth = (): AuthState & AuthMethods => {
         ? getApiUrl(API_CONFIG.ENDPOINTS.ME)
         : getApiUrl(API_CONFIG.ENDPOINTS.ROUTES);
 
+      // Add timeout to prevent hanging on slow networks
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
       const response = await fetch(endpoint, {
         headers: getAuthHeaders(token),
+        signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       if (response.ok) {
         let userData: User = { email: "API Key User" };
@@ -57,15 +73,24 @@ export const useAuth = (): AuthState & AuthMethods => {
           user: userData,
           token,
           error: null,
+          isLoading: false,
         }));
 
         return true;
       }
 
+      // Invalid token, clear it and set loading to false
+      localStorage.removeItem(API_CONFIG.STORAGE.TOKEN_KEY);
+      setState((prev) => ({ ...prev, isLoading: false }));
       return false;
     } catch (error) {
       console.error("Token verification failed:", error);
+      // Clear invalid token and set loading to false
+      localStorage.removeItem(API_CONFIG.STORAGE.TOKEN_KEY);
+      setState((prev) => ({ ...prev, isLoading: false }));
       return false;
+    } finally {
+      verificationInProgress.current = false;
     }
   }, []);
 
@@ -212,6 +237,9 @@ export const useAuth = (): AuthState & AuthMethods => {
     const storedToken = localStorage.getItem(API_CONFIG.STORAGE.TOKEN_KEY);
     if (storedToken) {
       verifyToken(storedToken);
+    } else {
+      // No stored token, set loading to false
+      setState((prev) => ({ ...prev, isLoading: false }));
     }
   }, [verifyToken]);
 

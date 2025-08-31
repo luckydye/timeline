@@ -8,12 +8,12 @@ import "./main.css";
 // Import hooks and components
 import { useAuth } from "./hooks/useAuth";
 import { useLocationData } from "./hooks/useLocationData";
-import { AuthStatus } from "./components/auth/AuthStatus";
-import { AuthModal } from "./components/auth/AuthModal";
-import { MapComponent } from "./components/map/MapComponent";
-import { LocationControls } from "./components/ui/LocationControls";
-import { LoadingOverlay } from "./components/ui/LoadingOverlay";
-import { ErrorMessage } from "./components/ui/ErrorMessage";
+import { AuthStatus } from "./components/AuthStatus";
+import { AuthModal } from "./components/AuthModal";
+import { MapComponent } from "./components/MapComponent";
+import { LocationControls } from "./components/LocationControls";
+import { LoadingOverlay } from "./components/LoadingOverlay";
+import { ErrorMessage } from "./components/ErrorMessage";
 
 /**
  * Main application component for Location History Viewer
@@ -21,6 +21,7 @@ import { ErrorMessage } from "./components/ui/ErrorMessage";
  */
 function LocationHistoryApp() {
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [initialLoad, setInitialLoad] = useState(true);
   const hasLoadedInitialData = useRef(false);
 
   // Authentication hook
@@ -47,14 +48,23 @@ function LocationHistoryApp() {
     clearError: clearDataError,
   } = useLocationData();
 
-  // Show auth modal when authentication is required or user is not authenticated
+  // Handle initial app loading and auth modal visibility
   useEffect(() => {
-    if (!isAuthenticated && !authLoading) {
-      setShowAuthModal(true);
-    } else if (isAuthenticated) {
-      setShowAuthModal(false);
+    // On first load with auth loading, keep initial load state
+    if (initialLoad && authLoading) {
+      return;
     }
-  }, [isAuthenticated, authLoading]);
+
+    // Once auth check is complete, end initial load state
+    if (initialLoad && !authLoading) {
+      setInitialLoad(false);
+    }
+
+    // Show auth modal only after initial load is complete
+    if (!initialLoad && !authLoading) {
+      setShowAuthModal(!isAuthenticated);
+    }
+  }, [isAuthenticated, authLoading, initialLoad]);
 
   // Clear location data when user logs out
   useEffect(() => {
@@ -100,6 +110,18 @@ function LocationHistoryApp() {
     }
   }, [isAuthenticated]);
 
+  // Show initial loading screen during app startup
+  if (initialLoad) {
+    return (
+      <div className="fixed inset-0 bg-gray-50 flex items-center justify-center z-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 text-lg">Loading Location History...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full h-screen">
       {/* Authentication Status */}
@@ -123,10 +145,8 @@ function LocationHistoryApp() {
 
       {/* Loading Overlay */}
       <LoadingOverlay
-        isVisible={authLoading || dataLoading}
-        message={
-          authLoading ? "Authenticating..." : "Loading location history..."
-        }
+        isVisible={dataLoading}
+        message="Loading location history..."
       />
 
       {/* Authentication Modal */}

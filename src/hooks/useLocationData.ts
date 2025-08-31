@@ -166,36 +166,56 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
 export const filterLocationDataForMap = (
   data: LocationPoint[],
 ): LocationPoint[] => {
-  return data
-    .filter((point) => point.lat && point.lng)
-    .filter((point, index, array) => {
-      if (index === 0) return true; // Always keep the first point
+  console.log("filterLocationDataForMap: Input data", {
+    length: data.length,
+    firstPoint: data[0],
+    lastPoint: data[data.length - 1],
+  });
 
-      const prevPoint = array[index - 1];
-      if (!prevPoint) return false;
+  const validCoordinates = data.filter((point) => point.lat && point.lng);
 
-      const currentTime = new Date(point.timestamp);
-      const prevTime = new Date(prevPoint.timestamp);
-      const timeDiffMs = currentTime.getTime() - prevTime.getTime();
-      const timeDiffHours = timeDiffMs / (1000 * 60 * 30);
+  console.log("filterLocationDataForMap: After coordinate validation", {
+    originalLength: data.length,
+    validLength: validCoordinates.length,
+  });
 
-      const distance = calculateDistance(
-        prevPoint.lat,
-        prevPoint.lng,
-        point.lat,
-        point.lng,
-      );
+  const filtered = validCoordinates.filter((point, index, array) => {
+    if (index === 0) return true; // Always keep the first point
 
-      // Filter out points that travel more than 1km in less than an hour
-      if (distance > 500 && timeDiffHours < 0.2) {
-        return false;
-      }
+    const prevPoint = array[index - 1];
+    if (!prevPoint) return false;
 
-      // Filter out points that travel less than 30m in 25min
-      if (distance < 30 && timeDiffMs < 25 * 60 * 1000) {
-        return false;
-      }
+    const currentTime = new Date(point.timestamp);
+    const prevTime = new Date(prevPoint.timestamp);
+    const timeDiffMs = currentTime.getTime() - prevTime.getTime();
+    const timeDiffHours = timeDiffMs / (1000 * 60 * 30);
 
-      return true;
-    });
+    const distance = calculateDistance(
+      prevPoint.lat,
+      prevPoint.lng,
+      point.lat,
+      point.lng,
+    );
+
+    // Filter out points that travel more than 1km in less than an hour
+    if (distance > 500 && timeDiffHours < 0.2) {
+      return false;
+    }
+
+    // Filter out points that travel less than 30m in 25min
+    if (distance < 30 && timeDiffMs < 25 * 60 * 1000) {
+      return false;
+    }
+
+    return true;
+  });
+
+  console.log("filterLocationDataForMap: After filtering", {
+    originalLength: data.length,
+    filteredLength: filtered.length,
+    firstFiltered: filtered[0],
+    lastFiltered: filtered[filtered.length - 1],
+  });
+
+  return filtered;
 };

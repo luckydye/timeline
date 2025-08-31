@@ -95,32 +95,39 @@ export interface UIState {
   selectedDateRange: DateRange | null;
 }
 
-export type AuthMethod = 'login' | 'apikey';
+export type AuthMethod = "login" | "apikey";
 
-export type TokenType = 'jwt' | 'apikey';
+export type TokenType = "jwt" | "apikey";
 
-// Leaflet map types (basic definitions)
-export interface LeafletMap {
-  setView(center: [number, number], zoom: number): LeafletMap;
-  fitBounds(bounds: [[number, number], [number, number]], options?: any): LeafletMap;
-  addLayer(layer: any): LeafletMap;
-  removeLayer(layer: any): LeafletMap;
+// Mapbox GL JS type definitions
+export interface MapboxMap {
+  setCenter(center: [number, number]): MapboxMap;
+  setZoom(zoom: number): MapboxMap;
+  fitBounds(
+    bounds: [[number, number], [number, number]],
+    options?: any,
+  ): MapboxMap;
+  addSource(id: string, source: any): void;
+  addLayer(layer: any): void;
+  removeLayer(id: string): void;
+  removeSource(id: string): void;
+  getSource(id: string): any;
+  isStyleLoaded(): boolean;
+  remove(): void;
 }
 
-export interface LeafletLayerGroup {
-  addLayer(layer: any): LeafletLayerGroup;
-  removeLayer(layer: any): LeafletLayerGroup;
-  clearLayers(): LeafletLayerGroup;
+export interface MapboxGeoJSONSource {
+  setData(data: GeoJSON.Feature | GeoJSON.FeatureCollection): void;
 }
 
 // Event types
 export interface AuthEvent {
-  type: 'login' | 'logout' | 'token_refresh' | 'auth_error';
+  type: "login" | "logout" | "token_refresh" | "auth_error";
   payload?: any;
 }
 
 export interface DataEvent {
-  type: 'data_loaded' | 'data_error' | 'data_filtered';
+  type: "data_loaded" | "data_error" | "data_filtered";
   payload?: {
     count?: number;
     error?: string;
@@ -195,5 +202,5 @@ export type AuthHandler = (method: AuthMethod) => Promise<void>;
 export type DataLoader = (params: RoutesApiParams) => Promise<LocationPoint[]>;
 
 // Constants
-export const AUTH_METHODS = ['login', 'apikey'] as const;
-export const TOKEN_TYPES = ['jwt', 'apikey'] as const;
+export const AUTH_METHODS = ["login", "apikey"] as const;
+export const TOKEN_TYPES = ["jwt", "apikey"] as const;
