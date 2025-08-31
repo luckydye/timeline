@@ -109,8 +109,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     const map = mapRef.current;
     if (!map) return;
 
-    if (map.getSource("path")) return;
-
     // Add a source for the path data
     map.addSource("path", {
       type: "geojson",
@@ -376,14 +374,12 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         appPathSource();
       }
 
-      const source = map.getSource("path") as mapboxgl.GeoJSONSource;
+      const source = map.getSource("path");
 
-      if (source) {
-        source.setData({
-          type: "FeatureCollection",
-          features: [],
-        });
-      }
+      source?.setData({
+        type: "FeatureCollection",
+        features: [],
+      });
 
       console.log(
         "MapComponent: Setting GeoJSON data",

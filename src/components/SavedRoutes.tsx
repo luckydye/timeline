@@ -44,7 +44,6 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
     clearError,
   } = useSavedRoutes();
 
-  const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [editingRoute, setEditingRoute] = useState<SavedRoute | null>(null);
   const [selectedCurrentRoute, setSelectedCurrentRoute] =
     useState<DetectedRoute | null>(null);
@@ -65,7 +64,6 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
         : currentLocationData;
       if (routeData && routeData.length > 0) {
         await saveRoute(saveForm.name, routeData, saveForm.description);
-        setShowSaveDialog(false);
         setSaveForm({ name: "", description: "" });
         setSaveSuccess(`Route "${saveForm.name}" saved successfully!`);
         setTimeout(() => setSaveSuccess(null), 3000); // Clear success message after 3 seconds
@@ -169,53 +167,129 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
   // Handle saving the highlighted route
   const handleSaveHighlightedRoute = () => {
     if (highlightedRoute) {
-      // Check for duplicate routes based on start/end points and distance
-      const isDuplicate = savedRoutes.some((savedRoute) => {
-        const savedLocationData = getRouteLocationData(savedRoute);
-        if (
-          savedLocationData.length === 0 ||
-          highlightedRoute.points.length === 0
-        )
-          return false;
-
-        const savedStart = savedLocationData[0];
-        const savedEnd = savedLocationData[savedLocationData.length - 1];
-        const highlightedStart = highlightedRoute.points[0];
-        const highlightedEnd =
-          highlightedRoute.points[highlightedRoute.points.length - 1];
-
-        // Check if start and end points are very close (within 100m)
-        const startDistance =
-          Math.abs(savedStart.lat - highlightedStart.lat) +
-          Math.abs(savedStart.lng - highlightedStart.lng);
-        const endDistance =
-          Math.abs(savedEnd.lat - highlightedEnd.lat) +
-          Math.abs(savedEnd.lng - highlightedEnd.lng);
-        const distanceDiff = Math.abs(
-          (savedRoute.distance || 0) - highlightedRoute.distance,
-        );
-
-        return (
-          startDistance < 0.001 && endDistance < 0.001 && distanceDiff < 0.5
-        ); // Within 100m and 0.5km
-      });
-
-      if (isDuplicate) {
-        setLocalError("A similar route is already saved");
-        setTimeout(() => setLocalError(null), 3000);
-        return;
-      }
-
       setSaveForm({
         name: generateRouteName(highlightedRoute),
         description: generateRouteDescription(highlightedRoute),
       });
-      setShowSaveDialog(true);
+      handleSaveCurrentRoute();
     }
   };
 
   return (
     <div className={`p-4 space-y-6 ${className}`}>
+      {/* Success Message */}
+      {saveSuccess && (
+        <div className="bg-green-50 border border-green-200 text-green-800 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <svg
+              className="w-4 h-4"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              />
+            </svg>
+            <span>{saveSuccess}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSaveSuccess(null)}
+            className="text-green-600 hover:text-green-800 ml-2"
+            aria-label="Close success message"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* Current Routes Section */}
+      {currentLocationData && currentLocationData.length > 0 && (
+        <CurrentRoutes
+          locationData={currentLocationData}
+          onRouteSelect={handleCurrentRouteSelect}
+          selectedRoute={selectedCurrentRoute}
+        />
+      )}
+
+      {/* Header with Save Button */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Saved Routes</h2>
+          <p className="text-sm text-gray-600">
+            {savedRoutes.length} route{savedRoutes.length !== 1 ? "s" : ""}{" "}
+            saved
+          </p>
+        </div>
+
+        {currentLocationData &&
+          currentLocationData.length > 0 &&
+          !highlightedRoute && (
+            <button
+              type="button"
+              onClick={() => handleSaveCurrentRoute()}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+            >
+              Save Current Route
+            </button>
+          )}
+      </div>
+
+      {/* Error Messages */}
+      {(error || localError) && (
+        <div className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
+          <span>{error || localError}</span>
+          <button
+            type="button"
+            onClick={() => {
+              if (error) clearError();
+              if (localError) setLocalError(null);
+            }}
+            className="text-red-600 hover:text-red-800 ml-2"
+            aria-label="Close error message"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="flex items-center justify-center py-8">
+          <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent"></div>
+          <span className="ml-2 text-sm text-gray-600">Loading routes...</span>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!isLoading && savedRoutes.length === 0 && (
+        <div className="text-center py-8 text-gray-500">
+          <div className="mb-4">
+            <svg
+              className="w-12 h-12 mx-auto text-gray-300"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3v10"
+              />
+            </svg>
+          </div>
+          <p className="text-sm">No saved routes yet</p>
+          <p className="text-xs text-gray-400 mt-1">
+            Load some location data and save your favorite routes
+          </p>
+        </div>
+      )}
+
       {/* Save Highlighted Route Button */}
       {highlightedRoute && (
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 shadow-sm">
@@ -282,119 +356,6 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
               <span>{isLoading ? "Saving..." : "Save Route"}</span>
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Success Message */}
-      {saveSuccess && (
-        <div className="bg-green-50 border border-green-200 text-green-800 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <svg
-              className="w-4 h-4"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span>{saveSuccess}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSaveSuccess(null)}
-            className="text-green-600 hover:text-green-800 ml-2"
-            aria-label="Close success message"
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      {/* Current Routes Section */}
-      {currentLocationData && currentLocationData.length > 0 && (
-        <CurrentRoutes
-          locationData={currentLocationData}
-          onRouteSelect={handleCurrentRouteSelect}
-          selectedRoute={selectedCurrentRoute}
-        />
-      )}
-
-      {/* Header with Save Button */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">Saved Routes</h2>
-          <p className="text-sm text-gray-600">
-            {savedRoutes.length} route{savedRoutes.length !== 1 ? "s" : ""}{" "}
-            saved
-          </p>
-        </div>
-
-        {currentLocationData &&
-          currentLocationData.length > 0 &&
-          !highlightedRoute && (
-            <button
-              type="button"
-              onClick={() => setShowSaveDialog(true)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-            >
-              Save Current Route
-            </button>
-          )}
-      </div>
-
-      {/* Error Messages */}
-      {(error || localError) && (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-lg text-sm flex items-center justify-between">
-          <span>{error || localError}</span>
-          <button
-            type="button"
-            onClick={() => {
-              if (error) clearError();
-              if (localError) setLocalError(null);
-            }}
-            className="text-red-600 hover:text-red-800 ml-2"
-            aria-label="Close error message"
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent"></div>
-          <span className="ml-2 text-sm text-gray-600">Loading routes...</span>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && savedRoutes.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          <div className="mb-4">
-            <svg
-              className="w-12 h-12 mx-auto text-gray-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3v10"
-              />
-            </svg>
-          </div>
-          <p className="text-sm">No saved routes yet</p>
-          <p className="text-xs text-gray-400 mt-1">
-            Load some location data and save your favorite routes
-          </p>
         </div>
       )}
 
