@@ -116,7 +116,23 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     });
     console.log("MapComponent: Added path source");
 
-    // Add a layer to display the path
+    // Add a border layer (wider line underneath)
+    map.addLayer({
+      id: "path-border-layer",
+      type: "line",
+      source: "path",
+      layout: {
+        "line-join": "round",
+        "line-cap": "round",
+      },
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": MAP_CONFIG.PATH_STYLE.width + 4, // Border is 4px wider
+        "line-opacity": MAP_CONFIG.PATH_STYLE.opacity,
+      },
+    });
+
+    // Add the main path layer on top
     map.addLayer({
       id: "path-layer",
       type: "line",
@@ -133,7 +149,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     });
 
     console.log(
-      "MapComponent: Added path layer with style",
+      "MapComponent: Added path layers with border and main style",
       MAP_CONFIG.PATH_STYLE,
     );
   }, []);
