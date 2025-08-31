@@ -12,6 +12,7 @@ import type { LocationPoint } from "../hooks/useLocationData";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
+  position: LocationPoint;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ interface MapComponentProps {
  */
 export const MapComponent: React.FC<MapComponentProps> = ({
   locationData,
+  position,
   className = "w-full h-full",
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);

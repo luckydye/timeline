@@ -22,6 +22,7 @@ import {
   StatsIcon,
   SettingsIcon,
 } from "./components/BottomDrawer";
+import { useLatestPosition } from "./hooks/useLatestPosition.js";
 
 /**
  * Main application component for Location History Viewer
@@ -56,6 +57,9 @@ function LocationHistoryApp() {
     clearData,
     clearError: clearDataError,
   } = useLocationData();
+
+  // Location data hook
+  const { data: positionData, loadPositionData } = useLatestPosition();
 
   // Handle initial app loading and auth modal visibility
   useEffect(() => {
@@ -114,8 +118,21 @@ function LocationHistoryApp() {
       yesterday.setDate(yesterday.getDate() - 1);
       const today = new Date();
       loadLocationData(yesterday, today, token);
+      loadPositionData(token);
     }
-  }, [isAuthenticated, token, loadLocationData]);
+  }, [isAuthenticated, token, loadLocationData, loadPositionData]);
+
+  useEffect(() => {
+    if (token) loadPositionData(token);
+
+    const int = setInterval(() => {
+      if (token) loadPositionData(token);
+    }, 1000 * 10);
+
+    return () => {
+      clearInterval(int);
+    };
+  }, [loadPositionData, token]);
 
   // Reset the initial data flag when user logs out
   useEffect(() => {
@@ -195,6 +212,7 @@ function LocationHistoryApp() {
       <div className="absolute inset-0 z-0">
         <MapComponent
           locationData={locationData}
+          position={positionData}
           settings={mapSettings}
           className="w-full h-full"
         />
