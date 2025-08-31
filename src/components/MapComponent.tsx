@@ -31,6 +31,75 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
 
+  const addAvatarSource = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (map.getSource("avatar")) return;
+
+    // Add a source for the avatar position
+    map.addSource("avatar", {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    });
+    console.log("MapComponent: Added avatar source");
+
+    // Add a layer to display the avatar as a circle
+    map.addLayer({
+      id: "avatar-layer",
+      type: "circle",
+      source: "avatar",
+      paint: {
+        "circle-radius": 8,
+        "circle-color": "#007cbf",
+        "circle-stroke-width": 3,
+        "circle-stroke-color": "#ffffff",
+        "circle-opacity": 1,
+      },
+    });
+
+    console.log("MapComponent: Added avatar layer");
+  }, []);
+
+  const updateAvatarPosition = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || !position) return;
+
+    try {
+      // Create GeoJSON for the avatar position
+      const avatarGeoJSON = {
+        type: "FeatureCollection" as const,
+        features: [
+          {
+            type: "Feature" as const,
+            geometry: {
+              type: "Point" as const,
+              coordinates: [position.lng, position.lat],
+            },
+            properties: {},
+          },
+        ],
+      };
+
+      // Add source if it doesn't exist
+      if (!map.getSource("avatar")) {
+        addAvatarSource();
+      }
+
+      // Update the avatar source with new position
+      const source = map.getSource("avatar") as mapboxgl.GeoJSONSource;
+      if (source) {
+        source.setData(avatarGeoJSON);
+        console.log("MapComponent: Avatar position updated successfully");
+      }
+    } catch (error) {
+      console.error("Failed to update avatar position:", error);
+    }
+  }, [addAvatarSource, position]);
+
   const appPathSource = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -133,6 +202,9 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
   useEffect(() => updateLocationData(), [updateLocationData]);
 
+  // Update avatar position when position changes
+  useEffect(() => updateAvatarPosition(), [updateAvatarPosition]);
+
   // Initialize map on component mount
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -171,6 +243,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
         console.log("MapComponent: Map loaded, adding source and layer");
         updateLocationData();
+        updateAvatarPosition();
       });
 
       // Handle map errors
