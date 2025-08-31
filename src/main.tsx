@@ -8,19 +8,20 @@ import "./main.css";
 // Import hooks and components
 import { useAuth } from "./hooks/useAuth";
 import { useLocationData } from "./hooks/useLocationData";
+import type { LocationPoint } from "./types";
 import { AuthStatus } from "./components/AuthStatus";
 import { AuthModal } from "./components/AuthModal";
 import { MapComponent } from "./components/MapComponent";
 import { LocationControls } from "./components/LocationControls";
 import { LocationStats } from "./components/LocationStats";
-import { MapSettings } from "./components/MapSettings";
+import { SavedRoutes } from "./components/SavedRoutes";
 import { LoadingOverlay } from "./components/LoadingOverlay";
 import { ErrorMessage } from "./components/ErrorMessage";
 import {
   BottomDrawer,
   CalendarIcon,
   StatsIcon,
-  SettingsIcon,
+  RoutesIcon,
 } from "./components/BottomDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 
@@ -31,7 +32,7 @@ import { useLatestPosition } from "./hooks/useLatestPosition.js";
 function LocationHistoryApp() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
-  const [mapSettings, setMapSettings] = useState({});
+  const [mapSettings] = useState({});
   const hasLoadedInitialData = useRef(false);
 
   // Authentication hook
@@ -99,9 +100,14 @@ function LocationHistoryApp() {
     }
   };
 
-  // Handle map settings changes
-  const handleMapSettingChange = (setting: string, value: any) => {
-    setMapSettings((prev) => ({ ...prev, [setting]: value }));
+  // Handle loading a saved route
+  const handleLoadSavedRoute = (routeLocationData: LocationPoint[]) => {
+    // You could extend this to update the map or do other things with the loaded route
+    console.log("Loading saved route with", routeLocationData.length, "points");
+    // For now, we'll just log it. In a full implementation, you might want to:
+    // - Update the map to show this route
+    // - Replace the current location data
+    // - Set date filters based on the route's time range
   };
 
   // Handle authentication modal close
@@ -127,7 +133,7 @@ function LocationHistoryApp() {
 
     const int = setInterval(() => {
       if (token) loadPositionData(token);
-    }, 1000 * 10);
+    }, 1000 * 60);
 
     return () => {
       clearInterval(int);
@@ -192,10 +198,16 @@ function LocationHistoryApp() {
       ),
     },
     {
-      id: "settings",
-      label: "Settings",
-      icon: <SettingsIcon />,
-      component: <MapSettings onSettingChange={handleMapSettingChange} />,
+      id: "routes",
+      label: "Routes",
+      icon: <RoutesIcon />,
+      badge: locationData.length > 0 ? 1 : undefined,
+      component: (
+        <SavedRoutes
+          currentLocationData={locationData}
+          onLoadRoute={handleLoadSavedRoute}
+        />
+      ),
     },
   ];
 
@@ -213,7 +225,6 @@ function LocationHistoryApp() {
         <MapComponent
           locationData={locationData}
           position={positionData}
-          settings={mapSettings}
           className="w-full h-full"
         />
       </div>

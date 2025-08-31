@@ -12,7 +12,7 @@ import type { LocationPoint } from "../hooks/useLocationData";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
-  position: LocationPoint;
+  position?: LocationPoint;
   className?: string;
 }
 

@@ -7,6 +7,16 @@ export interface LocationPoint {
   altitude?: number;
 }
 
+export interface SavedRoute {
+  id: string;
+  name: string;
+  description?: string;
+  locationData: string; // JSON string of LocationPoint[]
+  createdAt: string;
+  distance?: number; // in kilometers
+  duration?: number; // in minutes
+}
+
 export interface RawLocationData {
   last_updated: string;
   attributes: {
