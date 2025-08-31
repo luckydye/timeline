@@ -72,46 +72,38 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
 
   return (
     <div className="p-4 space-y-6 bg-white min-h-0">
-      {/* Status Section */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-4 border border-blue-100">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div
-              className={`w-2 h-2 rounded-full ${isLoading ? "bg-yellow-400 animate-pulse" : "bg-green-400"}`}
-            ></div>
-            <h3 className="text-sm font-semibold text-gray-800">Status</h3>
-          </div>
-        </div>
-        <p className="text-sm text-gray-600 mt-2">
-          {isLoading ? (
-            <span className="flex items-center">
+      {/* Date Range Summary */}
+      {fromDate && toDate && (
+        <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
               <svg
-                className="animate-spin -ml-1 mr-2 h-4 w-4 text-blue-500"
-                xmlns="http://www.w3.org/2000/svg"
+                className="w-4 h-4 text-blue-600"
                 fill="none"
+                stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
                 <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
-              Loading location data...
-            </span>
-          ) : (
-            stats
-          )}
-        </p>
-      </div>
+              <span className="text-sm font-medium text-blue-800">
+                Selected Range
+              </span>
+            </div>
+          </div>
+          <p className="text-sm text-blue-600 mt-1">
+            {Math.ceil(
+              (new Date(toDate).getTime() - new Date(fromDate).getTime()) /
+                (1000 * 60 * 60 * 24),
+            ) + 1}{" "}
+            day(s)
+          </p>
+        </div>
+      )}
 
       {/* Quick Presets */}
       <div className="space-y-3">
@@ -210,39 +202,6 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
             />
           </div>
         </div>
-
-        {/* Date Range Summary */}
-        {fromDate && toDate && (
-          <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <svg
-                  className="w-4 h-4 text-blue-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <span className="text-sm font-medium text-blue-800">
-                  Selected Range
-                </span>
-              </div>
-            </div>
-            <p className="text-sm text-blue-600 mt-1">
-              {Math.ceil(
-                (new Date(toDate).getTime() - new Date(fromDate).getTime()) /
-                  (1000 * 60 * 60 * 24),
-              ) + 1}{" "}
-              day(s)
-            </p>
-          </div>
-        )}
       </div>
 
       {/* Tips */}

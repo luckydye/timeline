@@ -33,7 +33,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
   return (
     <div
       ref={drawerRef}
-      className={`group/blur bottom-0 left-0 pointer-events-none fixed z-50 w-full flex justify-end h-[32px] transition-all px-10`}
+      className={`group/blur bottom-0 left-0 pointer-events-none fixed z-50 w-full flex justify-end h-[32px] transition-all md:px-4`}
     >
       <drawer-track className="block h-full w-full max-w-md translate-y-0 touch-none overflow-visible">
         <div className="pointer-events-auto relative bg-white rounded-t-lg border border-gray-200 shadow-2xl">
@@ -80,7 +80,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
               {/* Tab Content */}
               <div
                 ref={contentRef}
-                className="flex-1 overflow-y-auto overscroll-contain"
+                className="pb-18 flex-1 overflow-y-auto overscroll-contain"
               >
                 {activeTabData?.component}
               </div>

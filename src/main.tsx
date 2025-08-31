@@ -225,19 +225,6 @@ function LocationHistoryApp() {
       )}
 
       {dataError && <ErrorMessage error={dataError} onClose={clearDataError} />}
-
-      {/* Floating Action Elements for Mobile */}
-      {isAuthenticated && locationData.length > 0 && (
-        <div className="fixed top-20 right-4 z-40 space-y-2">
-          {/* Quick Stats Mini Card */}
-          <div className="bg-white/90 backdrop-blur-sm rounded-xl p-3 shadow-lg border border-gray-200/50 max-w-[140px]">
-            <div className="text-xs text-gray-600">Total Points</div>
-            <div className="text-lg font-bold text-gray-800">
-              {locationData.length.toLocaleString()}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

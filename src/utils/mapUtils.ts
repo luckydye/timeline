@@ -37,7 +37,7 @@ export const MAP_CONFIG = {
   // Padding for fit bounds
   FIT_BOUNDS_PADDING: 50,
   // Animation options
-  ANIMATION_DURATION: 1000,
+  ANIMATION_DURATION: 500,
 };
 
 // Type definitions for Mapbox objects

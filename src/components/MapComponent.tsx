@@ -111,7 +111,10 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       source.setData(geoJSONData);
 
       // Fit the map to show all data points
-      const coordinates = geoJSONData?.features[0]?.geometry?.coordinates || [];
+      const coordinates =
+        geoJSONData?.features.flatMap((feat) => {
+          return feat.geometry?.coordinates;
+        }) || [];
       const bounds = calculateBounds(coordinates);
       console.log("MapComponent: Calculated bounds", bounds);
 

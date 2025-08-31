@@ -21,7 +21,7 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
   }
 
   return (
-    <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-between">
+    <div className="fixed top-12 left-4 right-4 z-50 flex items-center justify-between">
       {/* Status Info */}
       <div className="flex items-center space-x-2 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-lg border border-gray-200/50">
         <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
