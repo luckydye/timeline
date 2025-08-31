@@ -46,21 +46,67 @@ export interface MapboxMap extends mapboxgl.Map {}
 export interface MapboxSource extends mapboxgl.GeoJSONSource {}
 
 // Helper function to create GeoJSON from location points
-export function createPathGeoJSON(
-  filteredData,
-): GeoJSON.Feature<GeoJSON.LineString> {
-  const coordinates = filteredData.map((point: any) => [point.lng, point.lat]);
+export function createPathGeoJSON(filteredData: LocationPoint[]) {
+  if (filteredData.length === 0) {
+    return {
+      type: "FeatureCollection" as const,
+      features: [],
+    };
+  }
 
-  const geoJSON = {
-    type: "Feature" as const,
-    properties: {},
-    geometry: {
-      type: "LineString" as const,
-      coordinates: coordinates, // Mapbox expects [longitude, latitude] format
-    },
+  const features: any[] = [];
+  let currentSegment: LocationPoint[] = [filteredData[0]];
+  const timeThresholdMs = 30 * 60 * 1000; // 30 minutes in milliseconds
+
+  for (let i = 1; i < filteredData.length; i++) {
+    const currentPoint = filteredData[i];
+    const previousPoint = filteredData[i - 1];
+
+    const currentTime = new Date(currentPoint.timestamp).getTime();
+    const previousTime = new Date(previousPoint.timestamp).getTime();
+    const timeDiff = currentTime - previousTime;
+
+    if (timeDiff > timeThresholdMs) {
+      // Create a LineString for the current segment if it has at least 2 points
+      if (currentSegment.length >= 2) {
+        const coordinates = currentSegment.map((point) => [
+          point.lng,
+          point.lat,
+        ]);
+        features.push({
+          type: "Feature" as const,
+          properties: {},
+          geometry: {
+            type: "LineString" as const,
+            coordinates: coordinates, // Mapbox expects [longitude, latitude] format
+          },
+        });
+      }
+      // Start a new segment
+      currentSegment = [currentPoint];
+    } else {
+      // Add point to current segment
+      currentSegment.push(currentPoint);
+    }
+  }
+
+  // Add the final segment if it has at least 2 points
+  if (currentSegment.length >= 2) {
+    const coordinates = currentSegment.map((point) => [point.lng, point.lat]);
+    features.push({
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "LineString" as const,
+        coordinates: coordinates,
+      },
+    });
+  }
+
+  return {
+    type: "FeatureCollection" as const,
+    features: features,
   };
-
-  return geoJSON;
 }
 
 // Helper function to calculate bounds for an array of coordinates
@@ -109,12 +155,12 @@ export const filterLocationDataForMap = (
     const timeDiffMs = currentTime.getTime() - prevTime.getTime();
     const timeDiffHours = timeDiffMs / (1000 * 60 * 30);
 
-    // const distance = calculateDistance(
-    //   prevPoint.lat,
-    //   prevPoint.lng,
-    //   point.lat,
-    //   point.lng,
-    // );
+    const distance = calculateDistance(
+      prevPoint.lat,
+      prevPoint.lng,
+      point.lat,
+      point.lng,
+    );
 
     // Filter out points that travel more than 1km in less than an hour
     if (timeDiffHours > 0.5) {

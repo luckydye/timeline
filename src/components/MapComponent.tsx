@@ -87,8 +87,8 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       }
 
       // Create GeoJSON for the path
-      const pathGeoJSON = createPathGeoJSON(filteredData);
-      console.log("MapComponent: Created path GeoJSON", pathGeoJSON);
+      const geoJSONData = createPathGeoJSON(filteredData);
+      console.log("MapComponent: Created path GeoJSON", geoJSONData);
 
       // Update the source with new data
       if (!map.getSource("path")) {
@@ -104,10 +104,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         });
       }
 
-      const geoJSONData = {
-        type: "FeatureCollection" as const,
-        features: [pathGeoJSON],
-      };
       console.log(
         "MapComponent: Setting GeoJSON data",
         JSON.stringify(geoJSONData),
