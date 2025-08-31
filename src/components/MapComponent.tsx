@@ -7,13 +7,17 @@ import {
   createPathGeoJSON,
   calculateBounds,
   filterLocationDataForMap,
+  createRouteGeoJSON,
 } from "../utils/mapUtils";
 import type { LocationPoint } from "../hooks/useLocationData";
+import type { DetectedRoute } from "../utils/routeUtils";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
   position?: LocationPoint;
+  highlightedRoute?: DetectedRoute | null;
   className?: string;
+  settings?: any;
 }
 
 /**
@@ -26,6 +30,7 @@ interface MapComponentProps {
 export const MapComponent: React.FC<MapComponentProps> = ({
   locationData,
   position,
+  highlightedRoute,
   className = "w-full h-full",
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -144,7 +149,12 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       paint: {
         "line-color": MAP_CONFIG.PATH_STYLE.color,
         "line-width": MAP_CONFIG.PATH_STYLE.width,
-        "line-opacity": MAP_CONFIG.PATH_STYLE.opacity,
+        "line-opacity": [
+          "case",
+          ["!=", ["get", "highlighted"], null],
+          0.3, // More subtle when route is highlighted
+          MAP_CONFIG.PATH_STYLE.opacity,
+        ],
       },
     });
 
@@ -153,6 +163,190 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       MAP_CONFIG.PATH_STYLE,
     );
   }, []);
+
+  const addHighlightedRouteSource = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (map.getSource("highlighted-route")) return;
+
+    // Add a source for the highlighted route
+    map.addSource("highlighted-route", {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    });
+    console.log("MapComponent: Added highlighted route source");
+
+    // Add a border layer for the highlighted route (wider line underneath)
+    map.addLayer({
+      id: "highlighted-route-border-layer",
+      type: "line",
+      source: "highlighted-route",
+      layout: {
+        "line-join": "round",
+        "line-cap": "round",
+      },
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": MAP_CONFIG.HIGHLIGHTED_ROUTE_STYLE.borderWidth,
+        "line-opacity": MAP_CONFIG.HIGHLIGHTED_ROUTE_STYLE.borderOpacity,
+      },
+    });
+
+    // Add the main highlighted route layer on top
+    map.addLayer({
+      id: "highlighted-route-layer",
+      type: "line",
+      source: "highlighted-route",
+      layout: {
+        "line-join": "round",
+        "line-cap": "round",
+      },
+      paint: {
+        "line-color": ["get", "color"], // Use color from feature properties
+        "line-width": MAP_CONFIG.HIGHLIGHTED_ROUTE_STYLE.width,
+        "line-opacity": MAP_CONFIG.HIGHLIGHTED_ROUTE_STYLE.opacity,
+        "line-blur": MAP_CONFIG.HIGHLIGHTED_ROUTE_STYLE.blur,
+      },
+    });
+
+    // Add source for route markers (start/end points)
+    map.addSource("route-markers", {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    });
+
+    // Add layer for start marker
+    map.addLayer({
+      id: "route-start-marker",
+      type: "circle",
+      source: "route-markers",
+      filter: ["==", ["get", "type"], "start"],
+      paint: {
+        "circle-radius": MAP_CONFIG.MARKER_STYLE.radius,
+        "circle-color": MAP_CONFIG.MARKER_STYLE.startColor,
+        "circle-stroke-width": MAP_CONFIG.MARKER_STYLE.strokeWidth,
+        "circle-stroke-color": MAP_CONFIG.MARKER_STYLE.strokeColor,
+        "circle-opacity": 1,
+      },
+    });
+
+    // Add layer for end marker
+    map.addLayer({
+      id: "route-end-marker",
+      type: "circle",
+      source: "route-markers",
+      filter: ["==", ["get", "type"], "end"],
+      paint: {
+        "circle-radius": MAP_CONFIG.MARKER_STYLE.radius,
+        "circle-color": MAP_CONFIG.MARKER_STYLE.endColor,
+        "circle-stroke-width": MAP_CONFIG.MARKER_STYLE.strokeWidth,
+        "circle-stroke-color": MAP_CONFIG.MARKER_STYLE.strokeColor,
+        "circle-opacity": 1,
+      },
+    });
+
+    console.log("MapComponent: Added highlighted route layers and markers");
+  }, []);
+
+  const updateHighlightedRoute = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    try {
+      // Add source if it doesn't exist
+      if (!map.getSource("highlighted-route")) {
+        addHighlightedRouteSource();
+      }
+
+      const source = map.getSource(
+        "highlighted-route",
+      ) as mapboxgl.GeoJSONSource;
+      const markerSource = map.getSource(
+        "route-markers",
+      ) as mapboxgl.GeoJSONSource;
+
+      if (!source) return;
+
+      if (!highlightedRoute) {
+        // Clear highlighted route and markers
+        source.setData({
+          type: "FeatureCollection",
+          features: [],
+        });
+        if (markerSource) {
+          markerSource.setData({
+            type: "FeatureCollection",
+            features: [],
+          });
+        }
+        console.log("MapComponent: Cleared highlighted route and markers");
+        return;
+      }
+
+      // Create GeoJSON for the highlighted route
+      const geoJSONData = createRouteGeoJSON(highlightedRoute);
+
+      source.setData(geoJSONData);
+
+      // Add start and end markers
+      if (markerSource && highlightedRoute.points.length >= 2) {
+        const startPoint = highlightedRoute.points[0];
+        const endPoint =
+          highlightedRoute.points[highlightedRoute.points.length - 1];
+
+        const markerData = {
+          type: "FeatureCollection" as const,
+          features: [
+            {
+              type: "Feature" as const,
+              properties: { type: "start", routeId: highlightedRoute.id },
+              geometry: {
+                type: "Point" as const,
+                coordinates: [startPoint.lng, startPoint.lat],
+              },
+            },
+            {
+              type: "Feature" as const,
+              properties: { type: "end", routeId: highlightedRoute.id },
+              geometry: {
+                type: "Point" as const,
+                coordinates: [endPoint.lng, endPoint.lat],
+              },
+            },
+          ],
+        };
+
+        markerSource.setData(markerData);
+      }
+
+      // Fit the map to show the highlighted route
+      if (geoJSONData.features.length > 0) {
+        const coordinates = geoJSONData.features[0].geometry.coordinates as [
+          number,
+          number,
+        ][];
+        const bounds = calculateBounds(coordinates);
+        map.fitBounds(bounds, {
+          padding: MAP_CONFIG.FIT_BOUNDS_PADDING + 30, // Extra padding for highlighted route
+          duration: MAP_CONFIG.HIGHLIGHT_ANIMATION_DURATION,
+        });
+      }
+
+      console.log(
+        "MapComponent: Updated highlighted route",
+        highlightedRoute.id,
+      );
+    } catch (error) {
+      console.error("Failed to update highlighted route:", error);
+    }
+  }, [addHighlightedRouteSource, highlightedRoute]);
 
   const updateLocationData = useCallback(() => {
     const map = mapRef.current;
@@ -195,28 +389,46 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         "MapComponent: Setting GeoJSON data",
         JSON.stringify(geoJSONData),
       );
-      source.setData(geoJSONData);
 
-      // Fit the map to show all data points
-      const coordinates =
-        geoJSONData?.features.flatMap((feat) => {
-          return feat.geometry?.coordinates;
-        }) || [];
-      const bounds = calculateBounds(coordinates);
-      console.log("MapComponent: Calculated bounds", bounds);
+      // Add highlighted property to features to control opacity
+      const enhancedGeoJSONData = {
+        ...geoJSONData,
+        features: geoJSONData.features.map((feature) => ({
+          ...feature,
+          properties: {
+            ...feature.properties,
+            highlighted: highlightedRoute ? "no" : null,
+          },
+        })),
+      };
 
-      map.fitBounds(bounds, {
-        padding: MAP_CONFIG.FIT_BOUNDS_PADDING,
-        duration: MAP_CONFIG.ANIMATION_DURATION,
-      });
+      source.setData(enhancedGeoJSONData);
+
+      // Only fit bounds if no highlighted route is selected
+      if (!highlightedRoute) {
+        const coordinates =
+          geoJSONData?.features.flatMap((feat) => {
+            return feat.geometry?.coordinates;
+          }) || [];
+        const bounds = calculateBounds(coordinates);
+        console.log("MapComponent: Calculated bounds", bounds);
+
+        map.fitBounds(bounds, {
+          padding: MAP_CONFIG.FIT_BOUNDS_PADDING,
+          duration: MAP_CONFIG.ANIMATION_DURATION,
+        });
+      }
 
       console.log("MapComponent: Path updated successfully");
     } catch (error) {
       console.error("Failed to update map with location data:", error);
     }
-  }, [appPathSource, locationData]);
+  }, [appPathSource, locationData, highlightedRoute]);
 
   useEffect(() => updateLocationData(), [updateLocationData]);
+
+  // Update highlighted route when it changes
+  useEffect(() => updateHighlightedRoute(), [updateHighlightedRoute]);
 
   // Update avatar position when position changes
   useEffect(() => updateAvatarPosition(), [updateAvatarPosition]);
@@ -259,6 +471,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
         console.log("MapComponent: Map loaded, adding source and layer");
         updateLocationData();
+        updateHighlightedRoute();
         updateAvatarPosition();
       });
 

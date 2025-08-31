@@ -1,4 +1,5 @@
 import type { LocationPoint } from "../hooks";
+import type { DetectedRoute } from "./routeUtils";
 
 // Helper function to calculate distance between two points in meters
 export function calculateDistance(
@@ -34,10 +35,27 @@ export const MAP_CONFIG = {
     width: 4,
     opacity: 1,
   },
+  // Highlighted route style
+  HIGHLIGHTED_ROUTE_STYLE: {
+    borderWidth: 10,
+    width: 7,
+    opacity: 1,
+    borderOpacity: 0.95,
+    blur: 0.5,
+  },
+  // Marker style for route start/end points
+  MARKER_STYLE: {
+    radius: 8,
+    strokeWidth: 3,
+    strokeColor: "#ffffff",
+    startColor: "#22c55e", // Green
+    endColor: "#ef4444", // Red
+  },
   // Padding for fit bounds
   FIT_BOUNDS_PADDING: 50,
   // Animation options
   ANIMATION_DURATION: 500,
+  HIGHLIGHT_ANIMATION_DURATION: 750,
 };
 
 // Type definitions for Mapbox objects
@@ -170,3 +188,35 @@ export const filterLocationDataForMap = (
     return true;
   });
 };
+
+// Helper function to create GeoJSON from a DetectedRoute
+export function createRouteGeoJSON(route: DetectedRoute) {
+  if (!route || route.points.length === 0) {
+    return {
+      type: "FeatureCollection" as const,
+      features: [],
+    };
+  }
+
+  const coordinates = route.points.map((point) => [point.lng, point.lat]);
+
+  return {
+    type: "FeatureCollection" as const,
+    features: [
+      {
+        type: "Feature" as const,
+        properties: {
+          color: route.color,
+          routeId: route.id,
+          distance: route.distance,
+          duration: route.duration,
+          averageSpeed: route.averageSpeed,
+        },
+        geometry: {
+          type: "LineString" as const,
+          coordinates: coordinates,
+        },
+      },
+    ],
+  };
+}

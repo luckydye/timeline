@@ -85,7 +85,7 @@ export class DrawerTrack extends Track {
     this.scrollContainer = this.querySelector("[data-scroll-container]");
     this.acceleration.mul(0.25);
     this.inputForce.mul(0.125);
-    this.setTarget([0, Math.min(window.innerHeight - 32 - 100, 800)], ease);
+    this.setTarget([0, window.innerHeight - 32 - 100], ease);
   }
 
   minimize(ease: Easing = "linear") {

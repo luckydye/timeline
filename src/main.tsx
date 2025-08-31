@@ -9,6 +9,7 @@ import "./main.css";
 import { useAuth } from "./hooks/useAuth";
 import { useLocationData } from "./hooks/useLocationData";
 import type { LocationPoint } from "./types";
+import type { DetectedRoute } from "./utils/routeUtils";
 import { AuthStatus } from "./components/AuthStatus";
 import { AuthModal } from "./components/AuthModal";
 import { MapComponent } from "./components/MapComponent";
@@ -33,6 +34,8 @@ function LocationHistoryApp() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
   const [mapSettings] = useState({});
+  const [highlightedRoute, setHighlightedRoute] =
+    useState<DetectedRoute | null>(null);
   const hasLoadedInitialData = useRef(false);
 
   // Authentication hook
@@ -108,6 +111,13 @@ function LocationHistoryApp() {
     // - Update the map to show this route
     // - Replace the current location data
     // - Set date filters based on the route's time range
+  };
+
+  // Handle route highlighting
+  const handleRouteHighlight = (route: DetectedRoute | null) => {
+    setHighlightedRoute(route);
+    console.log("Highlighting route:", route?.id || "none");
+    // You could extend this to update the map to highlight the specific route
   };
 
   // Handle authentication modal close
@@ -205,7 +215,9 @@ function LocationHistoryApp() {
       component: (
         <SavedRoutes
           currentLocationData={locationData}
+          highlightedRoute={highlightedRoute}
           onLoadRoute={handleLoadSavedRoute}
+          onRouteHighlight={handleRouteHighlight}
         />
       ),
     },
@@ -225,6 +237,8 @@ function LocationHistoryApp() {
         <MapComponent
           locationData={locationData}
           position={positionData}
+          highlightedRoute={highlightedRoute}
+          settings={mapSettings}
           className="w-full h-full"
         />
       </div>
