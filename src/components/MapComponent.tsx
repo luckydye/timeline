@@ -2,12 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type mapboxgl from "mapbox-gl";
 import mapboxglLibrary from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { filterLocationDataForMap } from "../hooks/useLocationData";
 import {
   MAP_CONFIG,
   createPathGeoJSON,
-  convertToMapboxCoordinates,
   calculateBounds,
+  filterLocationDataForMap,
 } from "../utils/mapUtils";
 import type { LocationPoint } from "../hooks/useLocationData";
 
@@ -87,16 +86,8 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         return;
       }
 
-      // Convert coordinates to Mapbox format [longitude, latitude]
-      const coordinates = convertToMapboxCoordinates(filteredData);
-      console.log("MapComponent: Converted coordinates", {
-        coordinatesLength: coordinates.length,
-        firstCoord: coordinates[0],
-        lastCoord: coordinates[coordinates.length - 1],
-      });
-
       // Create GeoJSON for the path
-      const pathGeoJSON = createPathGeoJSON(coordinates);
+      const pathGeoJSON = createPathGeoJSON(filteredData);
       console.log("MapComponent: Created path GeoJSON", pathGeoJSON);
 
       // Update the source with new data
@@ -117,10 +108,14 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         type: "FeatureCollection" as const,
         features: [pathGeoJSON],
       };
-      console.log("MapComponent: Setting GeoJSON data", geoJSONData);
+      console.log(
+        "MapComponent: Setting GeoJSON data",
+        JSON.stringify(geoJSONData),
+      );
       source.setData(geoJSONData);
 
       // Fit the map to show all data points
+      const coordinates = geoJSONData?.features[0]?.geometry?.coordinates || [];
       const bounds = calculateBounds(coordinates);
       console.log("MapComponent: Calculated bounds", bounds);
 

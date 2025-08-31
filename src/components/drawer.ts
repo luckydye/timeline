@@ -65,6 +65,9 @@ export class DrawerTrack extends Track {
 
     this.vertical = true;
     this.overflow = "ignore";
+
+    // ignore wheel interactions with the track
+    this.removeEventListener("wheel", this.onWheel, { passive: false });
   }
 
   setOpen(value: boolean) {

@@ -1,6 +1,5 @@
 import { useState, useCallback, useRef } from "react";
 import { API_CONFIG, getApiUrl, getAuthHeaders, debugLog } from "../config";
-import { calculateDistance } from "../utils/mapUtils";
 
 export interface LocationPoint {
   timestamp: string;
@@ -160,44 +159,4 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
     clearData,
     clearError,
   };
-};
-
-// Helper function to filter location data for map display
-export const filterLocationDataForMap = (
-  data: LocationPoint[],
-): LocationPoint[] => {
-  const validCoordinates = data.filter((point) => point.lat && point.lng);
-
-  const filtered = validCoordinates.filter((point, index, array) => {
-    if (index === 0) return true; // Always keep the first point
-
-    const prevPoint = array[index - 1];
-    if (!prevPoint) return false;
-
-    const currentTime = new Date(point.timestamp);
-    const prevTime = new Date(prevPoint.timestamp);
-    const timeDiffMs = currentTime.getTime() - prevTime.getTime();
-    const timeDiffHours = timeDiffMs / (1000 * 60 * 30);
-
-    const distance = calculateDistance(
-      prevPoint.lat,
-      prevPoint.lng,
-      point.lat,
-      point.lng,
-    );
-
-    // Filter out points that travel more than 1km in less than an hour
-    if (distance > 500 && timeDiffHours < 0.2) {
-      return false;
-    }
-
-    // Filter out points that travel less than 30m in 25min
-    if (distance < 30 && timeDiffMs < 25 * 60 * 1000) {
-      return false;
-    }
-
-    return true;
-  });
-
-  return filtered;
 };

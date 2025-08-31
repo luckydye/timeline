@@ -1,4 +1,4 @@
-import type mapboxgl from "mapbox-gl";
+import type { LocationPoint } from "../hooks";
 
 // Helper function to calculate distance between two points in meters
 export function calculateDistance(
@@ -47,25 +47,20 @@ export interface MapboxSource extends mapboxgl.GeoJSONSource {}
 
 // Helper function to create GeoJSON from location points
 export function createPathGeoJSON(
-  coordinates: [number, number][],
+  filteredData,
 ): GeoJSON.Feature<GeoJSON.LineString> {
+  const coordinates = filteredData.map((point: any) => [point.lng, point.lat]);
+
   const geoJSON = {
     type: "Feature" as const,
     properties: {},
     geometry: {
       type: "LineString" as const,
-      coordinates, // Mapbox expects [longitude, latitude] format
+      coordinates: coordinates, // Mapbox expects [longitude, latitude] format
     },
   };
 
   return geoJSON;
-}
-
-// Helper function to convert lat/lng to Mapbox coordinate format
-export function convertToMapboxCoordinates(
-  points: { lat: number; lng: number }[],
-): [number, number][] {
-  return points.map((point) => [point.lng, point.lat]); // [longitude, latitude]
 }
 
 // Helper function to calculate bounds for an array of coordinates
@@ -99,3 +94,33 @@ export function calculateBounds(
     [maxLng, maxLat],
   ];
 }
+
+// Helper function to filter location data for map display
+export const filterLocationDataForMap = (
+  data: LocationPoint[],
+): LocationPoint[] => {
+  return data.filter((point, index, array) => {
+    if (index === 0) return true; // Always keep the first point
+    const prevPoint = array[index - 1];
+    if (!prevPoint) return false;
+
+    const currentTime = new Date(point.timestamp);
+    const prevTime = new Date(prevPoint.timestamp);
+    const timeDiffMs = currentTime.getTime() - prevTime.getTime();
+    const timeDiffHours = timeDiffMs / (1000 * 60 * 30);
+
+    // const distance = calculateDistance(
+    //   prevPoint.lat,
+    //   prevPoint.lng,
+    //   point.lat,
+    //   point.lng,
+    // );
+
+    // Filter out points that travel more than 1km in less than an hour
+    if (timeDiffHours > 0.5) {
+      return false;
+    }
+
+    return true;
+  });
+};
