@@ -1,0 +1,199 @@
+// Type definitions for the Location History application
+
+export interface LocationPoint {
+  timestamp: string;
+  lat: number;
+  lng: number;
+  altitude?: number;
+}
+
+export interface RawLocationData {
+  last_updated: string;
+  attributes: {
+    latitude: number;
+    longitude: number;
+    altitude?: number;
+  };
+}
+
+export interface AuthCredentials {
+  email: string;
+  password: string;
+}
+
+export interface PayloadUser {
+  id: string;
+  email: string;
+  createdAt: string;
+  updatedAt: string;
+  [key: string]: any;
+}
+
+export interface LoginResponse {
+  message?: string;
+  user: PayloadUser;
+  token: string;
+  exp?: number;
+}
+
+export interface ApiResponse<T = any> {
+  docs?: T[];
+  totalDocs?: number;
+  page?: number;
+  totalPages?: number;
+  hasNextPage?: boolean;
+  hasPrevPage?: boolean;
+  [key: string]: any;
+}
+
+export interface AuthState {
+  isAuthenticated: boolean;
+  user: PayloadUser | null;
+  token: string | null;
+  isLoading: boolean;
+}
+
+export interface DateRange {
+  from: Date;
+  to: Date;
+}
+
+export interface MapBounds {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+}
+
+export interface FilterOptions {
+  maxDistance: number;
+  minTimeInterval: number;
+  maxSpeed: number; // in km/h
+}
+
+export interface ApiError {
+  message: string;
+  status: number;
+  errors?: Array<{
+    field: string;
+    message: string;
+  }>;
+}
+
+export interface AppConfig {
+  apiBaseUrl: string;
+  mapCenter: [number, number];
+  defaultZoom: number;
+  maxZoom: number;
+  minZoom: number;
+}
+
+export interface UIState {
+  isLoading: boolean;
+  error: string | null;
+  authModalOpen: boolean;
+  selectedDateRange: DateRange | null;
+}
+
+export type AuthMethod = 'login' | 'apikey';
+
+export type TokenType = 'jwt' | 'apikey';
+
+// Leaflet map types (basic definitions)
+export interface LeafletMap {
+  setView(center: [number, number], zoom: number): LeafletMap;
+  fitBounds(bounds: [[number, number], [number, number]], options?: any): LeafletMap;
+  addLayer(layer: any): LeafletMap;
+  removeLayer(layer: any): LeafletMap;
+}
+
+export interface LeafletLayerGroup {
+  addLayer(layer: any): LeafletLayerGroup;
+  removeLayer(layer: any): LeafletLayerGroup;
+  clearLayers(): LeafletLayerGroup;
+}
+
+// Event types
+export interface AuthEvent {
+  type: 'login' | 'logout' | 'token_refresh' | 'auth_error';
+  payload?: any;
+}
+
+export interface DataEvent {
+  type: 'data_loaded' | 'data_error' | 'data_filtered';
+  payload?: {
+    count?: number;
+    error?: string;
+    data?: LocationPoint[];
+  };
+}
+
+// Form data types
+export interface DateFormData {
+  dateFrom: string;
+  dateTo: string;
+}
+
+// Storage types
+export interface StoredAuthData {
+  token: string;
+  user: PayloadUser;
+  expiresAt?: string;
+}
+
+// API request/response types
+export interface RoutesApiParams {
+  from: string;
+  to: string;
+  limit?: number;
+  page?: number;
+}
+
+export interface RoutesApiResponse extends ApiResponse<RawLocationData> {
+  // Specific fields for routes endpoint
+}
+
+// Error handling types
+export interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+  errorInfo: any;
+}
+
+// Component prop types (if using components)
+export interface MapComponentProps {
+  data: LocationPoint[];
+  center?: [number, number];
+  zoom?: number;
+  onBoundsChange?: (bounds: MapBounds) => void;
+}
+
+export interface AuthModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onAuthenticate: (credentials: AuthCredentials) => Promise<void>;
+}
+
+export interface DatePickerProps {
+  value: DateRange | null;
+  onChange: (range: DateRange) => void;
+  min?: Date;
+  max?: Date;
+}
+
+// Utility types
+export type Nullable<T> = T | null;
+export type Optional<T> = T | undefined;
+export type DeepPartial<T> = {
+  [P in keyof T]?: DeepPartial<T[P]>;
+};
+
+// Function types
+export type AsyncFunction<T = any> = (...args: any[]) => Promise<T>;
+export type EventHandler<T = Event> = (event: T) => void;
+export type AuthHandler = (method: AuthMethod) => Promise<void>;
+export type DataLoader = (params: RoutesApiParams) => Promise<LocationPoint[]>;
+
+// Constants
+export const AUTH_METHODS = ['login', 'apikey'] as const;
+export const TOKEN_TYPES = ['jwt', 'apikey'] as const;

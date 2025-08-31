@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+body {
+  @apply font-sans bg-gray-100 m-0 p-0 box-border;
+}
+
+#map {
+  height: 100vh;
+  z-index: 0;
+}

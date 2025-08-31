@@ -5,23 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Location History Viewer</title>
 
-    <style>
-      #map {
-        height: 100vh;
-        z-index: 0;
-      }
-    </style>
-
     <link rel="stylesheet" href="./src/main.css" />
-    <script type="module" src="./src/main.ts"></script>
+    <script type="module" src="./src/main.tsx"></script>
   </head>
-  <body class="font-sans bg-gray-100 m-0 p-0 box-border">
-    <div
-      class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-8 rounded-lg shadow-lg z-[1000] hidden"
-      id="loading"
-    >
-      <p>Loading location history...</p>
-    </div>
+  <body>
+    <div id="root"></div>
 
     <link
       rel="stylesheet"
@@ -29,61 +17,11 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
-    <div id="map" class="w-full"></div>
 
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
       crossorigin=""
     ></script>
-
-    <div
-      class="drawer group/blur -translate-x-1/2 pointer-events-none fixed top-[90vh] left-1/2 z-50 block h-[40px] w-full transition-all"
-    >
-      <drawer-track
-        class="block h-full w-full translate-y-0 touch-none overflow-visible"
-      >
-        <div class="pointer-events-auto relative rounded-t-lg bg-zinc-50">
-          <div
-            data-scroll-container
-            class="h-[calc(100vh-env(safe-area-inset-top))] w-full touch-auto"
-          >
-            <div
-              class="bg-gray-200 py-2 px-4 text-center text-sm text-gray-500"
-              id="stats"
-            ></div>
-
-            <form
-              id="controls"
-              class="w-full bg-white p-4 shadow-sm flex gap-4 items-center flex-wrap md:flex-col md:items-stretch"
-            >
-              <div class="flex items-center gap-2 md:justify-between">
-                <label for="dateFrom" class="font-medium text-gray-600"
-                  >From:</label
-                >
-                <input
-                  name="dateFrom"
-                  type="date"
-                  id="dateFrom"
-                  class="p-2 border border-gray-400 rounded text-sm"
-                />
-              </div>
-
-              <div class="flex items-center gap-2 md:justify-between">
-                <label for="dateTo" class="font-medium text-gray-600"
-                  >To:</label
-                >
-                <input
-                  name="dateTo"
-                  type="date"
-                  id="dateTo"
-                  class="p-2 border border-gray-400 rounded text-sm"
-                />
-              </div>
-            </form>
-          </div>
-        </div>
-      </drawer-track>
-    </div>
   </body>
 </html>
