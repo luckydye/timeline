@@ -15,10 +15,24 @@ import {
 interface SavedRoutesProps {
   currentLocationData?: LocationPoint[];
   highlightedRoute?: DetectedRoute | null;
-  onLoadRoute?: (locationData: LocationPoint[]) => void;
+  onLoadRoute?: (
+    locationData: LocationPoint[],
+    savedRoute?: SavedRoute,
+  ) => void;
   onRouteHighlight?: (route: DetectedRoute | null) => void;
   className?: string;
 }
+
+// Helper function to check if a saved route is currently loaded/highlighted
+const isRouteCurrentlyLoaded = (
+  savedRoute: SavedRoute,
+  highlightedRoute: DetectedRoute | null,
+): boolean => {
+  if (!highlightedRoute) return false;
+
+  // Check if the highlighted route was loaded from this saved route
+  return highlightedRoute.id.includes(savedRoute.id);
+};
 
 /**
  * Component for managing saved favorite routes
@@ -81,7 +95,7 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
   const handleLoadRoute = (route: SavedRoute) => {
     const locationData = getRouteLocationData(route);
     if (locationData.length > 0 && onLoadRoute) {
-      onLoadRoute(locationData);
+      onLoadRoute(locationData, route);
     }
   };
 
@@ -212,6 +226,7 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
           locationData={currentLocationData}
           onRouteSelect={handleCurrentRouteSelect}
           selectedRoute={selectedCurrentRoute}
+          highlightedRoute={highlightedRoute}
         />
       )}
 
@@ -366,9 +381,11 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
             <div
               key={route.id}
               className={`bg-white border rounded-lg p-4 transition-colors ${
-                isSimilarToHighlighted(route)
-                  ? "border-yellow-300 bg-yellow-50"
-                  : "border-gray-200 hover:border-gray-300"
+                isRouteCurrentlyLoaded(route, highlightedRoute)
+                  ? "border-green-400 bg-green-50"
+                  : isSimilarToHighlighted(route)
+                    ? "border-yellow-300 bg-yellow-50"
+                    : "border-gray-200 hover:border-gray-300"
               }`}
             >
               {editingRoute?.id === route.id ? (
@@ -379,9 +396,9 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
                 />
               ) : (
                 <div className="space-y-3">
-                  {/* Similar Route Indicator */}
-                  {isSimilarToHighlighted(route) && (
-                    <div className="flex items-center space-x-2 text-xs text-yellow-700 bg-yellow-100 px-2 py-1 rounded">
+                  {/* Currently Loaded Route Indicator */}
+                  {isRouteCurrentlyLoaded(route, highlightedRoute) && (
+                    <div className="flex items-center space-x-2 text-xs text-green-700 bg-green-100 px-2 py-1 rounded">
                       <svg
                         className="w-3 h-3"
                         fill="currentColor"
@@ -390,13 +407,32 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
                       >
                         <path
                           fillRule="evenodd"
-                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                           clipRule="evenodd"
                         />
                       </svg>
-                      <span>Similar to highlighted route</span>
+                      <span>Currently loaded on map</span>
                     </div>
                   )}
+                  {/* Similar Route Indicator */}
+                  {!isRouteCurrentlyLoaded(route, highlightedRoute) &&
+                    isSimilarToHighlighted(route) && (
+                      <div className="flex items-center space-x-2 text-xs text-yellow-700 bg-yellow-100 px-2 py-1 rounded">
+                        <svg
+                          className="w-3 h-3"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                        <span>Similar to highlighted route</span>
+                      </div>
+                    )}
                   {/* Route Header */}
                   <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">
@@ -504,9 +540,16 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
                   <button
                     type="button"
                     onClick={() => handleLoadRoute(route)}
-                    className="w-full bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 py-2 px-4 rounded-lg transition-colors text-sm font-medium"
+                    className={`w-full py-2 px-4 rounded-lg transition-colors text-sm font-medium ${
+                      isRouteCurrentlyLoaded(route, highlightedRoute)
+                        ? "bg-green-100 border border-green-300 text-green-700 cursor-default"
+                        : "bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700"
+                    }`}
+                    disabled={isRouteCurrentlyLoaded(route, highlightedRoute)}
                   >
-                    Load Route
+                    {isRouteCurrentlyLoaded(route, highlightedRoute)
+                      ? "Currently Loaded"
+                      : "Load Route"}
                   </button>
                 </div>
               )}

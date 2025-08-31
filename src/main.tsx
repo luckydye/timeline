@@ -104,13 +104,55 @@ function LocationHistoryApp() {
   };
 
   // Handle loading a saved route
-  const handleLoadSavedRoute = (routeLocationData: LocationPoint[]) => {
-    // You could extend this to update the map or do other things with the loaded route
-    console.log("Loading saved route with", routeLocationData.length, "points");
-    // For now, we'll just log it. In a full implementation, you might want to:
-    // - Update the map to show this route
-    // - Replace the current location data
-    // - Set date filters based on the route's time range
+  const handleLoadSavedRoute = (
+    locationData: LocationPoint[],
+    savedRoute?: any,
+  ) => {
+    if (locationData.length > 0 && savedRoute) {
+      // Generate a consistent color based on route ID
+      const generateRouteColor = (id: string): string => {
+        const colors = [
+          "#e74c3c", // red
+          "#9b59b6", // purple
+          "#3498db", // blue
+          "#1abc9c", // teal
+          "#f39c12", // orange
+          "#27ae60", // green
+          "#e67e22", // carrot
+          "#8e44ad", // violet
+        ];
+        let hash = 0;
+        for (let i = 0; i < id.length; i++) {
+          hash = ((hash << 5) - hash + id.charCodeAt(i)) & 0xffffffff;
+        }
+        return colors[Math.abs(hash) % colors.length];
+      };
+
+      // Convert SavedRoute to DetectedRoute for map highlighting
+      const detectedRoute: DetectedRoute = {
+        id: `loaded_${savedRoute.id}_${Date.now()}`,
+        points: locationData,
+        startTime: locationData[0].timestamp,
+        endTime: locationData[locationData.length - 1].timestamp,
+        distance: savedRoute.distance || 0,
+        duration: savedRoute.duration || 0,
+        averageSpeed:
+          savedRoute.distance && savedRoute.duration
+            ? savedRoute.distance / (savedRoute.duration / 60)
+            : 0,
+        color: generateRouteColor(savedRoute.id),
+      };
+
+      // Highlight the loaded route on the map
+      setHighlightedRoute(detectedRoute);
+      console.log(
+        "Loaded saved route:",
+        savedRoute.name,
+        "with",
+        locationData.length,
+        "points",
+      );
+    }
   };
 
   // Handle route highlighting
