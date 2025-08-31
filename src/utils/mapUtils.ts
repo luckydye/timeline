@@ -49,11 +49,6 @@ export interface MapboxSource extends mapboxgl.GeoJSONSource {}
 export function createPathGeoJSON(
   coordinates: [number, number][],
 ): GeoJSON.Feature<GeoJSON.LineString> {
-  console.log("createPathGeoJSON: Creating GeoJSON", {
-    coordinatesLength: coordinates.length,
-    sampleCoordinates: coordinates.slice(0, 3),
-  });
-
   const geoJSON = {
     type: "Feature" as const,
     properties: {},
@@ -63,7 +58,6 @@ export function createPathGeoJSON(
     },
   };
 
-  console.log("createPathGeoJSON: Created GeoJSON", geoJSON);
   return geoJSON;
 }
 
@@ -71,35 +65,14 @@ export function createPathGeoJSON(
 export function convertToMapboxCoordinates(
   points: { lat: number; lng: number }[],
 ): [number, number][] {
-  console.log("convertToMapboxCoordinates: Converting points", {
-    inputLength: points.length,
-    firstPoint: points[0],
-    lastPoint: points[points.length - 1],
-  });
-
-  const converted = points.map((point) => [point.lng, point.lat]); // [longitude, latitude]
-
-  console.log("convertToMapboxCoordinates: Converted coordinates", {
-    outputLength: converted.length,
-    firstCoord: converted[0],
-    lastCoord: converted[converted.length - 1],
-  });
-
-  return converted;
+  return points.map((point) => [point.lng, point.lat]); // [longitude, latitude]
 }
 
 // Helper function to calculate bounds for an array of coordinates
 export function calculateBounds(
   coordinates: [number, number][],
 ): [[number, number], [number, number]] {
-  console.log("calculateBounds: Input coordinates", {
-    length: coordinates.length,
-    firstCoord: coordinates[0],
-    lastCoord: coordinates[coordinates.length - 1],
-  });
-
   if (coordinates.length === 0) {
-    console.log("calculateBounds: No coordinates, returning default bounds");
     return [
       [0, 0],
       [0, 0],
@@ -121,11 +94,8 @@ export function calculateBounds(
     }
   });
 
-  const bounds: [[number, number], [number, number]] = [
+  return [
     [minLng, minLat],
     [maxLng, maxLat],
   ];
-
-  console.log("calculateBounds: Calculated bounds", bounds);
-  return bounds;
 }

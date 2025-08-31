@@ -73,19 +73,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     if (!map) return;
 
     try {
-      if (locationData.length === 0) {
-        console.log("MapComponent: No location data, clearing path");
-        // Clear the path if no data
-        const source = map.getSource("path") as mapboxgl.GeoJSONSource;
-        if (source) {
-          source.setData({
-            type: "FeatureCollection",
-            features: [],
-          });
-        }
-        return;
-      }
-
       // Filter data for better visualization
       const filteredData = filterLocationDataForMap(locationData);
       console.log("MapComponent: Filtered data", {
@@ -119,7 +106,12 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
       const source = map.getSource("path") as mapboxgl.GeoJSONSource;
 
-      console.log("MapComponent: Source exists", !!source);
+      if (source) {
+        source.setData({
+          type: "FeatureCollection",
+          features: [],
+        });
+      }
 
       const geoJSONData = {
         type: "FeatureCollection" as const,
@@ -142,6 +134,8 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       console.error("Failed to update map with location data:", error);
     }
   }, [appPathSource, locationData]);
+
+  useEffect(() => updateLocationData(), [updateLocationData]);
 
   // Initialize map on component mount
   useEffect(() => {
@@ -173,9 +167,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         zoom: MAP_CONFIG.DEFAULT_ZOOM,
         antialias: true, // Enable antialiasing for smoother rendering
       });
-
-      // Add navigation controls
-      map.addControl(new mapboxglLibrary.NavigationControl(), "top-right");
 
       // Wait for map to load before adding sources and layers
       map.on("load", () => {

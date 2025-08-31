@@ -166,18 +166,7 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
 export const filterLocationDataForMap = (
   data: LocationPoint[],
 ): LocationPoint[] => {
-  console.log("filterLocationDataForMap: Input data", {
-    length: data.length,
-    firstPoint: data[0],
-    lastPoint: data[data.length - 1],
-  });
-
   const validCoordinates = data.filter((point) => point.lat && point.lng);
-
-  console.log("filterLocationDataForMap: After coordinate validation", {
-    originalLength: data.length,
-    validLength: validCoordinates.length,
-  });
 
   const filtered = validCoordinates.filter((point, index, array) => {
     if (index === 0) return true; // Always keep the first point
@@ -208,13 +197,6 @@ export const filterLocationDataForMap = (
     }
 
     return true;
-  });
-
-  console.log("filterLocationDataForMap: After filtering", {
-    originalLength: data.length,
-    filteredLength: filtered.length,
-    firstFiltered: filtered[0],
-    lastFiltered: filtered[filtered.length - 1],
   });
 
   return filtered;

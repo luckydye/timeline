@@ -10,7 +10,17 @@ export class DrawerTrack extends Track {
     {
       id: "drawer",
       input(track: DrawerTrack, inputState: InputState) {
-        if (track.grabbing || track.target) return;
+        const openThresholdFixed = window.innerHeight / 2;
+        const openThreshold = window.innerHeight - openThresholdFixed;
+
+        if (track.position.y > openThreshold && !track.isOpen) {
+          track.setOpen(true);
+        }
+        if (track.position.y < openThreshold && track.isOpen) {
+          track.setOpen(false);
+        }
+
+        if (track.grabbing || track.interacting || track.target) return;
         if (track.deltaVelocity.y >= 0) return;
 
         const vel = Math.round(track.velocity[track.currentAxis] * 10) / 10;
@@ -18,15 +28,20 @@ export class DrawerTrack extends Track {
 
         if (power < 0) {
           track.minimize();
+          track.dispatchEvent(new Event("minimize", { bubbles: true }));
         } else if (power > 0) {
           track.open();
+          track.dispatchEvent(new Event("open", { bubbles: true }));
         } else {
           if (track.position.y > 400) {
             track.open();
+            track.dispatchEvent(new Event("open", { bubbles: true }));
           } else if (track.position.y > 40) {
             track.minimize();
+            track.dispatchEvent(new Event("minimize", { bubbles: true }));
           } else {
-            track.close();
+            track.collapse();
+            track.dispatchEvent(new Event("collapse", { bubbles: true }));
           }
         }
       },
@@ -36,15 +51,38 @@ export class DrawerTrack extends Track {
   override transitionTime = 350;
   override drag = 0.98;
 
+  isOpen = false;
+  scrollContainer?: HTMLElement | null;
+
   constructor() {
     super();
+
+    this.addEventListener("click", (e) => {
+      if (!this.isOpen) {
+        this.open();
+      }
+    });
+
     this.vertical = true;
+    this.overflow = "ignore";
+  }
+
+  setOpen(value: boolean) {
+    this.isOpen = value;
+
+    // dely event to prevent jank
+    if (value === true) {
+      this.dispatchEvent(new Event("open", { bubbles: true }));
+    } else {
+      this.dispatchEvent(new Event("minimize", { bubbles: true }));
+    }
   }
 
   open(ease: Easing = "linear") {
+    this.scrollContainer = this.querySelector("[data-scroll-container]");
     this.acceleration.mul(0.25);
     this.inputForce.mul(0.125);
-    this.setTarget(this.getToItemPosition(1), ease);
+    this.setTarget([0, Math.min(window.innerHeight - 32 - 100, 800)], ease);
   }
 
   minimize(ease: Easing = "linear") {
@@ -55,17 +93,10 @@ export class DrawerTrack extends Track {
     this.setTarget([0, height], ease);
   }
 
-  close(ease: Easing = "linear") {
+  collapse(ease: Easing = "linear") {
     this.acceleration.mul(0.25);
     this.inputForce.mul(0.125);
-    this.setTarget([0, 30], ease);
-  }
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    setTimeout(() => {
-      this.open();
-    }, 1000);
+    this.setTarget([0, 10], ease);
   }
 }
 
