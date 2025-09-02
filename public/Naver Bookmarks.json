@@ -1,0 +1,2870 @@
+{
+  "my": {
+    "folderSync": {
+      "count": 1,
+      "myFolderCount": 0,
+      "followFolderCount": 0,
+      "folders": [
+        {
+          "folderId": 72688094,
+          "name": "내 장소",
+          "memo": null,
+          "externalLink": null,
+          "userId": "luck****",
+          "colorCode": "0",
+          "iconId": "1",
+          "markerColor": "0",
+          "lastUseTime": 1725713509000,
+          "creationTime": 1663147903000,
+          "shouldOverlay": true,
+          "bookmarkCount": 79,
+          "userIdNo": "eWb1I",
+          "folderType": "MY",
+          "placeUserProfile": null,
+          "shareId": "1b0c387083f24b7fa49ed1af24fd6604",
+          "encryptedUserIdNo": "0XzccM9HGKkzCwqM:s9o8MUa8E9QNug7rlS51X1A8uBoM",
+          "followCount": 0,
+          "viewCount": 0,
+          "publicationStatus": "N",
+          "isExposed": false,
+          "isDefaultFolder": true
+        }
+      ]
+    },
+    "bookmarkSync": {
+      "count": 79,
+      "bookmarks": [
+        {
+          "bookmark": {
+            "bookmarkId": 2068972072,
+            "name": "용마산",
+            "displayName": "",
+            "px": 127.0957337,
+            "py": 37.5711597,
+            "type": "place",
+            "useTime": 1725713509000,
+            "lastUpdateTime": 1725713509000,
+            "creationTime": 1725713508000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "13490940",
+            "address": "서울특별시 중랑구 면목동",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09260101",
+            "cidPath": ["222117", "222118", "222132"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1725713508000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1660500317,
+            "name": "Gildong Udon Konkuk Univ. Branch",
+            "displayName": "",
+            "px": 127.0712063,
+            "py": 37.5425755,
+            "type": "place",
+            "useTime": 1715165422000,
+            "lastUpdateTime": 1715165422000,
+            "creationTime": 1715165421000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1450756497",
+            "address": "서울 광진구 능동로13길 9",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220038", "220086", "1002208"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1715165421000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1660497691,
+            "name": "Gimbap Cheongug Konkuk Univ. No. 2 Branch",
+            "displayName": "",
+            "px": 127.0707236,
+            "py": 37.5430562,
+            "type": "place",
+            "useTime": 1715165324000,
+            "lastUpdateTime": 1715165324000,
+            "creationTime": 1715165323000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "18834914",
+            "address": "서울 광진구 능동로13길 21",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220048", "220207"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1715165323000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1659667210,
+            "name": "Billiard Lounge",
+            "displayName": "",
+            "px": 127.0225933,
+            "py": 37.5190049,
+            "type": "place",
+            "useTime": 1715140580000,
+            "lastUpdateTime": 1715140580000,
+            "creationTime": 1715140580000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "1821322121",
+            "address": "서울 강남구 강남대로156길 46",
+            "memo": "",
+            "url": "",
+            "mcid": "ENTERTAINMENT",
+            "mcidName": "여가",
+            "rcode": "09680107",
+            "cidPath": ["221986", "221987", "222011"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1715140580000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1659581189,
+            "name": "Apple Garosugil",
+            "displayName": "",
+            "px": 127.0226362,
+            "py": 37.5208358,
+            "type": "place",
+            "useTime": 1715138431000,
+            "lastUpdateTime": 1715138431000,
+            "creationTime": 1715138430000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1587700406",
+            "address": "서울 강남구 가로수길 43",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09680107",
+            "cidPath": ["223563", "223566", "1000291", "1000293"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1715138430000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1649738514,
+            "name": "Hwagiaeae",
+            "displayName": "",
+            "px": 127.0265299,
+            "py": 37.5028753,
+            "type": "place",
+            "useTime": 1714809777000,
+            "lastUpdateTime": 1714809777000,
+            "creationTime": 1714809777000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "37704319",
+            "address": "서울 강남구 강남대로106길 12",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09680101",
+            "cidPath": ["220036", "220037", "220075", "220733"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714809777000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1648838487,
+            "name": "도스타코스 강남역점",
+            "displayName": "",
+            "px": 127.0245354,
+            "py": 37.5028257,
+            "type": "place",
+            "useTime": 1714787786000,
+            "lastUpdateTime": 1714787786000,
+            "creationTime": 1714787785000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "11673307",
+            "address": "서울 서초구 강남대로 455",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09650108",
+            "cidPath": ["220036", "220044", "220132", "230491"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714787785000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647346228,
+            "name": "부탄츄 건대점",
+            "displayName": "",
+            "px": 127.0708305,
+            "py": 37.5412165,
+            "type": "place",
+            "useTime": 1714736180000,
+            "lastUpdateTime": 1714736180000,
+            "creationTime": 1714736180000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1357315544",
+            "address": "서울 광진구 동일로22길 117-14",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220038", "220087", "1002971"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714736180000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647327892,
+            "name": "포크포크 건대직영점",
+            "displayName": "",
+            "px": 127.0708904,
+            "py": 37.5413249,
+            "type": "place",
+            "useTime": 1714735661000,
+            "lastUpdateTime": 1714735661000,
+            "creationTime": 1714735660000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "35404915",
+            "address": "서울 광진구 동일로22길 117-16",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220038", "220082", "1002698"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714735660000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647324406,
+            "name": "긴자료코 건대점",
+            "displayName": "",
+            "px": 127.0718202,
+            "py": 37.5429204,
+            "type": "place",
+            "useTime": 1714735580000,
+            "lastUpdateTime": 1714735580000,
+            "creationTime": 1714735579000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1171097051",
+            "address": "서울 광진구 능동로 133-1",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220038", "220082", "1004826"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714735579000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647321393,
+            "name": "백소정 건대본점",
+            "displayName": "",
+            "px": 127.0701725,
+            "py": 37.5405171,
+            "type": "place",
+            "useTime": 1714735510000,
+            "lastUpdateTime": 1714735510000,
+            "creationTime": 1714735509000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "1366475887",
+            "address": "서울 광진구 아차산로 241",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220038", "220081", "1005085"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714735509000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647315067,
+            "name": "깡우동 건대점",
+            "displayName": "",
+            "px": 127.0702758,
+            "py": 37.5423609,
+            "type": "place",
+            "useTime": 1714735369000,
+            "lastUpdateTime": 1714735369000,
+            "creationTime": 1714735368000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1830806280",
+            "address": "서울 광진구 동일로24길 98",
+            "memo": "",
+            "url": "",
+            "mcid": "BAR",
+            "mcidName": "BAR",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220051", "220559", "1006308"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714735368000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647311222,
+            "name": "겐로쿠우동 건대직영점",
+            "displayName": "",
+            "px": 127.070794,
+            "py": 37.541065,
+            "type": "place",
+            "useTime": 1714735283000,
+            "lastUpdateTime": 1714735283000,
+            "creationTime": 1714735283000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "20036588",
+            "address": "서울 광진구 능동로 111",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220038", "220086", "220839"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714735283000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647298924,
+            "name": "정통집 건대점",
+            "displayName": "",
+            "px": 127.0702088,
+            "py": 37.5425391,
+            "type": "place",
+            "useTime": 1714734987000,
+            "lastUpdateTime": 1714734987000,
+            "creationTime": 1714734987000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1915654795",
+            "address": "서울 광진구 동일로24길 95",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215107",
+            "cidPath": ["220036", "220037", "220075", "220765", "1002945"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714734987000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647094031,
+            "name": "분지로 한국본점",
+            "displayName": "",
+            "px": 126.9818075,
+            "py": 37.564764,
+            "type": "place",
+            "useTime": 1714729318000,
+            "lastUpdateTime": 1714729318000,
+            "creationTime": 1714729318000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1348435052",
+            "address": "서울 중구 남대문로 81",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09140111",
+            "cidPath": ["220036", "220038", "220082", "220812"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714729318000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647075695,
+            "name": "초이다이닝 광화문점",
+            "displayName": "",
+            "px": 126.9798606,
+            "py": 37.5708345,
+            "type": "place",
+            "useTime": 1714728871000,
+            "lastUpdateTime": 1714728871000,
+            "creationTime": 1714728871000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1845118511",
+            "address": "서울 종로구 종로 19",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09110126",
+            "cidPath": ["220036", "220038", "220081", "1005890"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714728871000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1647074500,
+            "name": "다운타우너 광화문",
+            "displayName": "",
+            "px": 126.9782701,
+            "py": 37.5684246,
+            "type": "place",
+            "useTime": 1714728845000,
+            "lastUpdateTime": 1714728845000,
+            "creationTime": 1714728845000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1232696474",
+            "address": "서울 중구 세종대로 136",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09140103",
+            "cidPath": ["220036", "220044", "220138", "1005329"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714728845000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1646507213,
+            "name": "서울 중구 수표로 13-1",
+            "displayName": "",
+            "px": 126.98908,
+            "py": 37.56269,
+            "type": "address",
+            "useTime": 1714714172000,
+            "lastUpdateTime": 1714714172000,
+            "creationTime": 1714714171000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "서울 중구 충무로2가 111",
+            "rcode": "",
+            "address": "서울특별시 중구 충무로2가 111",
+            "memo": "Was on naver street view car here",
+            "url": "",
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": true,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714714171000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1641630814,
+            "name": "Electro Mart Jayang Branch",
+            "displayName": "",
+            "px": 127.0726582,
+            "py": 37.5386731,
+            "type": "place",
+            "useTime": 1714551385000,
+            "lastUpdateTime": 1714551385000,
+            "creationTime": 1714551385000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1598301328",
+            "address": "서울 광진구 아차산로 272",
+            "memo": "",
+            "url": "",
+            "mcid": "SUPERMARKET",
+            "mcidName": "마트/편의점",
+            "rcode": "09215105",
+            "cidPath": ["223563", "223564", "223593", "230770"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714551385000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1641147576,
+            "name": "SONY Store Apgujeong Branch",
+            "displayName": "",
+            "px": 127.0390108,
+            "py": 37.52369,
+            "type": "place",
+            "useTime": 1714538976000,
+            "lastUpdateTime": 1714538976000,
+            "creationTime": 1714538975000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "286794882",
+            "address": "서울 강남구 선릉로 801",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09680107",
+            "cidPath": ["223563", "223566", "223627", "226678"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714538975000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1638734115,
+            "name": "Jeseuti Sallun Seongsu",
+            "displayName": "",
+            "px": 127.0423894,
+            "py": 37.5475917,
+            "type": "place",
+            "useTime": 1714461918000,
+            "lastUpdateTime": 1714461918000,
+            "creationTime": 1714461918000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1172915589",
+            "address": "서울 성동구 서울숲4길 13",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09200114",
+            "cidPath": ["220036", "220044", "220138", "221004"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714461918000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1638730101,
+            "name": "GTS Forest",
+            "displayName": "",
+            "px": 127.0401966,
+            "py": 37.5473329,
+            "type": "place",
+            "useTime": 1714461804000,
+            "lastUpdateTime": 1714461804000,
+            "creationTime": 1714461804000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1035287630",
+            "address": "서울 성동구 서울숲2길 13",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09200114",
+            "cidPath": ["220036", "220044", "220126"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714461804000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1634423936,
+            "name": "Achasan Station (Children's Grand Park Back Gate )Exit No. 2",
+            "displayName": "",
+            "px": 127.0900797,
+            "py": 37.5516766,
+            "type": "place",
+            "useTime": 1714309729000,
+            "lastUpdateTime": 1714309729000,
+            "creationTime": 1714309728000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "21406433",
+            "address": "서울 광진구",
+            "memo": "",
+            "url": "",
+            "mcid": "TRANSPORTATION",
+            "mcidName": "교통",
+            "rcode": "09215103",
+            "cidPath": ["227616", "227675", "227717", "227719"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714309728000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1628615275,
+            "name": "Frisbee Gwanghwamun Branch",
+            "displayName": "",
+            "px": 126.9780708,
+            "py": 37.5689102,
+            "type": "place",
+            "useTime": 1714110518000,
+            "lastUpdateTime": 1714110518000,
+            "creationTime": 1714110517000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1597406085",
+            "address": "서울 중구 청계천로 8",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09140101",
+            "cidPath": ["223563", "223566", "223622", "224643"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714110517000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1626772398,
+            "name": "7-eleven Jayang Hangang Branch",
+            "displayName": "",
+            "px": 127.0753701,
+            "py": 37.5315114,
+            "type": "place",
+            "useTime": 1714040391000,
+            "lastUpdateTime": 1714040391000,
+            "creationTime": 1714040391000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "37875384",
+            "address": "서울 광진구 자양번영로 20",
+            "memo": "",
+            "url": "",
+            "mcid": "SUPERMARKET",
+            "mcidName": "마트/편의점",
+            "rcode": "09215105",
+            "cidPath": ["223267", "223271", "223308"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714040391000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1626741501,
+            "name": "Burger Friends Jayang Branch",
+            "displayName": "",
+            "px": 127.0845732,
+            "py": 37.5323127,
+            "type": "place",
+            "useTime": 1714039407000,
+            "lastUpdateTime": 1714039407000,
+            "creationTime": 1714039406000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1496683680",
+            "address": "서울 광진구 자양로 55",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215105",
+            "cidPath": ["220036", "220044", "220138", "221004"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714039406000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1626579004,
+            "name": "Yesul Pizza Konkuk Univ. Branch",
+            "displayName": "",
+            "px": 127.0835571,
+            "py": 37.5315295,
+            "type": "place",
+            "useTime": 1714034655000,
+            "lastUpdateTime": 1714034655000,
+            "creationTime": 1714034655000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "1260430353",
+            "address": "서울 광진구 뚝섬로 666",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215105",
+            "cidPath": ["220036", "220044", "220136", "220944"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714034655000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1626561155,
+            "name": "Jesiseu Pizza",
+            "displayName": "",
+            "px": 127.1069439,
+            "py": 37.5083422,
+            "type": "place",
+            "useTime": 1714034129000,
+            "lastUpdateTime": 1714034129000,
+            "creationTime": 1714034129000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1792936007",
+            "address": "서울 송파구 백제고분로41길 26",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09710104",
+            "cidPath": ["220036", "220044", "220136", "220944"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714034129000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1625937298,
+            "name": "Danggeun Camera",
+            "displayName": "",
+            "px": 126.9771329,
+            "py": 37.5606073,
+            "type": "place",
+            "useTime": 1714015353000,
+            "lastUpdateTime": 1714015353000,
+            "creationTime": 1714015353000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "36046479",
+            "address": "서울 중구 남대문로 10-1",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09140117",
+            "cidPath": ["223563", "223566", "223627", "223980", "224529"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1714015353000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1624365161,
+            "name": "GS25 New Jayang Daedong Branch",
+            "displayName": "",
+            "px": 127.0672338,
+            "py": 37.5357568,
+            "type": "place",
+            "useTime": 1713954674000,
+            "lastUpdateTime": 1713954674000,
+            "creationTime": 1713954673000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1304643369",
+            "address": "서울 광진구 뚝섬로 511",
+            "memo": "",
+            "url": "",
+            "mcid": "SUPERMARKET",
+            "mcidName": "마트/편의점",
+            "rcode": "09215105",
+            "cidPath": ["223267", "223271", "223309"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713954673000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1624361893,
+            "name": "Noyu Market",
+            "displayName": "",
+            "px": 127.0663749,
+            "py": 37.5353666,
+            "type": "place",
+            "useTime": 1713954580000,
+            "lastUpdateTime": 1713954580000,
+            "creationTime": 1713954580000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "18827626",
+            "address": "서울 광진구",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09215105",
+            "cidPath": ["223563", "223564", "223600", "229326"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713954580000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1624324953,
+            "name": "E-mart 24 R Seongsu 2 Ga Branch",
+            "displayName": "",
+            "px": 127.0527478,
+            "py": 37.5377819,
+            "type": "place",
+            "useTime": 1713953485000,
+            "lastUpdateTime": 1713953485000,
+            "creationTime": 1713953485000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1324100486",
+            "address": "서울 성동구 성덕정길 84",
+            "memo": "",
+            "url": "",
+            "mcid": "SUPERMARKET",
+            "mcidName": "마트/편의점",
+            "rcode": "09200115",
+            "cidPath": ["223267", "223271", "229150"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713953485000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1621672284,
+            "name": "GS25 Gwangjin Hyeondae Branch",
+            "displayName": "",
+            "px": 127.0723985,
+            "py": 37.5324346,
+            "type": "place",
+            "useTime": 1713860752000,
+            "lastUpdateTime": 1713860752000,
+            "creationTime": 1713860752000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1019379823",
+            "address": "서울 광진구 자양번영로3길 54",
+            "memo": "",
+            "url": "",
+            "mcid": "SUPERMARKET",
+            "mcidName": "마트/편의점",
+            "rcode": "09215105",
+            "cidPath": ["223267", "223271", "223309"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713860752000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1616420098,
+            "name": "Lotte Dept. Store Konkuk Univ. Star City Branch",
+            "displayName": "",
+            "px": 127.0711558,
+            "py": 37.5390772,
+            "type": "place",
+            "useTime": 1713671007000,
+            "lastUpdateTime": 1713671007000,
+            "creationTime": 1713671007000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "12988116",
+            "address": "서울 광진구 능동로 92",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09215105",
+            "cidPath": ["223563", "223564", "223592", "223846"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713671007000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1616418082,
+            "name": "Burrito In Jayang Branch",
+            "displayName": "",
+            "px": 127.0757265,
+            "py": 37.5326961,
+            "type": "place",
+            "useTime": 1713670947000,
+            "lastUpdateTime": 1713670947000,
+            "creationTime": 1713670946000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "1012789052",
+            "address": "서울 광진구 자양번영로 34",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09215105",
+            "cidPath": ["220036", "220044", "220132", "1002186"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713670946000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1611780627,
+            "name": "Ilsanlake",
+            "displayName": "",
+            "px": 126.7606554,
+            "py": 37.6615757,
+            "type": "place",
+            "useTime": 1713496501000,
+            "lastUpdateTime": 1713496501000,
+            "creationTime": 1713496500000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "13491935",
+            "address": "경기 고양시 일산동구 호수로 731",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "02285104",
+            "cidPath": ["222117", "222118", "222127"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713496500000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1609978659,
+            "name": "Seoul Gwangjin-gu Jayangbeonyeong-ro 1-gil 31-10",
+            "displayName": "",
+            "px": 127.07259,
+            "py": 37.53063,
+            "type": "address",
+            "useTime": 1713425457000,
+            "lastUpdateTime": 1713425457000,
+            "creationTime": 1713425456000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "Seoul Gwangjin-gu Jayang-dong 588-4",
+            "rcode": "",
+            "address": "Seoul Gwangjin-gu Jayang-dong 588-4",
+            "memo": "",
+            "url": "",
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": true,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1713425456000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1358485549,
+            "name": "Tancheon",
+            "displayName": "",
+            "px": 127.0857125,
+            "py": 37.4993846,
+            "type": "place",
+            "useTime": 1703360260000,
+            "lastUpdateTime": 1703360260000,
+            "creationTime": 1703360260000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "13544502",
+            "address": "서울 송파구 삼전동",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09710106",
+            "cidPath": ["222117", "222118", "222126"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1703360260000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1273403120,
+            "name": "Collection Seoul",
+            "displayName": "",
+            "px": 127.0221789,
+            "py": 37.5214896,
+            "type": "place",
+            "useTime": 1698682662000,
+            "lastUpdateTime": 1698682662000,
+            "creationTime": 1698682662000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "37994809",
+            "address": "서울 강남구 압구정로10길 33",
+            "memo": "",
+            "url": "",
+            "mcid": "CAFE",
+            "mcidName": "카페",
+            "rcode": "09680107",
+            "cidPath": ["220036", "220052", "220576", "221212"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698682662000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1272863220,
+            "name": "Anterum Seoul",
+            "displayName": "",
+            "px": 127.0252482,
+            "py": 37.5188718,
+            "type": "place",
+            "useTime": 1698660830000,
+            "lastUpdateTime": 1698660830000,
+            "creationTime": 1698660829000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1100956876",
+            "address": "서울 강남구 도산대로 153",
+            "memo": "",
+            "url": "",
+            "mcid": "ACCOMMODATION",
+            "mcidName": "숙박",
+            "rcode": "09680107",
+            "cidPath": ["221941", "221942", "222293"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698660829000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1272792028,
+            "name": "Ettuwal Garosugil Branch",
+            "displayName": "",
+            "px": 127.0222063,
+            "py": 37.5213093,
+            "type": "place",
+            "useTime": 1698657735000,
+            "lastUpdateTime": 1698657735000,
+            "creationTime": 1698657734000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "996334906",
+            "address": "서울 강남구 압구정로10길 35",
+            "memo": "nice bars here",
+            "url": "",
+            "mcid": "CAFE",
+            "mcidName": "카페",
+            "rcode": "09680107",
+            "cidPath": ["220036", "220052", "220564", "221161"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698657734000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1272532534,
+            "name": "Artbox Gangnam Branch",
+            "displayName": "",
+            "px": 127.0271468,
+            "py": 37.5010476,
+            "type": "place",
+            "useTime": 1698647314000,
+            "lastUpdateTime": 1698647314000,
+            "creationTime": 1698647314000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1069477405",
+            "address": "서울 강남구 테헤란로1길 42",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09680101",
+            "cidPath": ["223563", "223572", "223718", "224323"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698647314000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1268082679,
+            "name": "Nanji Hangang Park",
+            "displayName": "",
+            "px": 126.8744075,
+            "py": 37.5672574,
+            "type": "place",
+            "useTime": 1698400985000,
+            "lastUpdateTime": 1698400985000,
+            "creationTime": 1698400985000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "13416975",
+            "address": "서울 마포구 한강난지로 162",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09440127",
+            "cidPath": ["222117", "222122", "222170", "222197"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698400985000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1268011207,
+            "name": "Eungbongsan Mountain",
+            "displayName": "",
+            "px": 127.029725,
+            "py": 37.5478269,
+            "type": "place",
+            "useTime": 1698398091000,
+            "lastUpdateTime": 1698398091000,
+            "creationTime": 1698398090000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "11491502",
+            "address": "서울 성동구 금호동4가",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09200112",
+            "cidPath": ["222117", "222118", "222132"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698398090000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1267979264,
+            "name": "Olympic Park",
+            "displayName": "",
+            "px": 127.122959,
+            "py": 37.520934,
+            "type": "place",
+            "useTime": 1698396948000,
+            "lastUpdateTime": 1698396948000,
+            "creationTime": 1698396947000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "12268494",
+            "address": "서울 송파구 올림픽로 424",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09710111",
+            "cidPath": ["222117", "222122", "222170", "222194"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698396947000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1267977616,
+            "name": "Seoul Forest Gajok Madang",
+            "displayName": "",
+            "px": 127.0390201,
+            "py": 37.5453552,
+            "type": "place",
+            "useTime": 1698396888000,
+            "lastUpdateTime": 1698396888000,
+            "creationTime": 1698396887000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "97905961",
+            "address": "서울 성동구 성수동1가",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09200114",
+            "cidPath": ["222117", "222122", "222170", "222195"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698396887000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1267977462,
+            "name": "Seoul Forest Saengtae Sup",
+            "displayName": "",
+            "px": 127.0328299,
+            "py": 37.543706,
+            "type": "place",
+            "useTime": 1698396882000,
+            "lastUpdateTime": 1698396882000,
+            "creationTime": 1698396881000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "18785765",
+            "address": "서울 성동구 성수동1가",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09200114",
+            "cidPath": ["222117", "222118", "222134"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698396881000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1266213746,
+            "name": "Entaro Coffee",
+            "displayName": "",
+            "px": 126.9385419,
+            "py": 37.5585148,
+            "type": "place",
+            "useTime": 1698315589000,
+            "lastUpdateTime": 1698315589000,
+            "creationTime": 1698315588000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "639871552",
+            "address": "서울 서대문구 명물길 37",
+            "memo": "",
+            "url": "",
+            "mcid": "CAFE",
+            "mcidName": "카페",
+            "rcode": "09410116",
+            "cidPath": ["220036", "220052", "220563"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698315588000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1266019191,
+            "name": "Gusto Taco",
+            "displayName": "",
+            "px": 126.9227917,
+            "py": 37.5481419,
+            "type": "place",
+            "useTime": 1698309672000,
+            "lastUpdateTime": 1698309672000,
+            "creationTime": 1698309672000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "33237660",
+            "address": "서울 마포구 와우산로 41",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09440115",
+            "cidPath": ["220036", "220044", "220132", "220930"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1698309672000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1257938107,
+            "name": "Seoul Seongdong-gu Jadongchasijang 1-gil 26",
+            "displayName": "",
+            "px": 127.0604818,
+            "py": 37.5611684,
+            "type": "address",
+            "useTime": 1697873030000,
+            "lastUpdateTime": 1697873030000,
+            "creationTime": 1697873030000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "Seoul Seongdong-gu Yongdap-dong 227-7",
+            "rcode": "09200122",
+            "address": "Seoul Seongdong-gu Jadongchasijang 1-gil 26",
+            "memo": "",
+            "url": "",
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": true,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1697873030000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1253100211,
+            "name": "Bueongi Pork Cutlet Sinchon Branch",
+            "displayName": "",
+            "px": 126.9397671,
+            "py": 37.5584963,
+            "type": "place",
+            "useTime": 1697612973000,
+            "lastUpdateTime": 1697612973000,
+            "creationTime": 1697612973000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "36554511",
+            "address": "서울 서대문구 연세로4길 62",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09410116",
+            "cidPath": ["220036", "220038", "220082", "231735"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1697612973000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1249981286,
+            "name": "Gangnam 77",
+            "displayName": "",
+            "px": 127.0253385,
+            "py": 37.5005745,
+            "type": "place",
+            "useTime": 1697443911000,
+            "lastUpdateTime": 1697443911000,
+            "creationTime": 1697443910000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "37927543",
+            "address": "서울 서초구 서초대로77길 31",
+            "memo": "",
+            "url": "",
+            "mcid": "BAR",
+            "mcidName": "BAR",
+            "rcode": "09650108",
+            "cidPath": ["220036", "220051", "220553", "221078"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1697443910000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1015997472,
+            "name": "Jebi Coffee Shop",
+            "displayName": "",
+            "px": 126.923106,
+            "py": 37.54663,
+            "type": "place",
+            "useTime": 1684083299000,
+            "lastUpdateTime": 1684083299000,
+            "creationTime": 1684083299000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "30830770",
+            "address": "서울 마포구 와우산로 24",
+            "memo": "",
+            "url": "",
+            "mcid": "CAFE",
+            "mcidName": "카페",
+            "rcode": "09440115",
+            "cidPath": ["220036", "220052", "220587", "221431"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1684083299000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1012879523,
+            "name": "Bukhansan Mountain",
+            "displayName": "",
+            "px": 126.9779587,
+            "py": 37.6587066,
+            "type": "place",
+            "useTime": 1683887488000,
+            "lastUpdateTime": 1683887488000,
+            "creationTime": 1683887488000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "11491416",
+            "address": "경기 고양시 덕양구 대서문길 375",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "02281107",
+            "cidPath": ["222117", "222118", "222132"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683887488000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1012697763,
+            "name": "Teuriodeu",
+            "displayName": "",
+            "px": 127.0295422,
+            "py": 37.4997078,
+            "type": "place",
+            "useTime": 1683878583000,
+            "lastUpdateTime": 1683878583000,
+            "creationTime": 1683878583000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1285186695",
+            "address": "서울 강남구 강남대로94길 28",
+            "memo": "",
+            "url": "",
+            "mcid": "CAFE",
+            "mcidName": "카페",
+            "rcode": "09680101",
+            "cidPath": ["220036", "220052", "220563"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683878583000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1011525248,
+            "name": "Baegeok Korean Beef Gangnam Main Branch",
+            "displayName": "",
+            "px": 127.0287854,
+            "py": 37.5005119,
+            "type": "place",
+            "useTime": 1683800370000,
+            "lastUpdateTime": 1683800370000,
+            "creationTime": 1683800369000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "36237506",
+            "address": "서울 강남구 테헤란로5길 29",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09680101",
+            "cidPath": ["220036", "220037", "220075", "220764", "221440"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683800369000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1009941897,
+            "name": "National Museum of Korea",
+            "displayName": "",
+            "px": 126.9803881,
+            "py": 37.5240867,
+            "type": "place",
+            "useTime": 1683699333000,
+            "lastUpdateTime": 1683699333000,
+            "creationTime": 1683699332000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "11620570",
+            "address": "서울 용산구 서빙고로 137",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09170135",
+            "cidPath": ["222117", "222120", "221851", "221885"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683699332000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1007121362,
+            "name": "Jeongwon Korean Snack",
+            "displayName": "",
+            "px": 126.9797412,
+            "py": 37.4841683,
+            "type": "place",
+            "useTime": 1683513858000,
+            "lastUpdateTime": 1683513858000,
+            "creationTime": 1683513858000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "1365139539",
+            "address": "서울 동작구 사당로28길 5",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09590107",
+            "cidPath": ["220036", "220048", "220185"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683513858000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1006538017,
+            "name": "Kkupdang",
+            "displayName": "",
+            "px": 127.019052,
+            "py": 37.5166302,
+            "type": "place",
+            "useTime": 1683465729000,
+            "lastUpdateTime": 1683465729000,
+            "creationTime": 1683465729000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1082960799",
+            "address": "서울 서초구 강남대로 615",
+            "memo": "",
+            "url": "",
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09650106",
+            "cidPath": ["220036", "220037", "220075", "220733"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683465729000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1006378722,
+            "name": "Art Monster Ikseondong Branch",
+            "displayName": "",
+            "px": 126.9904716,
+            "py": 37.5736099,
+            "type": "place",
+            "useTime": 1683457105000,
+            "lastUpdateTime": 1683457105000,
+            "creationTime": 1683457104000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1042113634",
+            "address": "서울 종로구 돈화문로11다길 30",
+            "memo": "",
+            "url": "",
+            "mcid": "BAR",
+            "mcidName": "BAR",
+            "rcode": "09110133",
+            "cidPath": ["220036", "220051", "220553", "1005948"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683457104000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1005002937,
+            "name": "ABCmart GS Hongik Univ. Branch",
+            "displayName": "",
+            "px": 126.9229236,
+            "py": 37.5558716,
+            "type": "place",
+            "useTime": 1683367477000,
+            "lastUpdateTime": 1683367477000,
+            "creationTime": 1683367476000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "376408650",
+            "address": "서울 마포구 양화로 152",
+            "memo": "",
+            "url": "",
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09440121",
+            "cidPath": ["223563", "223567", "223655", "224172"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683367476000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1000991934,
+            "name": "Good Morning Bareun Real Estate Agency Corporation",
+            "displayName": "",
+            "px": 126.9122076,
+            "py": 37.5208001,
+            "type": "place",
+            "useTime": 1683115861000,
+            "lastUpdateTime": 1683115861000,
+            "creationTime": 1683115860000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["GEOMETRY"]
+            },
+            "sid": "1010684246",
+            "address": "서울 영등포구 버드나루로 23",
+            "memo": "",
+            "url": "",
+            "mcid": "GENERAL",
+            "mcidName": "일반",
+            "rcode": "09560103",
+            "cidPath": ["225111", "225121", "225216", "229300"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683115860000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1000457939,
+            "name": "Gyeongbokgung Palace",
+            "displayName": "",
+            "px": 126.9770162,
+            "py": 37.5788408,
+            "type": "place",
+            "useTime": 1683087181000,
+            "lastUpdateTime": 1683087181000,
+            "creationTime": 1683087181000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "11571707",
+            "address": "서울 종로구 사직로 161",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09110119",
+            "cidPath": ["222117", "222119", "222144"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683087181000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1000454975,
+            "name": "Dongdaemun Design Plaza",
+            "displayName": "",
+            "px": 127.0099323,
+            "py": 37.5675466,
+            "type": "place",
+            "useTime": 1683087020000,
+            "lastUpdateTime": 1683087020000,
+            "creationTime": 1683087019000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "18063223",
+            "address": "서울 중구 을지로 281",
+            "memo": "",
+            "url": "",
+            "mcid": "LIFE_CULTURE",
+            "mcidName": "생활/문화",
+            "rcode": "09140149",
+            "cidPath": ["221845", "221846", "221859"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683087019000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1000454419,
+            "name": "Naksan Park",
+            "displayName": "",
+            "px": 127.007587,
+            "py": 37.580477,
+            "type": "place",
+            "useTime": 1683086991000,
+            "lastUpdateTime": 1683086991000,
+            "creationTime": 1683086990000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "13299765",
+            "address": "서울 종로구 낙산길 41",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09110168",
+            "cidPath": ["222117", "222122", "222170", "222195"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683086990000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 1000451637,
+            "name": "Namsangol Hanok Village",
+            "displayName": "",
+            "px": 126.993561,
+            "py": 37.5584554,
+            "type": "place",
+            "useTime": 1683086831000,
+            "lastUpdateTime": 1683086831000,
+            "creationTime": 1683086830000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1764847326",
+            "address": "서울 중구 퇴계로34길 28",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09140138",
+            "cidPath": ["222117", "222119", "222140"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683086830000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 999548607,
+            "name": "Banpodaegyo Bridge Moonlight Mujigae Fountain",
+            "displayName": "",
+            "px": 126.9984326,
+            "py": 37.5126585,
+            "type": "place",
+            "useTime": 1683024108000,
+            "lastUpdateTime": 1683024108000,
+            "creationTime": 1683024108000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "13543876",
+            "address": "서울 서초구 반포동",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09650107",
+            "cidPath": ["222117", "222122", "222164"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1683024108000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 992348850,
+            "name": "Seokchonlake (Dongho Lake)",
+            "displayName": "",
+            "px": 127.1052548,
+            "py": 37.5112634,
+            "type": "place",
+            "useTime": 1682576534000,
+            "lastUpdateTime": 1682576534000,
+            "creationTime": 1682576533000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "21251977",
+            "address": "서울 송파구 잠실로 180",
+            "memo": "",
+            "url": "",
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09710102",
+            "cidPath": ["222117", "222118", "222127"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1682576533000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 756185911,
+            "name": "Seoul Gangnam-gu Yeoksam-dong 800",
+            "displayName": "sue",
+            "px": 127.02912,
+            "py": 37.50571,
+            "type": "address",
+            "useTime": 1664742566000,
+            "lastUpdateTime": 1664742566000,
+            "creationTime": 1664742565000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "",
+            "rcode": "",
+            "address": "Seoul Gangnam-gu Yeoksam-dong 800",
+            "memo": null,
+            "url": null,
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": false,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664742565000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 753920630,
+            "name": "Seoul Yongsan-gu Itaewon 2(i)-dong",
+            "displayName": "",
+            "px": 126.98728,
+            "py": 37.53482,
+            "type": "address",
+            "useTime": 1664577831000,
+            "lastUpdateTime": 1664577831000,
+            "creationTime": 1664577830000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "",
+            "rcode": "",
+            "address": "Seoul Yongsan-gu Itaewon 2(i)-dong",
+            "memo": null,
+            "url": null,
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": false,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664577830000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 753869746,
+            "name": "Seoul Mapo-gu Seogyo-dong 348-78",
+            "displayName": "",
+            "px": 126.92294,
+            "py": 37.55476,
+            "type": "address",
+            "useTime": 1664562432000,
+            "lastUpdateTime": 1664562432000,
+            "creationTime": 1664562431000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "",
+            "rcode": "",
+            "address": "Seoul Mapo-gu Seogyo-dong 348-78",
+            "memo": null,
+            "url": null,
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": false,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664562431000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 751824301,
+            "name": "Times Square",
+            "displayName": "",
+            "px": 126.9037213,
+            "py": 37.5172248,
+            "type": "place",
+            "useTime": 1664396219000,
+            "lastUpdateTime": 1664396219000,
+            "creationTime": 1664396218000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["GEOMETRY"]
+            },
+            "sid": "12967315",
+            "address": "서울 영등포구 영중로 15",
+            "memo": null,
+            "url": null,
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09560105",
+            "cidPath": ["223563", "223564", "223595", "1000224", "229185"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664396218000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 751824191,
+            "name": "Lotte World Mall",
+            "displayName": "",
+            "px": 127.1040795,
+            "py": 37.5134935,
+            "type": "place",
+            "useTime": 1664396149000,
+            "lastUpdateTime": 1664396149000,
+            "creationTime": 1664396149000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "18850043",
+            "address": "서울 송파구 올림픽로 300",
+            "memo": null,
+            "url": null,
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09710102",
+            "cidPath": ["223563", "223564", "223595", "1000224", "1005091"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664396149000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 751823611,
+            "name": "Starfield Coex Mall",
+            "displayName": "",
+            "px": 127.0594275,
+            "py": 37.5116621,
+            "type": "place",
+            "useTime": 1664395846000,
+            "lastUpdateTime": 1664395846000,
+            "creationTime": 1664395846000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "12116304",
+            "address": "서울 강남구 봉은사로 524",
+            "memo": null,
+            "url": null,
+            "mcid": "SHOPPING",
+            "mcidName": "쇼핑",
+            "rcode": "09680105",
+            "cidPath": ["223563", "223564", "223595", "1000224", "1000225"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664395846000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 748776721,
+            "name": "Seoul Jung-gu Namchang-dong 64-1",
+            "displayName": "",
+            "px": 126.97804,
+            "py": 37.55945,
+            "type": "address",
+            "useTime": 1664136590000,
+            "lastUpdateTime": 1664136590000,
+            "creationTime": 1664136589000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "mappedAddress": "",
+            "rcode": "",
+            "address": "Seoul Jung-gu Namchang-dong 64-1",
+            "memo": null,
+            "url": null,
+            "folderMappings": null,
+            "mcid": "ADDRESS",
+            "mcidName": "주소/위치",
+            "isNewAddress": false,
+            "isDetailAddress": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1664136589000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 741429414,
+            "name": "Yeokjeon Halmeoni Beer Noryangjin Branch",
+            "displayName": "",
+            "px": 126.9443961,
+            "py": 37.5128309,
+            "type": "place",
+            "useTime": 1663484375000,
+            "lastUpdateTime": 1663484375000,
+            "creationTime": 1663484375000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1182019957",
+            "address": "서울 동작구 만양로 104",
+            "memo": null,
+            "url": null,
+            "mcid": "BAR",
+            "mcidName": "BAR",
+            "rcode": "09590101",
+            "cidPath": ["220036", "220051", "220553", "1000279"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1663484375000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 741251820,
+            "name": "Yamarechi Ethiopia",
+            "displayName": "",
+            "px": 126.9381223,
+            "py": 37.5122665,
+            "type": "place",
+            "useTime": 1663473164000,
+            "lastUpdateTime": 1663473164000,
+            "creationTime": 1663473163000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": false,
+              "details": ["UNAVAILABLE"]
+            },
+            "sid": "1705124136",
+            "address": "서울 동작구 노량진로8길 52",
+            "memo": null,
+            "url": null,
+            "mcid": "DINING",
+            "mcidName": "음식점",
+            "rcode": "09590101",
+            "cidPath": ["220036", "220044", "220126"],
+            "available": false,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1663473163000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 737998537,
+            "name": "Sellektideu Marong Gangnam Station Branch",
+            "displayName": "",
+            "px": 127.030907,
+            "py": 37.4961927,
+            "type": "place",
+            "useTime": 1663168050000,
+            "lastUpdateTime": 1663168050000,
+            "creationTime": 1663168050000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "1218065236",
+            "address": "서울 강남구 테헤란로4길 37",
+            "memo": null,
+            "url": null,
+            "mcid": "CAFE",
+            "mcidName": "카페",
+            "rcode": "09680101",
+            "cidPath": ["220036", "220052", "220563"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1663168050000
+            }
+          ]
+        },
+        {
+          "bookmark": {
+            "bookmarkId": 737713185,
+            "name": "Eunpyeong Hanok Village",
+            "displayName": "",
+            "px": 126.9393076,
+            "py": 37.6413182,
+            "type": "place",
+            "useTime": 1663147907000,
+            "lastUpdateTime": 1663147907000,
+            "creationTime": 1663147906000,
+            "order": 65535,
+            "bookmarkMismatchInfo": {
+              "isMatched": true,
+              "details": ["AVAILABLE"]
+            },
+            "sid": "37825869",
+            "address": "서울 은평구 진관동",
+            "memo": null,
+            "url": null,
+            "mcid": "TRAVEL",
+            "mcidName": "여행",
+            "rcode": "09380114",
+            "cidPath": ["222117", "222122", "222165"],
+            "available": true,
+            "folderMappings": null,
+            "placeInfo": null,
+            "isIndoor": false
+          },
+          "folderMappings": [
+            {
+              "folderId": 72688094,
+              "creationTime": 1663147906000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

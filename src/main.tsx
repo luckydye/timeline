@@ -27,6 +27,9 @@ import { detectRoutes, formatTime } from "./utils/routeUtils";
 import { shouldDisplayRoute } from "./config/routeConfig";
 import { QuickAccessMenu } from "./components/QuickAccessMenu";
 import { ToastContainer, useToast } from "./components/Toast";
+import { SavedPlaces } from "./components/SavedPlaces";
+import { useSavedPlaces } from "./hooks/useSavedPlaces";
+import type { SavedPlace } from "./types";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -45,6 +48,29 @@ const SavedIcon: React.FC = () => (
   </svg>
 );
 
+// Icon for Saved Places tab
+const PlacesIcon: React.FC = () => (
+  <svg
+    className="w-5 h-5"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+    />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+    />
+  </svg>
+);
+
 /**
  * Main application component for Location History Viewer
  * Features mobile-first design with bottom drawer navigation
@@ -56,6 +82,7 @@ function LocationHistoryApp() {
   const [mapSettings] = useState({});
   const [highlightedRoute, setHighlightedRoute] =
     useState<DetectedRoute | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<SavedPlace | null>(null);
   const hasLoadedInitialData = useRef(false);
 
   // Authentication hook
@@ -104,6 +131,13 @@ function LocationHistoryApp() {
   // Toast notifications hook
   const { toasts, removeToast, showSuccess, showError, showWarning } =
     useToast();
+
+  // Saved places hook
+  const {
+    savedPlaces,
+    isLoading: savedPlacesLoading,
+    error: savedPlacesError,
+  } = useSavedPlaces();
 
   // Handle initial app loading and auth modal visibility
   useEffect(() => {
@@ -199,7 +233,20 @@ function LocationHistoryApp() {
   const handleRouteHighlight = (route: DetectedRoute | null) => {
     setHighlightedRoute(route);
     console.log("Highlighting route:", route?.id || "none");
-    // You could extend this to update the map to highlight the specific route
+    // Clear selected place when highlighting a route
+    if (route) {
+      setSelectedPlace(null);
+    }
+  };
+
+  // Handle place selection
+  const handlePlaceSelect = (place: SavedPlace | null) => {
+    setSelectedPlace(place);
+    // Clear highlighted route when selecting a place
+    if (place) {
+      setHighlightedRoute(null);
+    }
+    console.log("Selected place:", place?.properties.location?.name || "none");
   };
 
   // Quick Access Menu Handlers
@@ -423,6 +470,18 @@ function LocationHistoryApp() {
         />
       ),
     },
+    {
+      id: "places",
+      label: "Places",
+      icon: <PlacesIcon />,
+      badge: savedPlaces.length > 0 ? savedPlaces.length : undefined,
+      component: (
+        <SavedPlaces
+          onPlaceSelect={handlePlaceSelect}
+          selectedPlace={selectedPlace}
+        />
+      ),
+    },
   ];
 
   return (
@@ -440,6 +499,9 @@ function LocationHistoryApp() {
           locationData={locationData}
           position={positionData}
           highlightedRoute={highlightedRoute}
+          savedPlaces={savedPlaces}
+          selectedPlace={selectedPlace}
+          onPlaceClick={handlePlaceSelect}
           settings={mapSettings}
           className="w-full h-full"
         />
@@ -483,6 +545,15 @@ function LocationHistoryApp() {
       )}
 
       {dataError && <ErrorMessage error={dataError} onClose={clearDataError} />}
+
+      {savedPlacesError && (
+        <ErrorMessage
+          error={savedPlacesError}
+          onClose={() => {
+            /* savedPlaces error handling is done in the component */
+          }}
+        />
+      )}
 
       {/* Toast Notifications */}
       <ToastContainer toasts={toasts} onRemoveToast={removeToast} />

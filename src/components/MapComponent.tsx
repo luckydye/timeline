@@ -11,13 +11,17 @@ import {
 } from "../utils/mapUtils";
 import type { LocationPoint } from "../hooks/useLocationData";
 import type { DetectedRoute } from "../utils/routeUtils";
+import type { SavedPlace } from "../types";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
   position?: LocationPoint;
   highlightedRoute?: DetectedRoute | null;
+  savedPlaces?: SavedPlace[];
+  selectedPlace?: SavedPlace | null;
   className?: string;
   settings?: any;
+  onPlaceClick?: (place: SavedPlace) => void;
 }
 
 /**
@@ -31,6 +35,9 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   locationData,
   position,
   highlightedRoute,
+  savedPlaces = [],
+  selectedPlace,
+  onPlaceClick,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -253,6 +260,172 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     console.log("MapComponent: Added highlighted route layers and markers");
   }, [loading]);
 
+  const addSavedPlacesSource = useCallback(() => {
+    if (loading) return;
+    const map = mapRef.current;
+
+    if (map.getSource("saved-places")) return;
+
+    // Add a source for saved places
+    map.addSource("saved-places", {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    });
+
+    // Add layer for saved places markers
+    map.addLayer({
+      id: "saved-places-layer",
+      type: "circle",
+      source: "saved-places",
+      paint: {
+        "circle-radius": [
+          "case",
+          ["==", ["get", "selected"], true],
+          12, // Larger radius for selected place
+          8, // Normal radius
+        ],
+        "circle-color": [
+          "case",
+          ["==", ["get", "selected"], true],
+          "#ef4444", // Red for selected place
+          "#f59e0b", // Orange for normal places
+        ],
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#ffffff",
+        "circle-opacity": 0.9,
+      },
+    });
+
+    // Add layer for saved places labels
+    map.addLayer({
+      id: "saved-places-labels",
+      type: "symbol",
+      source: "saved-places",
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+        "text-offset": [0, 2],
+        "text-anchor": "top",
+        "text-size": 12,
+        "text-max-width": 10,
+        "symbol-z-order": "viewport-y",
+      },
+      paint: {
+        "text-color": "#374151",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1,
+        "text-opacity": [
+          "case",
+          ["==", ["get", "selected"], true],
+          1, // Full opacity for selected place
+          0.8, // Slightly transparent for normal places
+        ],
+      },
+    });
+
+    // Add click handler for saved places
+    map.on("click", "saved-places-layer", (e) => {
+      const features = e.features;
+      if (features && features.length > 0) {
+        const feature = features[0];
+        const place = feature.properties?.originalPlace;
+        if (place && onPlaceClick) {
+          try {
+            const parsedPlace = JSON.parse(place) as SavedPlace;
+            onPlaceClick(parsedPlace);
+          } catch (error) {
+            console.error("Error parsing saved place data:", error);
+          }
+        }
+      }
+    });
+
+    // Change cursor on hover
+    map.on("mouseenter", "saved-places-layer", () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+
+    map.on("mouseleave", "saved-places-layer", () => {
+      map.getCanvas().style.cursor = "";
+    });
+
+    console.log("MapComponent: Added saved places layers");
+  }, [loading, onPlaceClick]);
+
+  const updateSavedPlaces = useCallback(() => {
+    if (loading) return;
+    const map = mapRef.current;
+
+    try {
+      // Add source if it doesn't exist
+      if (!map.getSource("saved-places")) {
+        addSavedPlacesSource();
+      }
+
+      const source = map.getSource("saved-places") as mapboxgl.GeoJSONSource;
+      if (!source) return;
+
+      // Create GeoJSON features for saved places
+      const features = savedPlaces.map((place) => {
+        const [lng, lat] = place.geometry.coordinates;
+        const isSelected = selectedPlace === place;
+
+        // Get display name for the place
+        const displayName =
+          place.properties.location?.name ||
+          place.properties.Comment ||
+          place.properties.location?.address?.split(",")[0] ||
+          "Saved Place";
+
+        return {
+          type: "Feature" as const,
+          geometry: {
+            type: "Point" as const,
+            coordinates: [lng, lat],
+          },
+          properties: {
+            name: displayName,
+            selected: isSelected,
+            originalPlace: JSON.stringify(place), // Store the original place data
+          },
+        };
+      });
+
+      const geoJSONData = {
+        type: "FeatureCollection" as const,
+        features,
+      };
+
+      source.setData(geoJSONData);
+
+      console.log("MapComponent: Updated saved places", {
+        totalPlaces: savedPlaces.length,
+        selectedPlace: selectedPlace ? "yes" : "no",
+      });
+
+      // If a place is selected, fit the map to show it
+      if (selectedPlace && !highlightedRoute) {
+        const [lng, lat] = selectedPlace.geometry.coordinates;
+        map.flyTo({
+          center: [lng, lat],
+          zoom: Math.max(map.getZoom(), 14), // Ensure minimum zoom level
+          duration: MAP_CONFIG.ANIMATION_DURATION || 1000,
+        });
+      }
+    } catch (error) {
+      console.error("Failed to update saved places:", error);
+    }
+  }, [
+    addSavedPlacesSource,
+    savedPlaces,
+    selectedPlace,
+    loading,
+    highlightedRoute,
+  ]);
+
   const updateHighlightedRoute = useCallback(() => {
     if (loading) return;
     const map = mapRef.current;
@@ -418,6 +591,9 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
   // Update highlighted route when it changes
   useEffect(() => updateHighlightedRoute(), [updateHighlightedRoute]);
+
+  // Update saved places when they change
+  useEffect(() => updateSavedPlaces(), [updateSavedPlaces]);
 
   // Update avatar position when position changes
   useEffect(() => updateAvatarPosition(), [updateAvatarPosition]);

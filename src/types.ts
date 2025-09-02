@@ -17,6 +17,35 @@ export interface SavedRoute {
   duration?: number; // in minutes
 }
 
+export interface SavedPlaceLocation {
+  address: string;
+  country_code?: string;
+  name: string;
+}
+
+export interface SavedPlaceProperties {
+  date: string;
+  google_maps_url: string;
+  location?: SavedPlaceLocation;
+  Comment?: string;
+}
+
+export interface SavedPlaceGeometry {
+  type: "Point";
+  coordinates: [number, number];
+}
+
+export interface SavedPlace {
+  type: "Feature";
+  geometry: SavedPlaceGeometry;
+  properties: SavedPlaceProperties;
+}
+
+export interface SavedPlacesCollection {
+  type: "FeatureCollection";
+  features: SavedPlace[];
+}
+
 export interface RawLocationData {
   last_updated: string;
   attributes: {

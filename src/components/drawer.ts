@@ -77,7 +77,7 @@ export class DrawerTrack extends Track {
     this.removeEventListener("wheel", this.onWheel, { passive: false });
 
     this.addEventListener("move", (e) => {
-      if (clickTarget.closest("[class*='overflow-y']")) e.preventDefault();
+      if (clickTarget?.closest("[class*='overflow-y']")) e.preventDefault();
     });
   }
 
