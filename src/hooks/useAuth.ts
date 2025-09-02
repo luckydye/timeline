@@ -3,6 +3,8 @@ import { API_CONFIG, getApiUrl, getAuthHeaders } from "../config";
 
 export interface User {
   email?: string;
+  name?: string;
+  image?: string;
 }
 
 export interface AuthState {

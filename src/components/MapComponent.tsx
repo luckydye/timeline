@@ -381,11 +381,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         features: [],
       });
 
-      console.log(
-        "MapComponent: Setting GeoJSON data",
-        JSON.stringify(geoJSONData),
-      );
-
       // Add highlighted property to features to control opacity
       const enhancedGeoJSONData = {
         ...geoJSONData,
