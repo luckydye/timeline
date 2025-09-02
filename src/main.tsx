@@ -27,6 +27,7 @@ import {
 } from "./components/BottomDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 import { detectRoutes } from "./utils/routeUtils";
+import { shouldDisplayRoute } from "./config/routeConfig";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -87,7 +88,10 @@ function LocationHistoryApp() {
 
   // Calculate detected routes for badge count
   const detectedRoutes = React.useMemo(() => {
-    return locationData.length > 0 ? detectRoutes(locationData) : [];
+    if (locationData.length === 0) return [];
+    const allRoutes = detectRoutes(locationData);
+    // Filter out routes with low efficiency (likely GPS drift or stationary periods)
+    return allRoutes.filter((route) => shouldDisplayRoute(route.efficiency));
   }, [locationData]);
 
   // Location data hook

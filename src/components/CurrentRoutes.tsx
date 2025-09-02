@@ -12,6 +12,7 @@ import {
   type DetectedRoute,
 } from "../utils/routeUtils";
 import { RouteCard } from "./RouteCard";
+import { ROUTE_FILTER_CONFIG, shouldDisplayRoute } from "../config/routeConfig";
 
 interface CurrentRoutesProps {
   locationData: LocationPoint[];
@@ -35,8 +36,15 @@ export const CurrentRoutes: React.FC<CurrentRoutesProps> = ({
   const [showAllRoutes, setShowAllRoutes] = useState(false);
 
   // Detect routes from current location data
-  const detectedRoutes = useMemo(() => {
-    return detectRoutes(locationData);
+  const { detectedRoutes, filteredCount } = useMemo(() => {
+    const allRoutes = detectRoutes(locationData);
+    const filtered = allRoutes.filter((route) =>
+      shouldDisplayRoute(route.efficiency),
+    );
+    return {
+      detectedRoutes: filtered,
+      filteredCount: allRoutes.length - filtered.length,
+    };
   }, [locationData]);
 
   // Calculate summary statistics
@@ -126,12 +134,14 @@ export const CurrentRoutes: React.FC<CurrentRoutesProps> = ({
           <h3 className="text-lg font-semibold text-gray-900">
             Current Routes
           </h3>
-          {detectedRoutes.length > 0 && (
-            <span className="text-sm text-gray-500">
-              {detectedRoutes.length} route
-              {detectedRoutes.length !== 1 ? "s" : ""}
-            </span>
-          )}
+          <div className="text-right">
+            {detectedRoutes.length > 0 && (
+              <span className="text-sm text-gray-500">
+                {detectedRoutes.length} route
+                {detectedRoutes.length !== 1 ? "s" : ""}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Summary Stats */}
