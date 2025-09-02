@@ -9,6 +9,10 @@ export interface DetectedRoute {
   duration: number; // in minutes
   averageSpeed: number; // in km/h
   color: string; // hex color for map display
+  displacement: number; // straight-line distance from start to end
+  efficiency: number; // displacement / total distance ratio
+  maxSpeed: number; // maximum speed between consecutive points
+  stationaryTime: number; // time spent not moving (in minutes)
 }
 
 /**
@@ -19,13 +23,33 @@ export interface RouteDetectionConfig {
   maxDistanceJump: number; // Maximum distance jump in km before considering a new route
   minRoutePoints: number; // Minimum points required to consider a valid route
   minRouteDuration: number; // Minimum duration in minutes to consider a valid route
+  minDistance: number; // Minimum total distance in km to consider a valid route
+  minDisplacement: number; // Minimum straight-line displacement in km
+  maxReasonableSpeed: number; // Maximum reasonable speed in km/h (filters GPS jumps)
+  minMovingSpeed: number; // Minimum speed in km/h to consider as "moving"
+  stationaryRadius: number; // Radius in meters to consider as "stationary"
+  maxStationaryRatio: number; // Maximum ratio of stationary time to total time
+  minEfficiency: number; // Minimum route efficiency (displacement/distance ratio)
+  gpsAccuracyThreshold: number; // Maximum distance in meters for GPS outlier detection
+  stopSpeedThreshold: number; // Speed in km/h below which we consider "stopped"
+  minStopDuration: number; // Minimum minutes stopped before splitting route
 }
 
 const DEFAULT_CONFIG: RouteDetectionConfig = {
   maxTimeGap: 10, // 10 minutes
   maxDistanceJump: 10, // 10 km
-  minRoutePoints: 3,
+  minRoutePoints: 3, // 3 points minimum
   minRouteDuration: 5, // 5 minutes
+  minDistance: 0.2, // 200m minimum - only filter very short movements
+  minDisplacement: 0.05, // 50m displacement - very permissive
+  maxReasonableSpeed: 300, // 300 km/h - very permissive for GPS errors
+  minMovingSpeed: 0.5, // 0.5 km/h - very slow walking
+  stationaryRadius: 100, // 100 meters - larger radius
+  maxStationaryRatio: 0.95, // maximum 95% stationary time - very permissive
+  minEfficiency: 0.05, // 5% efficiency - very permissive
+  gpsAccuracyThreshold: 500, // 500 meters - very permissive GPS outlier detection
+  stopSpeedThreshold: 1.5, // 1.5 km/h - speed below which we consider "stopped"
+  minStopDuration: 3, // 3 minutes - minimum time stopped before splitting route
 };
 
 /**
@@ -61,6 +85,115 @@ export function calculateTimeDifference(
 }
 
 /**
+ * Calculate speed between two points in km/h
+ */
+export function calculateSpeed(
+  point1: LocationPoint,
+  point2: LocationPoint,
+): number {
+  const distance = calculateDistance(point1, point2);
+  const timeDiff = calculateTimeDifference(point1, point2);
+  if (timeDiff === 0) return 0;
+  return distance / (timeDiff / 60); // km/h
+}
+
+/**
+ * Detect and remove GPS outliers using distance and speed thresholds
+ */
+export function filterGpsOutliers(
+  points: LocationPoint[],
+  config: RouteDetectionConfig,
+): LocationPoint[] {
+  if (points.length <= 2) return points;
+
+  const filtered: LocationPoint[] = [points[0]]; // Always keep first point
+
+  for (let i = 1; i < points.length - 1; i++) {
+    const prev = filtered[filtered.length - 1];
+    const current = points[i];
+
+    // Only filter out extremely unrealistic speeds
+    const speedToPrev = calculateSpeed(prev, current);
+
+    // Only skip if speed is completely unrealistic (likely GPS error)
+    if (speedToPrev > config.maxReasonableSpeed) {
+      continue;
+    }
+
+    filtered.push(current);
+  }
+
+  // Always keep last point if we have at least one filtered point
+  if (filtered.length > 0) {
+    filtered.push(points[points.length - 1]);
+  }
+
+  return filtered;
+}
+
+/**
+ * Calculate the centroid (center point) of a set of coordinates
+ */
+export function calculateCentroid(points: LocationPoint[]): {
+  lat: number;
+  lng: number;
+} {
+  const sum = points.reduce(
+    (acc, point) => ({
+      lat: acc.lat + point.lat,
+      lng: acc.lng + point.lng,
+    }),
+    { lat: 0, lng: 0 },
+  );
+
+  return {
+    lat: sum.lat / points.length,
+    lng: sum.lng / points.length,
+  };
+}
+
+/**
+ * Detect stationary periods in a route
+ */
+export function analyzeStationaryPeriods(
+  points: LocationPoint[],
+  config: RouteDetectionConfig,
+): { stationaryTime: number; movingTime: number } {
+  if (points.length < 2) {
+    return { stationaryTime: 0, movingTime: 0 };
+  }
+
+  let stationaryTime = 0;
+  let movingTime = 0;
+
+  // Calculate centroid for stationary detection
+  const centroid = calculateCentroid(points);
+
+  for (let i = 1; i < points.length; i++) {
+    const timeDiff = calculateTimeDifference(points[i - 1], points[i]);
+    const distance = calculateDistance(points[i - 1], points[i]) * 1000; // meters
+
+    // Check if within stationary radius
+    const distanceFromCentroid =
+      calculateDistance(points[i], {
+        ...centroid,
+        timestamp: points[i].timestamp,
+      }) * 1000; // meters
+
+    if (
+      distance < config.stationaryRadius ||
+      distanceFromCentroid < config.stationaryRadius
+    ) {
+      stationaryTime += timeDiff;
+    } else {
+      movingTime += timeDiff;
+    }
+  }
+
+  return { stationaryTime, movingTime };
+}
+
+/**
  * Calculate total distance for a route
  */
 export function calculateRouteDistance(points: LocationPoint[]): number {
@@ -71,6 +204,14 @@ export function calculateRouteDistance(points: LocationPoint[]): number {
     totalDistance += calculateDistance(points[i - 1], points[i]);
   }
   return Math.round(totalDistance * 100) / 100; // Round to 2 decimal places
+}
+
+/**
+ * Calculate straight-line displacement (start to end distance)
+ */
+export function calculateDisplacement(points: LocationPoint[]): number {
+  if (points.length < 2) return 0;
+  return calculateDistance(points[0], points[points.length - 1]);
 }
 
 /**
@@ -96,6 +237,20 @@ export function calculateAverageSpeed(
 }
 
 /**
+ * Calculate maximum speed in a route
+ */
+export function calculateMaxSpeed(points: LocationPoint[]): number {
+  if (points.length < 2) return 0;
+
+  let maxSpeed = 0;
+  for (let i = 1; i < points.length; i++) {
+    const speed = calculateSpeed(points[i - 1], points[i]);
+    maxSpeed = Math.max(maxSpeed, speed);
+  }
+  return Math.round(maxSpeed * 100) / 100;
+}
+
+/**
  * Generate a color for a route based on its index
  */
 export function generateRouteColor(index: number): string {
@@ -115,7 +270,86 @@ export function generateRouteColor(index: number): string {
 }
 
 /**
- * Detect and split location data into separate routes
+ * Check if a route represents meaningful movement
+ */
+export function isValidRoute(
+  points: LocationPoint[],
+  config: RouteDetectionConfig,
+): boolean {
+  if (points.length < config.minRoutePoints) {
+    return false;
+  }
+
+  const distance = calculateRouteDistance(points);
+  const duration = calculateRouteDuration(points);
+
+  // Only basic distance and duration checks - keep it simple
+  if (distance < config.minDistance || duration < config.minRouteDuration) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Detect stop periods based on low speed
+ */
+function detectStopPeriods(
+  points: LocationPoint[],
+  config: RouteDetectionConfig,
+): number[] {
+  const stopIndices: number[] = [];
+
+  if (points.length < 3) return stopIndices;
+
+  let stopStartIndex = -1;
+
+  for (let i = 1; i < points.length - 1; i++) {
+    const speed = calculateSpeed(points[i - 1], points[i]);
+
+    if (speed < config.stopSpeedThreshold) {
+      // Start of a potential stop period
+      if (stopStartIndex === -1) {
+        stopStartIndex = i - 1;
+      }
+    } else {
+      // End of stop period
+      if (stopStartIndex !== -1) {
+        const stopDuration = calculateTimeDifference(
+          points[stopStartIndex],
+          points[i - 1],
+        );
+
+        // If stop was long enough, mark it for route splitting
+        if (stopDuration >= config.minStopDuration) {
+          // Add the middle of the stop period as split point
+          const splitIndex = Math.floor((stopStartIndex + i - 1) / 2);
+          stopIndices.push(splitIndex);
+        }
+
+        stopStartIndex = -1;
+      }
+    }
+  }
+
+  // Handle stop period that continues to the end
+  if (stopStartIndex !== -1) {
+    const stopDuration = calculateTimeDifference(
+      points[stopStartIndex],
+      points[points.length - 1],
+    );
+
+    if (stopDuration >= config.minStopDuration) {
+      const splitIndex = Math.floor((stopStartIndex + points.length - 1) / 2);
+      stopIndices.push(splitIndex);
+    }
+  }
+
+  return stopIndices;
+}
+
+/**
+ * Detect and split location data into separate routes with enhanced filtering
  */
 export function detectRoutes(
   locationData: LocationPoint[],
@@ -132,13 +366,24 @@ export function detectRoutes(
     (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
   );
 
+  // First pass: remove GPS outliers
+  const cleanedPoints = filterGpsOutliers(sortedPoints, finalConfig);
+
+  if (cleanedPoints.length < finalConfig.minRoutePoints) {
+    return [];
+  }
+
+  // Detect stop periods for route splitting
+  const stopIndices = detectStopPeriods(cleanedPoints, finalConfig);
+  const splitPoints = new Set(stopIndices);
+
   const routes: DetectedRoute[] = [];
-  let currentRoute: LocationPoint[] = [sortedPoints[0]];
+  let currentRoute: LocationPoint[] = [cleanedPoints[0]];
   let routeIndex = 0;
 
-  for (let i = 1; i < sortedPoints.length; i++) {
-    const currentPoint = sortedPoints[i];
-    const previousPoint = sortedPoints[i - 1];
+  for (let i = 1; i < cleanedPoints.length; i++) {
+    const currentPoint = cleanedPoints[i];
+    const previousPoint = cleanedPoints[i - 1];
 
     // Calculate time gap and distance jump
     const timeGap = calculateTimeDifference(previousPoint, currentPoint);
@@ -147,16 +392,16 @@ export function detectRoutes(
     // Check if we should start a new route
     const shouldStartNewRoute =
       timeGap > finalConfig.maxTimeGap ||
-      distanceJump > finalConfig.maxDistanceJump;
+      distanceJump > finalConfig.maxDistanceJump ||
+      splitPoints.has(i - 1); // Split at detected stop periods
 
     if (shouldStartNewRoute) {
-      // Finish current route if it meets minimum requirements
-      if (
-        currentRoute.length >= finalConfig.minRoutePoints &&
-        calculateRouteDuration(currentRoute) >= finalConfig.minRouteDuration
-      ) {
+      // Finish current route if it meets requirements
+      if (isValidRoute(currentRoute, finalConfig)) {
         const distance = calculateRouteDistance(currentRoute);
         const duration = calculateRouteDuration(currentRoute);
+        const displacement = calculateDisplacement(currentRoute);
+        const maxSpeed = calculateMaxSpeed(currentRoute);
 
         routes.push({
           id: `route_${routeIndex}_${Date.now()}`,
@@ -166,6 +411,10 @@ export function detectRoutes(
           distance,
           duration,
           averageSpeed: calculateAverageSpeed(distance, duration),
+          displacement,
+          efficiency: distance > 0 ? displacement / distance : 0,
+          maxSpeed,
+          stationaryTime: 0, // Simplified - no complex stationary analysis
           color: generateRouteColor(routeIndex),
         });
         routeIndex++;
@@ -180,12 +429,11 @@ export function detectRoutes(
   }
 
   // Don't forget the last route
-  if (
-    currentRoute.length >= finalConfig.minRoutePoints &&
-    calculateRouteDuration(currentRoute) >= finalConfig.minRouteDuration
-  ) {
+  if (isValidRoute(currentRoute, finalConfig)) {
     const distance = calculateRouteDistance(currentRoute);
     const duration = calculateRouteDuration(currentRoute);
+    const displacement = calculateDisplacement(currentRoute);
+    const maxSpeed = calculateMaxSpeed(currentRoute);
 
     routes.push({
       id: `route_${routeIndex}_${Date.now()}`,
@@ -195,13 +443,15 @@ export function detectRoutes(
       distance,
       duration,
       averageSpeed: calculateAverageSpeed(distance, duration),
+      displacement,
+      efficiency: distance > 0 ? displacement / distance : 0,
+      maxSpeed,
+      stationaryTime: 0, // Simplified - no complex stationary analysis
       color: generateRouteColor(routeIndex),
     });
   }
 
-  return routes.filter((route) => {
-    return route.distance > 0.2;
-  });
+  return routes;
 }
 
 /**
@@ -243,6 +493,13 @@ export function formatSpeed(speed: number): string {
 }
 
 /**
+ * Format efficiency as percentage
+ */
+export function formatEfficiency(efficiency: number): string {
+  return `${Math.round(efficiency * 100)}%`;
+}
+
+/**
  * Generate a default route name based on route data
  */
 export function generateRouteName(route: DetectedRoute): string {
@@ -276,18 +533,40 @@ export function getRoutesSummary(routes: DetectedRoute[]) {
       totalDistance: 0,
       totalDuration: 0,
       averageSpeed: 0,
+      totalDisplacement: 0,
+      averageEfficiency: 0,
     };
   }
 
   const totalDistance = routes.reduce((sum, route) => sum + route.distance, 0);
   const totalDuration = routes.reduce((sum, route) => sum + route.duration, 0);
+  const totalDisplacement = routes.reduce(
+    (sum, route) => sum + route.displacement,
+    0,
+  );
   const averageSpeed =
     totalDuration > 0 ? totalDistance / (totalDuration / 60) : 0;
+  const averageEfficiency =
+    routes.reduce((sum, route) => sum + route.efficiency, 0) / routes.length;
 
   return {
     totalRoutes: routes.length,
     totalDistance: Math.round(totalDistance * 100) / 100,
     totalDuration: Math.round(totalDuration),
     averageSpeed: Math.round(averageSpeed * 100) / 100,
+    totalDisplacement: Math.round(totalDisplacement * 100) / 100,
+    averageEfficiency: Math.round(averageEfficiency * 100) / 100,
   };
+}
+
+/**
+ * Route summary statistics interface
+ */
+export interface RoutesSummary {
+  totalRoutes: number;
+  totalDistance: number;
+  totalDuration: number;
+  averageSpeed: number;
+  totalDisplacement: number;
+  averageEfficiency: number;
 }

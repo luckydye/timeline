@@ -49,6 +49,7 @@ const SavedIcon: React.FC = () => (
  * Main application component for Location History Viewer
  * Features mobile-first design with bottom drawer navigation
  */
+
 function LocationHistoryApp() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
@@ -254,8 +255,7 @@ function LocationHistoryApp() {
       id: "dates",
       label: "Dates",
       icon: <CalendarIcon />,
-      badge:
-        locationData.length > 0 ? Math.min(locationData.length, 99) : undefined,
+      badge: undefined,
       component: (
         <LocationControls
           onDateChange={handleDateChange}

@@ -62,9 +62,29 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
 
   // Quick date range presets
   const setPresetRange = (days: number) => {
-    const to = new Date();
-    const from = new Date();
-    from.setDate(to.getDate() - days);
+    const today = new Date();
+    let from = new Date();
+    let to = new Date();
+
+    if (days === 0) {
+      // "Today" - from today to today
+      from = new Date(today);
+      to = new Date(today);
+    } else if (days === 1) {
+      // "Yesterday" - from yesterday to yesterday
+      from = new Date(today);
+      from.setDate(today.getDate() - 1);
+      to = new Date(from);
+    } else {
+      // Other ranges - from N days ago to today
+      from = new Date(today);
+      from.setDate(today.getDate() - (days - 1));
+      to = new Date(today);
+    }
+
+    // Set time ranges to cover full days
+    from.setHours(0, 0, 0, 0);
+    to.setHours(23, 59, 59, 999);
 
     const fromStr = from.toISOString().split("T")[0];
     const toStr = to.toISOString().split("T")[0];
