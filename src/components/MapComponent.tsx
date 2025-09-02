@@ -31,15 +31,15 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   locationData,
   position,
   highlightedRoute,
-  className = "w-full h-full",
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const addAvatarSource = useCallback(() => {
-    const map = mapRef.current;
-    if (!map) return;
+    if (loading) return;
 
+    const map = mapRef.current;
     if (map.getSource("avatar")) return;
 
     // Add a source for the avatar position
@@ -67,11 +67,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     });
 
     console.log("MapComponent: Added avatar layer");
-  }, []);
+  }, [loading]);
 
   const updateAvatarPosition = useCallback(() => {
+    if (loading) return;
     const map = mapRef.current;
-    if (!map || !position) return;
 
     try {
       // Create GeoJSON for the avatar position
@@ -103,11 +103,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     } catch (error) {
       console.error("Failed to update avatar position:", error);
     }
-  }, [addAvatarSource, position]);
+  }, [addAvatarSource, position, loading]);
 
   const appPathSource = useCallback(() => {
+    if (loading) return;
     const map = mapRef.current;
-    if (!map) return;
 
     // Add a source for the path data
     map.addSource("path", {
@@ -160,11 +160,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       "MapComponent: Added path layers with border and main style",
       MAP_CONFIG.PATH_STYLE,
     );
-  }, []);
+  }, [loading]);
 
   const addHighlightedRouteSource = useCallback(() => {
+    if (loading) return;
     const map = mapRef.current;
-    if (!map) return;
 
     if (map.getSource("highlighted-route")) return;
 
@@ -251,11 +251,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     });
 
     console.log("MapComponent: Added highlighted route layers and markers");
-  }, []);
+  }, [loading]);
 
   const updateHighlightedRoute = useCallback(() => {
+    if (loading) return;
     const map = mapRef.current;
-    if (!map) return;
 
     try {
       // Add source if it doesn't exist
@@ -344,77 +344,73 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     } catch (error) {
       console.error("Failed to update highlighted route:", error);
     }
-  }, [addHighlightedRouteSource, highlightedRoute]);
+  }, [addHighlightedRouteSource, highlightedRoute, loading]);
 
   const updateLocationData = useCallback(() => {
+    if (loading) return;
     const map = mapRef.current;
-    if (!map) return;
 
-    try {
-      // Filter data for better visualization
-      const filteredData = filterLocationDataForMap(locationData);
-      console.log("MapComponent: Filtered data", {
-        originalLength: locationData.length,
-        filteredLength: filteredData.length,
-        firstPoint: filteredData[0],
-        lastPoint: filteredData[filteredData.length - 1],
-      });
+    // Filter data for better visualization
+    const filteredData = filterLocationDataForMap(locationData);
+    console.log("MapComponent: Filtered data", {
+      originalLength: locationData.length,
+      filteredLength: filteredData.length,
+      firstPoint: filteredData[0],
+      lastPoint: filteredData[filteredData.length - 1],
+    });
 
-      if (filteredData.length === 0) {
-        console.log("MapComponent: No data after filtering");
-        return;
-      }
-
-      // Create GeoJSON for the path
-      const geoJSONData = createPathGeoJSON(filteredData);
-      console.log("MapComponent: Created path GeoJSON", geoJSONData);
-
-      // Update the source with new data
-      if (!map.getSource("path")) {
-        appPathSource();
-      }
-
-      const source = map.getSource("path");
-
-      source?.setData({
-        type: "FeatureCollection",
-        features: [],
-      });
-
-      // Add highlighted property to features to control opacity
-      const enhancedGeoJSONData = {
-        ...geoJSONData,
-        features: geoJSONData.features.map((feature) => ({
-          ...feature,
-          properties: {
-            ...feature.properties,
-            highlighted: highlightedRoute ? "no" : null,
-          },
-        })),
-      };
-
-      source.setData(enhancedGeoJSONData);
-
-      // Only fit bounds if no highlighted route is selected
-      if (!highlightedRoute) {
-        const coordinates =
-          geoJSONData?.features.flatMap((feat) => {
-            return feat.geometry?.coordinates;
-          }) || [];
-        const bounds = calculateBounds(coordinates);
-        console.log("MapComponent: Calculated bounds", bounds);
-
-        map.fitBounds(bounds, {
-          padding: MAP_CONFIG.FIT_BOUNDS_PADDING,
-          duration: MAP_CONFIG.ANIMATION_DURATION,
-        });
-      }
-
-      console.log("MapComponent: Path updated successfully");
-    } catch (error) {
-      console.error("Failed to update map with location data:", error);
+    if (filteredData.length === 0) {
+      console.log("MapComponent: No data after filtering");
+      return;
     }
-  }, [appPathSource, locationData, highlightedRoute]);
+
+    // Create GeoJSON for the path
+    const geoJSONData = createPathGeoJSON(filteredData);
+    console.log("MapComponent: Created path GeoJSON", geoJSONData);
+
+    // Update the source with new data
+    if (!map.getSource("path")) {
+      appPathSource();
+    }
+
+    const source = map.getSource("path");
+
+    source?.setData({
+      type: "FeatureCollection",
+      features: [],
+    });
+
+    // Add highlighted property to features to control opacity
+    const enhancedGeoJSONData = {
+      ...geoJSONData,
+      features: geoJSONData.features.map((feature) => ({
+        ...feature,
+        properties: {
+          ...feature.properties,
+          highlighted: highlightedRoute ? "no" : null,
+        },
+      })),
+    };
+
+    source.setData(enhancedGeoJSONData);
+
+    // Only fit bounds if no highlighted route is selected
+    if (!highlightedRoute) {
+      const coordinates =
+        geoJSONData?.features.flatMap((feat) => {
+          return feat.geometry?.coordinates;
+        }) || [];
+      const bounds = calculateBounds(coordinates);
+      console.log("MapComponent: Calculated bounds", bounds);
+
+      map.fitBounds(bounds, {
+        padding: MAP_CONFIG.FIT_BOUNDS_PADDING,
+        duration: MAP_CONFIG.ANIMATION_DURATION,
+      });
+    }
+
+    console.log("MapComponent: Path updated successfully");
+  }, [appPathSource, locationData, highlightedRoute, loading]);
 
   useEffect(() => updateLocationData(), [updateLocationData]);
 
@@ -426,7 +422,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
   // Initialize map on component mount
   useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current) return;
+    if (mapRef.current) return;
 
     // Check for Mapbox access token
     const accessToken =
@@ -441,39 +437,32 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       return;
     }
 
-    try {
-      // Set the access token
-      mapboxglLibrary.accessToken = accessToken;
-      console.log("MapComponent: Set Mapbox access token");
+    // Set the access token
+    mapboxglLibrary.accessToken = accessToken;
+    console.log("MapComponent: Set Mapbox access token");
 
-      // Initialize the map
-      const map = new mapboxglLibrary.Map({
-        container: mapContainerRef.current,
-        style: MAP_CONFIG.STYLE_URL,
-        center: MAP_CONFIG.DEFAULT_CENTER,
-        zoom: MAP_CONFIG.DEFAULT_ZOOM,
-        antialias: true, // Enable antialiasing for smoother rendering
-      });
+    // Initialize the map
+    const map = new mapboxglLibrary.Map({
+      container: mapContainerRef.current,
+      style: MAP_CONFIG.STYLE_URL,
+      center: MAP_CONFIG.DEFAULT_CENTER,
+      zoom: MAP_CONFIG.DEFAULT_ZOOM,
+      antialias: true, // Enable antialiasing for smoother rendering
+    });
 
-      // Wait for map to load before adding sources and layers
-      map.on("load", () => {
-        // Store map reference
-        mapRef.current = map;
+    mapRef.current = map;
 
-        console.log("MapComponent: Map loaded, adding source and layer");
-        updateLocationData();
-        updateHighlightedRoute();
-        updateAvatarPosition();
-      });
+    // Wait for map to load before adding sources and layers
+    map.on("load", () => {
+      setLoading(false);
+      console.log("MapComponent: Map loaded");
+    });
 
-      // Handle map errors
-      map.on("error", (e) => {
-        console.error("Mapbox error:", e);
-      });
-    } catch (error) {
-      console.error("Failed to initialize map:", error);
-    }
-  }, [updateLocationData]);
+    // Handle map errors
+    map.on("error", (e) => {
+      console.error("Mapbox error:", e);
+    });
+  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -489,5 +478,5 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     };
   }, []);
 
-  return <div ref={mapContainerRef} className={className} />;
+  return <div ref={mapContainerRef} className="w-full h-full" />;
 };

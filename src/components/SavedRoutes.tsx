@@ -1,6 +1,5 @@
 import React, { useState, useId } from "react";
 import { useSavedRoutes } from "../hooks/useSavedRoutes";
-import { CurrentRoutes } from "./CurrentRoutes";
 import type { SavedRoute, LocationPoint } from "../types";
 import type { DetectedRoute } from "../utils/routeUtils";
 import {
@@ -59,37 +58,9 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
   } = useSavedRoutes();
 
   const [editingRoute, setEditingRoute] = useState<SavedRoute | null>(null);
-  const [selectedCurrentRoute, setSelectedCurrentRoute] =
-    useState<DetectedRoute | null>(null);
-  const [saveForm, setSaveForm] = useState({ name: "", description: "" });
+
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-
-  // Handle saving current route
-  const handleSaveCurrentRoute = async () => {
-    if (!currentLocationData || currentLocationData.length === 0) {
-      return;
-    }
-
-    try {
-      // Use highlighted route data if available, otherwise use current location data
-      const routeData = highlightedRoute
-        ? highlightedRoute.points
-        : currentLocationData;
-      if (routeData && routeData.length > 0) {
-        await saveRoute(saveForm.name, routeData, saveForm.description);
-        setSaveForm({ name: "", description: "" });
-        setSaveSuccess(`Route "${saveForm.name}" saved successfully!`);
-        setTimeout(() => setSaveSuccess(null), 3000); // Clear success message after 3 seconds
-        // Clear highlighted route after saving
-        if (onRouteHighlight && highlightedRoute) {
-          onRouteHighlight(null);
-        }
-      }
-    } catch {
-      // Error is handled by the hook
-    }
-  };
 
   // Handle loading a saved route
   const handleLoadRoute = (route: SavedRoute) => {
@@ -142,14 +113,6 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
     return `${Math.round(minutes)}m`;
   };
 
-  // Handle current route selection for highlighting
-  const handleCurrentRouteSelect = (route: DetectedRoute | null) => {
-    setSelectedCurrentRoute(route);
-    if (onRouteHighlight) {
-      onRouteHighlight(route);
-    }
-  };
-
   // Helper function to check if a saved route is similar to the highlighted route
   const isSimilarToHighlighted = (savedRoute: SavedRoute): boolean => {
     if (!highlightedRoute) return false;
@@ -179,13 +142,23 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
   };
 
   // Handle saving the highlighted route
-  const handleSaveHighlightedRoute = () => {
+  const handleSaveHighlightedRoute = async () => {
     if (highlightedRoute) {
-      setSaveForm({
-        name: generateRouteName(highlightedRoute),
-        description: generateRouteDescription(highlightedRoute),
-      });
-      handleSaveCurrentRoute();
+      const routeData = highlightedRoute.points;
+      if (routeData && routeData.length > 0) {
+        const name = generateRouteName(highlightedRoute);
+        const description = generateRouteDescription(highlightedRoute);
+        try {
+          await saveRoute(name, routeData, description);
+          setSaveSuccess(`Route "${name}" saved successfully!`);
+          setTimeout(() => setSaveSuccess(null), 3000);
+          if (onRouteHighlight) {
+            onRouteHighlight(null);
+          }
+        } catch {
+          // Error is handled by the hook
+        }
+      }
     }
   };
 
@@ -220,37 +193,12 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
         </div>
       )}
 
-      {/* Current Routes Section */}
-      {currentLocationData && currentLocationData.length > 0 && (
-        <CurrentRoutes
-          locationData={currentLocationData}
-          onRouteSelect={handleCurrentRouteSelect}
-          selectedRoute={selectedCurrentRoute}
-          highlightedRoute={highlightedRoute}
-        />
-      )}
-
-      {/* Header with Save Button */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">Saved Routes</h2>
-          <p className="text-sm text-gray-600">
-            {savedRoutes.length} route{savedRoutes.length !== 1 ? "s" : ""}{" "}
-            saved
-          </p>
-        </div>
-
-        {currentLocationData &&
-          currentLocationData.length > 0 &&
-          !highlightedRoute && (
-            <button
-              type="button"
-              onClick={() => handleSaveCurrentRoute()}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-            >
-              Save Current Route
-            </button>
-          )}
+      {/* Header */}
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900">Saved Routes</h2>
+        <p className="text-sm text-gray-600">
+          {savedRoutes.length} route{savedRoutes.length !== 1 ? "s" : ""} saved
+        </p>
       </div>
 
       {/* Error Messages */}
@@ -276,32 +224,6 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
         <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent"></div>
           <span className="ml-2 text-sm text-gray-600">Loading routes...</span>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && savedRoutes.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          <div className="mb-4">
-            <svg
-              className="w-12 h-12 mx-auto text-gray-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3v10"
-              />
-            </svg>
-          </div>
-          <p className="text-sm">No saved routes yet</p>
-          <p className="text-xs text-gray-400 mt-1">
-            Load some location data and save your favorite routes
-          </p>
         </div>
       )}
 
@@ -371,6 +293,32 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
               <span>{isLoading ? "Saving..." : "Save Route"}</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!isLoading && savedRoutes.length === 0 && (
+        <div className="text-center py-8 text-gray-500">
+          <div className="mb-4">
+            <svg
+              className="w-12 h-12 mx-auto text-gray-300"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3v10"
+              />
+            </svg>
+          </div>
+          <p className="text-sm">No saved routes yet</p>
+          <p className="text-xs text-gray-400 mt-1">
+            Load some location data and save your favorite routes
+          </p>
         </div>
       )}
 

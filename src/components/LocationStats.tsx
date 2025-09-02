@@ -1,11 +1,13 @@
 import React, { useMemo } from "react";
-import type { LocationPoint } from "../hooks/useLocationData";
+import type { LocationPoint } from "../types";
 import { calculateDistance } from "../utils/mapUtils";
 
 interface LocationStatsProps {
   locationData: LocationPoint[];
   isLoading: boolean;
   stats: string;
+  fromDate?: string;
+  toDate?: string;
 }
 
 /**
@@ -16,7 +18,20 @@ export const LocationStats: React.FC<LocationStatsProps> = ({
   locationData,
   isLoading,
   stats,
+  fromDate,
+  toDate,
 }) => {
+  // Calculate selected days from date range
+  const selectedDays = useMemo(() => {
+    if (!fromDate || !toDate) return null;
+    return (
+      Math.ceil(
+        (new Date(toDate).getTime() - new Date(fromDate).getTime()) /
+          (1000 * 60 * 60 * 24),
+      ) + 1
+    );
+  }, [fromDate, toDate]);
+
   // Calculate statistics from location data
   const statistics = useMemo(() => {
     if (locationData.length === 0) {
@@ -121,18 +136,6 @@ export const LocationStats: React.FC<LocationStatsProps> = ({
     return `${minutes}m`;
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-4 space-y-4">
-        <div className="animate-pulse space-y-4">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="bg-gray-200 h-16 rounded-xl"></div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   if (locationData.length === 0) {
     return (
       <div className="p-4 flex flex-col items-center justify-center space-y-4 text-center min-h-[200px]">
@@ -169,15 +172,17 @@ export const LocationStats: React.FC<LocationStatsProps> = ({
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-blue-600 uppercase tracking-wide">
-                Total Points
-              </p>
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-xs font-medium text-blue-600 uppercase tracking-wide">
+                  Selected days
+                </p>
+              </div>
               <p className="text-2xl font-bold text-blue-800">
-                {statistics.totalPoints.toLocaleString()}
+                {selectedDays} days
               </p>
             </div>
-            <div className="w-8 h-8 bg-blue-200 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-blue-200 rounded-lg flex items-center justify-center ml-3">
               <svg
                 className="w-4 h-4 text-blue-600"
                 fill="none"
@@ -282,90 +287,6 @@ export const LocationStats: React.FC<LocationStatsProps> = ({
                 />
               </svg>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Detailed Metrics */}
-      <div className="space-y-4">
-        <h3 className="text-base font-semibold text-gray-800 flex items-center">
-          <svg
-            className="w-4 h-4 mr-2 text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-            />
-          </svg>
-          Detailed Metrics
-        </h3>
-
-        <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-gray-600">
-              Unique Days
-            </span>
-            <span className="text-sm font-bold text-gray-800">
-              {statistics.uniqueDays}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-gray-600">Max Speed</span>
-            <span className="text-sm font-bold text-gray-800">
-              {statistics.maxSpeed.toFixed(1)} km/h
-            </span>
-          </div>
-          {statistics.bounds && (
-            <>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-gray-600">
-                  Latitude Range
-                </span>
-                <span className="text-sm font-bold text-gray-800">
-                  {(statistics.bounds.north - statistics.bounds.south).toFixed(
-                    4,
-                  )}
-                  °
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-gray-600">
-                  Longitude Range
-                </span>
-                <span className="text-sm font-bold text-gray-800">
-                  {(statistics.bounds.east - statistics.bounds.west).toFixed(4)}
-                  °
-                </span>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Data Quality Info */}
-      <div className="bg-indigo-50 rounded-xl p-4 border border-indigo-200">
-        <div className="flex items-start space-x-2">
-          <svg
-            className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          <div>
-            <p className="text-xs font-medium text-indigo-800">Data Quality</p>
-            <p className="text-xs text-indigo-700 mt-1">{stats}</p>
           </div>
         </div>
       </div>

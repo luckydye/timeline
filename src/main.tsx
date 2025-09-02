@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@sv/elements";
@@ -14,17 +14,36 @@ import { AuthStatus } from "./components/AuthStatus";
 import { AuthModal } from "./components/AuthModal";
 import { MapComponent } from "./components/MapComponent";
 import { LocationControls } from "./components/LocationControls";
-import { LocationStats } from "./components/LocationStats";
+
 import { SavedRoutes } from "./components/SavedRoutes";
+import { CurrentRoutes } from "./components/CurrentRoutes";
+import { useSavedRoutes } from "./hooks/useSavedRoutes";
 import { LoadingOverlay } from "./components/LoadingOverlay";
 import { ErrorMessage } from "./components/ErrorMessage";
 import {
   BottomDrawer,
   CalendarIcon,
-  StatsIcon,
   RoutesIcon,
 } from "./components/BottomDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
+import { detectRoutes } from "./utils/routeUtils";
+
+// Icon for Saved Routes tab
+const SavedIcon: React.FC = () => (
+  <svg
+    className="w-5 h-5"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+    />
+  </svg>
+);
 
 /**
  * Main application component for Location History Viewer
@@ -37,6 +56,9 @@ function LocationHistoryApp() {
   const [highlightedRoute, setHighlightedRoute] =
     useState<DetectedRoute | null>(null);
   const hasLoadedInitialData = useRef(false);
+
+  // Saved routes hook for badge count
+  const { savedRoutes } = useSavedRoutes();
 
   // Authentication hook
   const {
@@ -61,6 +83,11 @@ function LocationHistoryApp() {
     clearData,
     clearError: clearDataError,
   } = useLocationData();
+
+  // Calculate detected routes for badge count
+  const detectedRoutes = React.useMemo(() => {
+    return locationData.length > 0 ? detectRoutes(locationData) : [];
+  }, [locationData]);
 
   // Location data hook
   const { data: positionData, loadPositionData } = useLatestPosition();
@@ -227,25 +254,14 @@ function LocationHistoryApp() {
       id: "dates",
       label: "Dates",
       icon: <CalendarIcon />,
+      badge:
+        locationData.length > 0 ? Math.min(locationData.length, 99) : undefined,
       component: (
         <LocationControls
           onDateChange={handleDateChange}
           isLoading={dataLoading}
           stats={stats}
-        />
-      ),
-    },
-    {
-      id: "stats",
-      label: "Stats",
-      icon: <StatsIcon />,
-      badge:
-        locationData.length > 0 ? Math.min(locationData.length, 99) : undefined,
-      component: (
-        <LocationStats
           locationData={locationData}
-          isLoading={dataLoading}
-          stats={stats}
         />
       ),
     },
@@ -253,7 +269,21 @@ function LocationHistoryApp() {
       id: "routes",
       label: "Routes",
       icon: <RoutesIcon />,
-      badge: locationData.length > 0 ? 1 : undefined,
+      badge: detectedRoutes.length > 0 ? detectedRoutes.length : undefined,
+      component: (
+        <CurrentRoutes
+          locationData={locationData}
+          onRouteSelect={handleRouteHighlight}
+          selectedRoute={highlightedRoute}
+          highlightedRoute={highlightedRoute}
+        />
+      ),
+    },
+    {
+      id: "saved",
+      label: "Saved",
+      icon: <SavedIcon />,
+      badge: savedRoutes.length > 0 ? savedRoutes.length : undefined,
       component: (
         <SavedRoutes
           currentLocationData={locationData}

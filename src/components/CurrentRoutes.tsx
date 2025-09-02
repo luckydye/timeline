@@ -64,7 +64,7 @@ export const CurrentRoutes: React.FC<CurrentRoutesProps> = ({
   }
 
   return (
-    <div className={`space-y-4 ${className}`}>
+    <div className={`p-4 space-y-4 ${className}`}>
       {/* Loaded Route Indicator */}
       {highlightedRoute && highlightedRoute.id.includes("loaded_") && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-3">
