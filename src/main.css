@@ -169,6 +169,18 @@ drawer-track {
   }
 }
 
+/* Route card enhancements */
+.route-card-svg {
+  transition:
+    opacity 0.2s ease-in-out,
+    border-color 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out;
+}
+
+.route-card-svg:hover {
+  transform: translateY(-1px);
+}
+
 /* High contrast mode support */
 @media (prefers-contrast: high) {
   .adaptive-contrast {

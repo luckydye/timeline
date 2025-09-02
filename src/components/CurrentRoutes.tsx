@@ -11,7 +11,7 @@ import {
   formatEfficiency,
   type DetectedRoute,
 } from "../utils/routeUtils";
-import { RouteCard } from "./RouteCard.jsx";
+import { RouteCard } from "./RouteCard";
 
 interface CurrentRoutesProps {
   locationData: LocationPoint[];
