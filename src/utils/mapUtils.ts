@@ -52,10 +52,10 @@ export const MAP_CONFIG = {
     endColor: "#ef4444", // Red
   },
   // Padding for fit bounds
-  FIT_BOUNDS_PADDING: 50,
+  FIT_BOUNDS_PADDING: 100,
   // Animation options
   ANIMATION_DURATION: 500,
-  HIGHLIGHT_ANIMATION_DURATION: 750,
+  HIGHLIGHT_ANIMATION_DURATION: 500,
 };
 
 // Type definitions for Mapbox objects

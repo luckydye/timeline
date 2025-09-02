@@ -4,8 +4,6 @@ import { createRoot } from "react-dom/client";
 import "@sv/elements";
 import "./components/drawer.js";
 import "./main.css";
-
-// Import hooks and components
 import { useAuth } from "./hooks/useAuth";
 import { useLocationData } from "./hooks/useLocationData";
 import type { LocationPoint } from "./types";
@@ -14,7 +12,6 @@ import { AuthStatus } from "./components/AuthStatus";
 import { AuthModal } from "./components/AuthModal";
 import { MapComponent } from "./components/MapComponent";
 import { LocationControls } from "./components/LocationControls";
-
 import { SavedRoutes } from "./components/SavedRoutes";
 import { CurrentRoutes } from "./components/CurrentRoutes";
 import { useSavedRoutes } from "./hooks/useSavedRoutes";
@@ -26,8 +23,10 @@ import {
   RoutesIcon,
 } from "./components/BottomDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
-import { detectRoutes } from "./utils/routeUtils";
+import { detectRoutes, formatTime } from "./utils/routeUtils";
 import { shouldDisplayRoute } from "./config/routeConfig";
+import { QuickAccessMenu } from "./components/QuickAccessMenu";
+import { ToastContainer, useToast } from "./components/Toast";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -58,9 +57,6 @@ function LocationHistoryApp() {
   const [highlightedRoute, setHighlightedRoute] =
     useState<DetectedRoute | null>(null);
   const hasLoadedInitialData = useRef(false);
-
-  // Saved routes hook for badge count
-  const { savedRoutes } = useSavedRoutes();
 
   // Authentication hook
   const {
@@ -96,6 +92,18 @@ function LocationHistoryApp() {
 
   // Location data hook
   const { data: positionData, loadPositionData } = useLatestPosition();
+
+  // Saved routes hook
+  const {
+    savedRoutes,
+    saveRoute,
+    isLoading: savedRoutesLoading,
+    error: savedRoutesError,
+  } = useSavedRoutes();
+
+  // Toast notifications hook
+  const { toasts, removeToast, showSuccess, showError, showWarning } =
+    useToast();
 
   // Handle initial app loading and auth modal visibility
   useEffect(() => {
@@ -192,6 +200,124 @@ function LocationHistoryApp() {
     setHighlightedRoute(route);
     console.log("Highlighting route:", route?.id || "none");
     // You could extend this to update the map to highlight the specific route
+  };
+
+  // Quick Access Menu Handlers
+  const handleSaveRoute = (route: DetectedRoute) => {
+    const routeName = `Route ${new Date(route.startTime).toLocaleDateString()}`;
+    const routeDescription = `${route.distance.toFixed(2)}km route from ${formatTime(route.startTime)} to ${formatTime(route.endTime)}`;
+
+    try {
+      saveRoute({
+        name: routeName,
+        description: routeDescription,
+        locationData: JSON.stringify(route.points),
+        distance: route.distance,
+        duration: route.duration,
+      });
+
+      showSuccess(`Route "${routeName}" saved successfully!`);
+    } catch (error) {
+      console.error("Error saving route:", error);
+      showError("Failed to save route. Please try again.");
+    }
+  };
+
+  const handleExportData = () => {
+    if (locationData.length === 0) return;
+
+    const exportData = {
+      exportDate: new Date().toISOString(),
+      totalPoints: locationData.length,
+      dateRange: {
+        from: locationData[0]?.timestamp,
+        to: locationData[locationData.length - 1]?.timestamp,
+      },
+      routes: detectedRoutes.map((route) => ({
+        id: route.id,
+        startTime: route.startTime,
+        endTime: route.endTime,
+        distance: route.distance,
+        duration: route.duration,
+        averageSpeed: route.averageSpeed,
+        efficiency: route.efficiency,
+        pointCount: route.points.length,
+      })),
+      locationData: locationData,
+    };
+
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(dataBlob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `location-history-${new Date().toISOString().split("T")[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showSuccess(`Exported ${locationData.length} location points to file`);
+  };
+
+  const handleClearData = () => {
+    if (locationData.length === 0) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to clear all location data? This will remove ${locationData.length} data points and cannot be undone.`,
+    );
+
+    if (confirmed) {
+      clearData();
+      setHighlightedRoute(null);
+      showSuccess("Location data cleared successfully");
+    }
+  };
+
+  const handleFocusOnRoute = () => {
+    // TODO: Implement focus on selected route functionality
+    console.log("Focus on route:", highlightedRoute?.id);
+  };
+
+  const handleShareLocation = () => {
+    if (locationData.length === 0) return;
+
+    const shareData = {
+      title: "Location History",
+      text: `My location history with ${locationData.length} data points`,
+      url: window.location.href,
+    };
+
+    if (navigator.share && navigator.canShare(shareData)) {
+      navigator.share(shareData).catch((err) => {
+        console.error("Error sharing:", err);
+        fallbackShare();
+      });
+    } else {
+      fallbackShare();
+    }
+
+    function fallbackShare() {
+      const shareText = `Check out my location history: ${locationData.length} data points from ${formatTime(locationData[0]?.timestamp)} to ${formatTime(locationData[locationData.length - 1]?.timestamp)}`;
+
+      if (navigator.clipboard) {
+        navigator.clipboard
+          .writeText(shareText)
+          .then(() => {
+            showSuccess("Location summary copied to clipboard!");
+          })
+          .catch(() => {
+            promptForCopy(shareText);
+          });
+      } else {
+        promptForCopy(shareText);
+      }
+    }
+
+    function promptForCopy(text: string) {
+      prompt("Copy this text to share your location history:", text);
+    }
   };
 
   // Handle authentication modal close
@@ -322,6 +448,19 @@ function LocationHistoryApp() {
       {/* Mobile Bottom Drawer */}
       <BottomDrawer tabs={drawerTabs} initialTab="dates" />
 
+      {/* Quick Access Menu */}
+      <QuickAccessMenu
+        locationData={locationData}
+        selectedRoute={highlightedRoute}
+        hasUnsavedData={false} // TODO: Implement unsaved data detection
+        isLoading={dataLoading}
+        onSaveRoute={handleSaveRoute}
+        onExportData={handleExportData}
+        onClearData={handleClearData}
+        onFocusOnRoute={handleFocusOnRoute}
+        onShareLocation={handleShareLocation}
+      />
+
       {/* Loading Overlay for Data */}
       <LoadingOverlay
         isVisible={dataLoading}
@@ -344,6 +483,9 @@ function LocationHistoryApp() {
       )}
 
       {dataError && <ErrorMessage error={dataError} onClose={clearDataError} />}
+
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onRemoveToast={removeToast} />
     </div>
   );
 }

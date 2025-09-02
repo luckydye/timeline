@@ -332,7 +332,8 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         ][];
         const bounds = calculateBounds(coordinates);
         map.fitBounds(bounds, {
-          padding: MAP_CONFIG.FIT_BOUNDS_PADDING + 30, // Extra padding for highlighted route
+          padding: MAP_CONFIG.FIT_BOUNDS_PADDING,
+          offset: window.innerWidth < 768 ? [0, 0] : [-100, 0],
           duration: MAP_CONFIG.HIGHLIGHT_ANIMATION_DURATION,
         });
       }
@@ -405,6 +406,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
       map.fitBounds(bounds, {
         padding: MAP_CONFIG.FIT_BOUNDS_PADDING,
+        offset: window.innerWidth < 768 ? [0, 0] : [-100, 0],
         duration: MAP_CONFIG.ANIMATION_DURATION,
       });
     }

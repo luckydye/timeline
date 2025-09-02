@@ -36,7 +36,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
       className={`group/blur bottom-0 left-0 pointer-events-none fixed z-50 w-full flex justify-end h-[32px] transition-all md:px-4`}
     >
       <drawer-track className="block h-full w-full max-w-md translate-y-0 touch-none overflow-visible">
-        <div className="pointer-events-auto relative bg-white rounded-t-lg border border-gray-200 shadow-2xl">
+        <div className="touch-none pointer-events-auto relative bg-white rounded-t-lg border border-gray-200 shadow-2xl">
           {/* Drawer Handle */}
           <div className="py-2 flex z-10 justify-center">
             <div className="w-12 h-1.5 bg-gray-300 rounded-full"></div>

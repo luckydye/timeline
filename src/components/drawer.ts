@@ -4,6 +4,7 @@ import {
   type Easing,
   type Trait,
 } from "@sv/elements/track";
+import type { PropertyValues } from "lit";
 
 export class DrawerTrack extends Track {
   public override traits: Trait[] = [
@@ -57,6 +58,12 @@ export class DrawerTrack extends Track {
   constructor() {
     super();
 
+    let clickTarget = null;
+
+    this.addEventListener("pointerdown", (e) => {
+      clickTarget = e.target;
+    });
+
     this.addEventListener("click", (e) => {
       if (!this.isOpen) {
         this.open();
@@ -68,6 +75,16 @@ export class DrawerTrack extends Track {
 
     // ignore wheel interactions with the track
     this.removeEventListener("wheel", this.onWheel, { passive: false });
+
+    this.addEventListener("move", (e) => {
+      if (clickTarget.closest("[class*='overflow-y']")) e.preventDefault();
+    });
+  }
+
+  protected override firstUpdated(_changedProperties: PropertyValues): void {
+    if (window.innerWidth > 768) {
+      this.open();
+    }
   }
 
   setOpen(value: boolean) {
