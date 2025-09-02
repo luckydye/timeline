@@ -1,6 +1,6 @@
 import type { LocationPoint } from "../hooks";
 import type { DetectedRoute } from "./routeUtils";
-import type { SavedPlace } from "../types";
+import type { UnifiedPlace } from "../types";
 
 // Helper function to calculate distance between two points in meters
 export function calculateDistance(
@@ -224,8 +224,8 @@ export function createRouteGeoJSON(route: DetectedRoute) {
 
 // Helper function to create GeoJSON from saved places
 export function createSavedPlacesGeoJSON(
-  places: SavedPlace[],
-  selectedPlace?: SavedPlace | null,
+  places: UnifiedPlace[],
+  selectedPlace?: UnifiedPlace | null,
 ) {
   if (!places || places.length === 0) {
     return {
@@ -235,27 +235,21 @@ export function createSavedPlacesGeoJSON(
   }
 
   const features = places.map((place) => {
-    const [lng, lat] = place.geometry.coordinates;
+    const [lng, lat] = place.coordinates;
     const isSelected = selectedPlace === place;
-
-    // Get display name for the place
-    const displayName =
-      place.properties.location?.name ||
-      place.properties.Comment ||
-      place.properties.location?.address?.split(",")[0] ||
-      "Saved Place";
 
     return {
       type: "Feature" as const,
       properties: {
-        name: displayName,
+        name: place.name,
         selected: isSelected,
-        address: place.properties.location?.address,
-        countryCode: place.properties.location?.country_code,
-        date: place.properties.date,
-        googleMapsUrl: place.properties.google_maps_url,
-        comment: place.properties.Comment,
-        originalPlace: JSON.stringify(place), // Store the original place data
+        address: place.address,
+        category: place.category,
+        source: place.source,
+        date: place.date.toISOString(),
+        url: place.url,
+        memo: place.memo,
+        placeId: place.id,
       },
       geometry: {
         type: "Point" as const,
@@ -272,24 +266,24 @@ export function createSavedPlacesGeoJSON(
 
 // Helper function to calculate bounds for saved places
 export function calculateSavedPlacesBounds(
-  places: SavedPlace[],
+  places: UnifiedPlace[],
 ): [[number, number], [number, number]] {
   if (!places || places.length === 0) {
     return [MAP_CONFIG.DEFAULT_CENTER, MAP_CONFIG.DEFAULT_CENTER];
   }
 
   const coordinates: [number, number][] = places.map(
-    (place) => place.geometry.coordinates,
+    (place) => place.coordinates,
   );
   return calculateBounds(coordinates);
 }
 
 // Helper function to filter saved places by search criteria
 export function filterSavedPlaces(
-  places: SavedPlace[],
+  places: UnifiedPlace[],
   searchTerm: string,
   countryCode?: string,
-): SavedPlace[] {
+): UnifiedPlace[] {
   if (!places) return [];
 
   let filtered = places;
@@ -298,36 +292,48 @@ export function filterSavedPlaces(
   if (searchTerm.trim()) {
     const term = searchTerm.toLowerCase();
     filtered = filtered.filter((place) => {
-      const location = place.properties.location;
-      const comment = place.properties.Comment;
-
       return (
-        location?.name?.toLowerCase().includes(term) ||
-        location?.address?.toLowerCase().includes(term) ||
-        comment?.toLowerCase().includes(term) ||
-        location?.country_code?.toLowerCase().includes(term)
+        place.name?.toLowerCase().includes(term) ||
+        place.address?.toLowerCase().includes(term) ||
+        place.memo?.toLowerCase().includes(term) ||
+        place.category?.toLowerCase().includes(term)
       );
     });
   }
 
   // Filter by country code
   if (countryCode && countryCode !== "all") {
-    filtered = filtered.filter(
-      (place) => place.properties.location?.country_code === countryCode,
-    );
+    filtered = filtered.filter((place) => {
+      if (
+        place.source === "google" &&
+        place.originalData &&
+        "properties" in place.originalData
+      ) {
+        return (
+          place.originalData.properties.location?.country_code === countryCode
+        );
+      }
+      return false;
+    });
   }
 
   return filtered;
 }
 
 // Helper function to get unique countries from saved places
-export function getSavedPlacesCountries(places: SavedPlace[]): string[] {
+export function getSavedPlacesCountries(places: UnifiedPlace[]): string[] {
   if (!places) return [];
 
   const countrySet = new Set<string>();
   places.forEach((place) => {
-    if (place.properties.location?.country_code) {
-      countrySet.add(place.properties.location.country_code);
+    if (
+      place.source === "google" &&
+      place.originalData &&
+      "properties" in place.originalData
+    ) {
+      if (place.originalData.properties.location?.country_code) {
+        countrySet.add(place.originalData.properties.location.country_code);
+      }
     }
   });
   return Array.from(countrySet).sort();

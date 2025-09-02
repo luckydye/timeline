@@ -11,17 +11,17 @@ import {
 } from "../utils/mapUtils";
 import type { LocationPoint } from "../hooks/useLocationData";
 import type { DetectedRoute } from "../utils/routeUtils";
-import type { SavedPlace } from "../types";
+import type { UnifiedPlace } from "../types";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
   position?: LocationPoint;
   highlightedRoute?: DetectedRoute | null;
-  savedPlaces?: SavedPlace[];
-  selectedPlace?: SavedPlace | null;
+  savedPlaces?: UnifiedPlace[];
+  selectedPlace?: UnifiedPlace | null;
   className?: string;
   settings?: any;
-  onPlaceClick?: (place: SavedPlace) => void;
+  onPlaceClick?: (place: UnifiedPlace) => void;
 }
 
 /**
@@ -331,13 +331,12 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       const features = e.features;
       if (features && features.length > 0) {
         const feature = features[0];
-        const place = feature.properties?.originalPlace;
-        if (place && onPlaceClick) {
-          try {
-            const parsedPlace = JSON.parse(place) as SavedPlace;
-            onPlaceClick(parsedPlace);
-          } catch (error) {
-            console.error("Error parsing saved place data:", error);
+        const placeId = feature.properties?.placeId;
+        if (placeId && onPlaceClick) {
+          // Find the place by ID in the savedPlaces array
+          const place = savedPlaces.find((p) => p.id === placeId);
+          if (place) {
+            onPlaceClick(place);
           }
         }
       }
@@ -370,15 +369,8 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
       // Create GeoJSON features for saved places
       const features = savedPlaces.map((place) => {
-        const [lng, lat] = place.geometry.coordinates;
+        const [lng, lat] = place.coordinates;
         const isSelected = selectedPlace === place;
-
-        // Get display name for the place
-        const displayName =
-          place.properties.location?.name ||
-          place.properties.Comment ||
-          place.properties.location?.address?.split(",")[0] ||
-          "Saved Place";
 
         return {
           type: "Feature" as const,
@@ -387,9 +379,10 @@ export const MapComponent: React.FC<MapComponentProps> = ({
             coordinates: [lng, lat],
           },
           properties: {
-            name: displayName,
+            name: place.name,
             selected: isSelected,
-            originalPlace: JSON.stringify(place), // Store the original place data
+            placeId: place.id,
+            source: place.source,
           },
         };
       });
@@ -408,7 +401,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
       // If a place is selected, fit the map to show it
       if (selectedPlace && !highlightedRoute) {
-        const [lng, lat] = selectedPlace.geometry.coordinates;
+        const [lng, lat] = selectedPlace.coordinates;
         map.flyTo({
           center: [lng, lat],
           zoom: Math.max(map.getZoom(), 14), // Ensure minimum zoom level

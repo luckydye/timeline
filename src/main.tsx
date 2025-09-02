@@ -29,7 +29,7 @@ import { QuickAccessMenu } from "./components/QuickAccessMenu";
 import { ToastContainer, useToast } from "./components/Toast";
 import { SavedPlaces } from "./components/SavedPlaces";
 import { useSavedPlaces } from "./hooks/useSavedPlaces";
-import type { SavedPlace } from "./types";
+import type { UnifiedPlace } from "./types";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -82,7 +82,7 @@ function LocationHistoryApp() {
   const [mapSettings] = useState({});
   const [highlightedRoute, setHighlightedRoute] =
     useState<DetectedRoute | null>(null);
-  const [selectedPlace, setSelectedPlace] = useState<SavedPlace | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<UnifiedPlace | null>(null);
   const hasLoadedInitialData = useRef(false);
 
   // Authentication hook
@@ -134,9 +134,10 @@ function LocationHistoryApp() {
 
   // Saved places hook
   const {
-    savedPlaces,
+    allPlaces,
     isLoading: savedPlacesLoading,
     error: savedPlacesError,
+    totalPlaces,
   } = useSavedPlaces();
 
   // Handle initial app loading and auth modal visibility
@@ -240,13 +241,13 @@ function LocationHistoryApp() {
   };
 
   // Handle place selection
-  const handlePlaceSelect = (place: SavedPlace | null) => {
+  const handlePlaceSelect = (place: UnifiedPlace | null) => {
     setSelectedPlace(place);
     // Clear highlighted route when selecting a place
     if (place) {
       setHighlightedRoute(null);
     }
-    console.log("Selected place:", place?.properties.location?.name || "none");
+    console.log("Selected place:", place?.name || "none");
   };
 
   // Quick Access Menu Handlers
@@ -474,7 +475,7 @@ function LocationHistoryApp() {
       id: "places",
       label: "Places",
       icon: <PlacesIcon />,
-      badge: savedPlaces.length > 0 ? savedPlaces.length : undefined,
+      badge: totalPlaces > 0 ? totalPlaces : undefined,
       component: (
         <SavedPlaces
           onPlaceSelect={handlePlaceSelect}
@@ -499,7 +500,7 @@ function LocationHistoryApp() {
           locationData={locationData}
           position={positionData}
           highlightedRoute={highlightedRoute}
-          savedPlaces={savedPlaces}
+          savedPlaces={allPlaces}
           selectedPlace={selectedPlace}
           onPlaceClick={handlePlaceSelect}
           settings={mapSettings}

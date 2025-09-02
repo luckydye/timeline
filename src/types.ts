@@ -46,6 +46,77 @@ export interface SavedPlacesCollection {
   features: SavedPlace[];
 }
 
+export interface NaverBookmark {
+  bookmarkId: number;
+  name: string;
+  displayName: string;
+  px: number; // longitude
+  py: number; // latitude
+  type: string;
+  useTime: number;
+  lastUpdateTime: number;
+  creationTime: number;
+  order: number;
+  sid: string;
+  address: string;
+  memo: string;
+  url: string;
+  mcid: string;
+  mcidName: string;
+  rcode: string;
+  cidPath: string[];
+  available: boolean;
+  isIndoor: boolean;
+}
+
+export interface NaverBookmarkEntry {
+  bookmark: NaverBookmark;
+  folderMappings: Array<{
+    folderId: number;
+    creationTime: number;
+  }>;
+}
+
+export interface NaverFolder {
+  folderId: number;
+  name: string;
+  memo: string | null;
+  userId: string;
+  colorCode: string;
+  iconId: string;
+  markerColor: string;
+  lastUseTime: number;
+  creationTime: number;
+  bookmarkCount: number;
+  isDefaultFolder: boolean;
+}
+
+export interface NaverBookmarksData {
+  my: {
+    folderSync: {
+      count: number;
+      folders: NaverFolder[];
+    };
+    bookmarkSync: {
+      count: number;
+      bookmarks: NaverBookmarkEntry[];
+    };
+  };
+}
+
+export interface UnifiedPlace {
+  id: string;
+  name: string;
+  coordinates: [number, number]; // [lng, lat]
+  address?: string;
+  category?: string;
+  source: "google" | "naver";
+  date: Date;
+  url?: string;
+  memo?: string;
+  originalData: SavedPlace | NaverBookmark;
+}
+
 export interface RawLocationData {
   last_updated: string;
   attributes: {
