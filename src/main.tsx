@@ -256,70 +256,17 @@ function LocationHistoryApp() {
     const routeDescription = `${route.distance.toFixed(2)}km route from ${formatTime(route.startTime)} to ${formatTime(route.endTime)}`;
 
     try {
-      saveRoute({
-        name: routeName,
-        description: routeDescription,
-        locationData: JSON.stringify(route.points),
-        distance: route.distance,
-        duration: route.duration,
-      });
+      saveRoute(
+        routeName,
+        highlightedRoute.points,
+        routeDescription,
+        undefined,
+      );
 
       showSuccess(`Route "${routeName}" saved successfully!`);
     } catch (error) {
       console.error("Error saving route:", error);
       showError("Failed to save route. Please try again.");
-    }
-  };
-
-  const handleExportData = () => {
-    if (locationData.length === 0) return;
-
-    const exportData = {
-      exportDate: new Date().toISOString(),
-      totalPoints: locationData.length,
-      dateRange: {
-        from: locationData[0]?.timestamp,
-        to: locationData[locationData.length - 1]?.timestamp,
-      },
-      routes: detectedRoutes.map((route) => ({
-        id: route.id,
-        startTime: route.startTime,
-        endTime: route.endTime,
-        distance: route.distance,
-        duration: route.duration,
-        averageSpeed: route.averageSpeed,
-        efficiency: route.efficiency,
-        pointCount: route.points.length,
-      })),
-      locationData: locationData,
-    };
-
-    const dataStr = JSON.stringify(exportData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: "application/json" });
-    const url = URL.createObjectURL(dataBlob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `location-history-${new Date().toISOString().split("T")[0]}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    showSuccess(`Exported ${locationData.length} location points to file`);
-  };
-
-  const handleClearData = () => {
-    if (locationData.length === 0) return;
-
-    const confirmed = window.confirm(
-      `Are you sure you want to clear all location data? This will remove ${locationData.length} data points and cannot be undone.`,
-    );
-
-    if (confirmed) {
-      clearData();
-      setHighlightedRoute(null);
-      showSuccess("Location data cleared successfully");
     }
   };
 
@@ -515,11 +462,9 @@ function LocationHistoryApp() {
       <QuickAccessMenu
         locationData={locationData}
         selectedRoute={highlightedRoute}
-        hasUnsavedData={false} // TODO: Implement unsaved data detection
         isLoading={dataLoading}
         onSaveRoute={handleSaveRoute}
-        onExportData={handleExportData}
-        onClearData={handleClearData}
+        onClearData={() => setHighlightedRoute(null)}
         onFocusOnRoute={handleFocusOnRoute}
         onShareLocation={handleShareLocation}
       />

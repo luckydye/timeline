@@ -99,12 +99,11 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
         variant: "secondary",
       });
     }
-
-    // Share current location (when location data is available)
-    if (locationData.length > 0 && onShareLocation) {
+    // Focus on selected route
+    if (selectedRoute && onClearData) {
       quickActions.push({
-        id: "share-location",
-        label: "Share",
+        id: "clear-route",
+        label: "Clear route",
         icon: (
           <svg
             className="w-5 h-5"
@@ -116,63 +115,12 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={2}
-              d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
-            />
-          </svg>
-        ),
-        onClick: onShareLocation,
-        variant: "secondary",
-      });
-    }
-
-    // Export data (when data is available)
-    if (locationData.length > 0 && onExportData) {
-      quickActions.push({
-        id: "export-data",
-        label: "Export",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
-        ),
-        onClick: onExportData,
-        variant: "secondary",
-        badge: hasUnsavedData ? "!" : undefined,
-      });
-    }
-
-    // Clear data (when data is available and not loading)
-    if (locationData.length > 0 && onClearData && !isLoading) {
-      quickActions.push({
-        id: "clear-data",
-        label: "Clear",
-        icon: (
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              d="M6 18L18 6M6 6l12 12"
             />
           </svg>
         ),
         onClick: onClearData,
-        variant: "danger",
+        variant: "secondary",
       });
     }
 
@@ -193,24 +141,17 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
     return null;
   }
 
-  const visibleActions = isExpanded ? actions : actions.slice(0, 3);
-  const hasMoreActions = actions.length > 3;
-
   return (
     <div
-      className={`fixed bottom-20 left-0 right-0 z-30 px-4 pointer-events-none transition-all duration-300 quick-access-slide-in ${className} ${
-        isExpanded ? "mb-2" : ""
-      }`}
+      className={`fixed bottom-20 left-0 right-0 z-50 px-4 pointer-events-none transition-all duration-300 quick-access-slide-in`}
     >
       <div className="flex justify-center">
         <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-full shadow-lg pointer-events-auto transform hover:scale-105 transition-all duration-200 quick-access-float">
           <div
-            className={`flex items-center px-2 py-2 gap-1 transition-all duration-300 ${
-              isExpanded ? "px-3 py-3" : ""
-            }`}
+            className={`flex items-center px-2 py-2 gap-3 transition-all duration-300`}
           >
             {/* Action Buttons */}
-            {visibleActions.map((action) => {
+            {actions.map((action) => {
               const baseClasses =
                 "relative flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md transform quick-action-button";
 
@@ -243,34 +184,6 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
                 </button>
               );
             })}
-
-            {/* Expand/Collapse Button */}
-            {hasMoreActions && (
-              <button
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="flex items-center justify-center w-8 h-8 ml-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-all duration-200 transform hover:scale-110"
-                title={isExpanded ? "Show less" : "Show more"}
-                aria-label={
-                  isExpanded ? "Show less actions" : "Show more actions"
-                }
-              >
-                <svg
-                  className={`w-4 h-4 transition-transform duration-300 ${
-                    isExpanded ? "rotate-180" : ""
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
-            )}
           </div>
 
           {/* Loading State Overlay */}
@@ -281,22 +194,6 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
           )}
         </div>
       </div>
-
-      {/* Action Labels (for expanded state) */}
-      {isExpanded && (
-        <div className="flex justify-center mt-2 animate-fade-in">
-          <div className="flex gap-6 text-xs text-gray-600 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full border border-gray-200 shadow-sm">
-            {actions.map((action) => (
-              <span
-                key={`label-${action.id}`}
-                className="text-center whitespace-nowrap"
-              >
-                {action.label}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

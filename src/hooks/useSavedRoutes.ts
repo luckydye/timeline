@@ -109,6 +109,7 @@ export function useSavedRoutes() {
       name: string,
       locationData: LocationPoint[],
       description?: string,
+      folderId?: string,
     ): Promise<void> => {
       try {
         setIsLoading(true);
@@ -133,6 +134,7 @@ export function useSavedRoutes() {
           createdAt: new Date().toISOString(),
           distance: stats.distance,
           duration: stats.duration,
+          folderId: folderId,
         };
 
         const updatedRoutes = [...savedRoutes, newRoute];
@@ -196,7 +198,7 @@ export function useSavedRoutes() {
   const updateRoute = useCallback(
     async (
       routeId: string,
-      updates: Partial<Pick<SavedRoute, "name" | "description">>,
+      updates: Partial<Pick<SavedRoute, "name" | "description" | "folderId">>,
     ): Promise<void> => {
       try {
         setIsLoading(true);
@@ -258,5 +260,38 @@ export function useSavedRoutes() {
     clearAllRoutes,
     clearError,
     reloadRoutes: loadSavedRoutes,
+    /**
+     * Move route to a different folder
+     */
+    moveRouteToFolder: useCallback(
+      async (routeId: string, folderId?: string): Promise<void> => {
+        return updateRoute(routeId, { folderId });
+      },
+      [updateRoute],
+    ),
+    /**
+     * Get routes in a specific folder
+     */
+    getRoutesByFolder: useCallback(
+      (folderId?: string): SavedRoute[] => {
+        if (folderId) {
+          return savedRoutes.filter((route) => route.folderId === folderId);
+        } else {
+          // Return uncategorized routes (routes without a folder)
+          return savedRoutes.filter((route) => !route.folderId);
+        }
+      },
+      [savedRoutes],
+    ),
+    /**
+     * Get folder statistics
+     */
+    getFolderRouteCount: useCallback(
+      (folderId: string): number => {
+        return savedRoutes.filter((route) => route.folderId === folderId)
+          .length;
+      },
+      [savedRoutes],
+    ),
   };
 }

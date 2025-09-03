@@ -15,6 +15,16 @@ export interface SavedRoute {
   createdAt: string;
   distance?: number; // in kilometers
   duration?: number; // in minutes
+  folderId?: string; // Optional folder ID for organization
+}
+
+export interface RouteFolder {
+  id: string;
+  name: string;
+  description?: string;
+  color?: string; // Hex color code for folder identification
+  createdAt: string;
+  routeCount: number; // Cached count of routes in this folder
 }
 
 export interface SavedPlaceLocation {
