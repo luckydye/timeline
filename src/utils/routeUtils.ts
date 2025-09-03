@@ -1,4 +1,4 @@
-import type { LocationPoint } from "../types";
+import type { LocationPoint, SavedRoute } from "../types";
 
 export interface DetectedRoute {
   id: string;
@@ -569,4 +569,117 @@ export interface RoutesSummary {
   averageSpeed: number;
   totalDisplacement: number;
   averageEfficiency: number;
+}
+
+/**
+ * Generate Google Maps URL for a route
+ */
+export function generateGoogleMapsUrl(route: DetectedRoute): string {
+  if (!route.points || route.points.length === 0) {
+    return "";
+  }
+
+  const startPoint = route.points[0];
+  const endPoint = route.points[route.points.length - 1];
+
+  // For routes with many points, we'll use waypoints for a more accurate representation
+  // Google Maps supports up to 25 waypoints, so we'll sample points if needed
+  const maxWaypoints = 23; // Leave room for start and end
+  let waypoints: LocationPoint[] = [];
+
+  if (route.points.length > 2) {
+    const middlePoints = route.points.slice(1, -1);
+
+    if (middlePoints.length <= maxWaypoints) {
+      waypoints = middlePoints;
+    } else {
+      // Sample waypoints evenly across the route
+      const step = Math.floor(middlePoints.length / maxWaypoints);
+      for (let i = 0; i < middlePoints.length; i += step) {
+        waypoints.push(middlePoints[i]);
+      }
+      // Ensure we don't exceed the limit
+      waypoints = waypoints.slice(0, maxWaypoints);
+    }
+  }
+
+  // Build the Google Maps URL
+  const baseUrl = "https://www.google.com/maps/dir/";
+
+  // Start point
+  let url = `${baseUrl}${startPoint.lat},${startPoint.lng}`;
+
+  // Add waypoints
+  for (const waypoint of waypoints) {
+    url += `/${waypoint.lat},${waypoint.lng}`;
+  }
+
+  // End point
+  url += `/${endPoint.lat},${endPoint.lng}`;
+
+  // Add parameters for driving directions
+  url += "/?travelmode=driving";
+
+  return url;
+}
+
+/**
+ * Generate Google Maps URL for a SavedRoute
+ */
+export function generateGoogleMapsUrlFromSavedRoute(
+  savedRoute: SavedRoute,
+): string {
+  try {
+    const locationData: LocationPoint[] = JSON.parse(savedRoute.locationData);
+
+    if (!locationData || locationData.length === 0) {
+      return "";
+    }
+
+    const startPoint = locationData[0];
+    const endPoint = locationData[locationData.length - 1];
+
+    // For routes with many points, we'll use waypoints for a more accurate representation
+    // Google Maps supports up to 25 waypoints, so we'll sample points if needed
+    const maxWaypoints = 23; // Leave room for start and end
+    let waypoints: LocationPoint[] = [];
+
+    if (locationData.length > 2) {
+      const middlePoints = locationData.slice(1, -1);
+
+      if (middlePoints.length <= maxWaypoints) {
+        waypoints = middlePoints;
+      } else {
+        // Sample waypoints evenly across the route
+        const step = Math.floor(middlePoints.length / maxWaypoints);
+        for (let i = 0; i < middlePoints.length; i += step) {
+          waypoints.push(middlePoints[i]);
+        }
+        // Ensure we don't exceed the limit
+        waypoints = waypoints.slice(0, maxWaypoints);
+      }
+    }
+
+    // Build the Google Maps URL
+    const baseUrl = "https://www.google.com/maps/dir/";
+
+    // Start point
+    let url = `${baseUrl}${startPoint.lat},${startPoint.lng}`;
+
+    // Add waypoints
+    for (const waypoint of waypoints) {
+      url += `/${waypoint.lat},${waypoint.lng}`;
+    }
+
+    // End point
+    url += `/${endPoint.lat},${endPoint.lng}`;
+
+    // Add parameters for driving directions
+    url += "/?travelmode=driving";
+
+    return url;
+  } catch (error) {
+    console.error("Error generating Google Maps URL from SavedRoute:", error);
+    return "";
+  }
 }

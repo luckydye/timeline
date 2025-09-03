@@ -5,6 +5,7 @@ import {
   formatDistance,
   formatDuration,
   formatSpeed,
+  generateGoogleMapsUrl,
 } from "../utils/routeUtils";
 import { generateRouteSVGProps } from "../utils/svgUtils";
 
@@ -30,9 +31,16 @@ export const RouteCard: React.FC<RouteCardProps> = ({
     strokeWidth: 2,
   });
 
+  const handleGoogleMapsClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card selection
+    const url = generateGoogleMapsUrl(route);
+    if (url) {
+      window.open(url, "_blank");
+    }
+  };
+
   return (
-    <button
-      type="button"
+    <div
       onClick={onClick}
       className={`border rounded-lg p-3 cursor-pointer transition-all w-full text-left group ${
         isSelected
@@ -70,9 +78,26 @@ export const RouteCard: React.FC<RouteCardProps> = ({
                 </svg>
               )}
             </div>
-            <span className="text-xs text-gray-500">
-              Efficiency: {Math.round(route.efficiency * 100)}%
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleGoogleMapsClick}
+                className="flex items-center gap-1 px-2 py-1 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors"
+                title="Open route in Google Maps"
+              >
+                <svg
+                  className="w-3 h-3"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                </svg>
+                Maps
+              </button>
+              <span className="text-xs text-gray-500">
+                Efficiency: {Math.round(route.efficiency * 100)}%
+              </span>
+            </div>
           </div>
 
           {/* Stats - compact layout */}
@@ -120,6 +145,6 @@ export const RouteCard: React.FC<RouteCardProps> = ({
           </div>
         </div>
       </div>
-    </button>
+    </div>
   );
 };
