@@ -70,7 +70,7 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
         <button
           ref={buttonRef}
           onClick={() => setShowPopover(!showPopover)}
-          className="bg-white/90 backdrop-blur-sm hover:bg-gray-50 active:bg-gray-100 rounded-full p-1 shadow-lg border border-gray-200/50 transition-all duration-200 group"
+          className="bg-white/90 backdrop-blur-sm hover:bg-gray-50 active:bg-gray-100 rounded-full p-0.5 shadow-lg border border-gray-200/50 transition-all duration-200 group"
           title="Profile Menu"
         >
           {/* Profile Image or Avatar */}
@@ -78,7 +78,7 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
             <img
               src={`${API_CONFIG.BASE_URL}${user.image.url}`}
               alt="Profile"
-              className="w-8 h-8 rounded-full object-cover"
+              className="w-10 h-10 rounded-full object-cover"
               onError={(e) => {
                 // Fallback to initials if image fails to load
                 const target = e.target as HTMLImageElement;

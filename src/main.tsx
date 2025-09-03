@@ -31,6 +31,7 @@ import { SavedPlaces } from "./components/SavedPlaces";
 import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
 import { useLocations } from "./hooks/useLocations.js";
+import { API_CONFIG } from "./config.js";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -116,9 +117,6 @@ function LocationHistoryApp() {
   useEffect(() => {
     loadLocations(token);
   }, [token]);
-  useEffect(() => {
-    console.log(locationsData);
-  }, [locationsData]);
 
   // Calculate detected routes for badge count
   const detectedRoutes = React.useMemo(() => {
@@ -452,6 +450,19 @@ function LocationHistoryApp() {
         onLogout={handleLogout}
       />
 
+      <div className="fixed top-12 right-1/4 z-50">
+        {locationsData.map((loc) => {
+          return (
+            <div>
+              <img
+                className="w-10 h-10 rounded-full object-cover bg-white m-0.5"
+                src={API_CONFIG.BASE_URL + loc.user.image.url}
+              />
+            </div>
+          );
+        })}
+      </div>
+
       {/* Full-screen Map Container */}
       <div className="absolute inset-0 z-0">
         <MapComponent
@@ -459,6 +470,7 @@ function LocationHistoryApp() {
           position={positionData}
           highlightedRoute={highlightedRoute}
           savedPlaces={allPlaces}
+          locations={locationsData}
           selectedPlace={selectedPlace}
           onPlaceClick={handlePlaceSelect}
           settings={mapSettings}

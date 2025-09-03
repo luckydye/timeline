@@ -11,8 +11,10 @@ import {
 } from "../utils/mapUtils";
 import type { LocationPoint } from "../hooks/useLocationData";
 import type { DetectedRoute } from "../utils/routeUtils";
-import type { UnifiedPlace } from "../types";
+import type { UnifiedPlace, MapPerson } from "../types";
 import { MapControls } from "./MapControls";
+import { API_CONFIG } from "../config";
+import { Marker } from "mapbox-gl";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
@@ -20,9 +22,11 @@ interface MapComponentProps {
   highlightedRoute?: DetectedRoute | null;
   savedPlaces?: UnifiedPlace[];
   selectedPlace?: UnifiedPlace | null;
+  people?: MapPerson[];
   className?: string;
   settings?: any;
   onPlaceClick?: (place: UnifiedPlace) => void;
+  onPersonClick?: (person: MapPerson) => void;
 }
 
 /**
@@ -37,8 +41,10 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   position,
   highlightedRoute,
   savedPlaces = [],
+  locations = [],
   selectedPlace,
   onPlaceClick,
+  onPersonClick,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -70,7 +76,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       type: "circle",
       source: "avatar",
       paint: {
-        "circle-radius": 8,
+        "circle-radius": 12,
         "circle-color": "#007cbf",
         "circle-stroke-width": 3,
         "circle-stroke-color": "#ffffff",
@@ -424,6 +430,180 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     highlightedRoute,
   ]);
 
+  const addPeopleSource = useCallback(() => {
+    if (loading) return;
+    const map = mapRef.current;
+
+    if (map.getSource("people")) return;
+
+    // Add a source for people
+    map.addSource("people", {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [],
+      },
+    });
+
+    // Add layer for people profile pictures
+    map.addLayer({
+      id: "people-layer",
+      type: "symbol",
+      source: "people",
+      layout: {
+        "icon-image": ["get", "profileImage"],
+        "icon-size": 0.8,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "icon-anchor": "center",
+      },
+      paint: {
+        "icon-opacity": ["case", ["==", ["get", "isOnline"], true], 1.0, 0.7],
+      },
+    });
+
+    // Add layer for people names/status
+    map.addLayer({
+      id: "people-labels",
+      type: "symbol",
+      source: "people",
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+        "text-offset": [0, 2.5],
+        "text-anchor": "top",
+        "text-size": 11,
+        "text-max-width": 8,
+        "symbol-z-order": "viewport-y",
+      },
+      paint: {
+        "text-color": "#374151",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 2,
+        "text-opacity": 0.9,
+      },
+    });
+
+    // Add online status indicator layer
+    map.addLayer({
+      id: "people-status",
+      type: "circle",
+      source: "people",
+      filter: ["==", ["get", "isOnline"], true],
+      paint: {
+        "circle-radius": 6,
+        "circle-color": "#10b981", // green for online
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#ffffff",
+        "circle-translate": [12, -12], // offset from profile picture
+      },
+    });
+
+    // Add click handler for people
+    map.on("click", "people-layer", (e) => {
+      const features = e.features;
+      if (features && features.length > 0) {
+        const feature = features[0];
+        const personId = feature.properties?.personId;
+        if (personId && onPersonClick) {
+          // Find the person by ID in the people array
+          const person = locations.find((p) => p.id === personId);
+          if (person) {
+            onPersonClick(person);
+          }
+        }
+      }
+    });
+
+    // Change cursor on hover
+    map.on("mouseenter", "people-layer", () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+
+    map.on("mouseleave", "people-layer", () => {
+      map.getCanvas().style.cursor = "";
+    });
+
+    console.log("MapComponent: Added people layers");
+  }, [loading, onPersonClick, locations]);
+
+  const updatePeople = useCallback(async () => {
+    if (loading) return;
+    const map = mapRef.current;
+
+    const markers = [];
+
+    // Add source if it doesn't exist
+    if (!map.getSource("people")) {
+      addPeopleSource();
+    }
+
+    const source = map.getSource("people") as mapboxgl.GeoJSONSource;
+    if (!source) return;
+
+    // Load profile images into the map style
+    for (const person of locations) {
+      const imageId = `profile-${person.id}`;
+
+      // Check if image is already loaded
+      if (!map.hasImage(imageId)) {
+        try {
+          // Create a rounded profile image
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.src = API_CONFIG.BASE_URL + person.user?.image.url;
+          img.className = "rounded-full overflow-hidden object-cover";
+
+          const div = document.createElement("div");
+          div.className =
+            "rounded-full w-12 h-12 overflow-hidden bg-white p-0.5";
+          div.append(img);
+
+          const m = new Marker(div).setLngLat(person.location).addTo(map);
+          markers.push(m);
+        } catch (error) {
+          console.error(
+            `Failed to load profile image for ${person.name}:`,
+            error,
+          );
+        }
+      }
+    }
+
+    // Create GeoJSON features for people
+    const features = locations.map((person) => {
+      console.log(person);
+      const [lng, lat] = person.location;
+      const imageId = map.hasImage(`profile-${person.id}`)
+        ? `profile-${person.id}`
+        : `profile-default`;
+
+      return {
+        type: "Feature" as const,
+        geometry: {
+          type: "Point" as const,
+          coordinates: [lng, lat],
+        },
+        properties: {
+          name: person.user.email,
+          personId: person.id,
+          profileImage: imageId,
+        },
+      };
+    });
+
+    const geoJSONData = {
+      type: "FeatureCollection" as const,
+      features,
+    };
+
+    source.setData(geoJSONData);
+
+    return () => {
+      markers.forEach((m) => m.remove());
+    };
+  }, [addPeopleSource, locations, loading]);
+
   const updateHighlightedRoute = useCallback(() => {
     if (loading) return;
     const map = mapRef.current;
@@ -592,6 +772,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
   // Update saved places when they change
   useEffect(() => updateSavedPlaces(), [updateSavedPlaces]);
+
+  // Update people when they change
+  useEffect(() => {
+    updatePeople();
+  }, [updatePeople]);
 
   // Update avatar position when position changes
   useEffect(() => updateAvatarPosition(), [updateAvatarPosition]);

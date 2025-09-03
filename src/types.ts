@@ -295,6 +295,16 @@ export interface MapComponentProps {
   onBoundsChange?: (bounds: MapBounds) => void;
 }
 
+export interface MapPerson {
+  id: string;
+  name: string;
+  profilePictureUrl: string;
+  coordinates: [number, number]; // [lng, lat]
+  lastSeen?: Date;
+  isOnline?: boolean;
+  status?: string;
+}
+
 export interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
