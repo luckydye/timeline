@@ -11,6 +11,7 @@ import {
   formatDuration,
   formatSpeed,
   formatTime,
+  generateGoogleMapsUrlFromSavedRoute,
 } from "../utils/routeUtils";
 import { createPortal } from "react-dom";
 import { Portal } from "./Portal";
@@ -406,6 +407,27 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
                   </div>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const url = generateGoogleMapsUrlFromSavedRoute(route);
+                  if (url) {
+                    window.open(url, "_blank");
+                  }
+                }}
+                className="text-blue-400 hover:text-blue-600 transition-colors"
+                aria-label="Open route in Google Maps"
+                title="Open route in Google Maps"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                </svg>
+              </button>
               <button
                 type="button"
                 onClick={() => setEditingRoute(route)}
