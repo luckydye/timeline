@@ -13,6 +13,8 @@ export const API_CONFIG = {
 
     // Data endpoints
     ROUTES: "/api/routes",
+    // Data endpoints
+    LOCATIONS: "/api/locations",
   },
 
   // Request configuration

@@ -30,6 +30,7 @@ import { ToastContainer, useToast } from "./components/Toast";
 import { SavedPlaces } from "./components/SavedPlaces";
 import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
+import { useLocations } from "./hooks/useLocations.js";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -108,6 +109,16 @@ function LocationHistoryApp() {
     clearData,
     clearError: clearDataError,
   } = useLocationData();
+
+  // Locations data hook
+  const { loadLocations, data: locationsData } = useLocations();
+
+  useEffect(() => {
+    loadLocations(token);
+  }, [token]);
+  useEffect(() => {
+    console.log(locationsData);
+  }, [locationsData]);
 
   // Calculate detected routes for badge count
   const detectedRoutes = React.useMemo(() => {
