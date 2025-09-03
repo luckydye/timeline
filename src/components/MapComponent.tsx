@@ -12,6 +12,7 @@ import {
 import type { LocationPoint } from "../hooks/useLocationData";
 import type { DetectedRoute } from "../utils/routeUtils";
 import type { UnifiedPlace } from "../types";
+import { MapControls } from "./MapControls";
 
 interface MapComponentProps {
   locationData: LocationPoint[];
@@ -42,6 +43,10 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isCompassEnabled, setIsCompassEnabled] = useState(false);
+  const [currentBearing, setCurrentBearing] = useState(0);
+  const [isCentering, setIsCentering] = useState(false);
+  const [isFittingBounds, setIsFittingBounds] = useState(false);
 
   const addAvatarSource = useCallback(() => {
     if (loading) return;
@@ -649,5 +654,226 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     };
   }, []);
 
-  return <div ref={mapContainerRef} className="w-full h-full" />;
+  // Center map to latest location
+  const centerToLatestLocation = useCallback(() => {
+    console.log("MapComponent: centerToLatestLocation called", {
+      mapExists: !!mapRef.current,
+      locationDataExists: !!locationData,
+      locationDataLength: locationData?.length || 0,
+      loading,
+      mapLoaded: mapRef.current?.loaded(),
+    });
+
+    if (!mapRef.current) {
+      console.warn("MapComponent: mapRef.current is null");
+      return;
+    }
+    if (!locationData || locationData.length === 0) {
+      console.warn("MapComponent: No location data available");
+      return;
+    }
+    if (loading) {
+      console.warn("MapComponent: Map is still loading");
+      return;
+    }
+    if (!mapRef.current.loaded()) {
+      console.warn("MapComponent: Map is not fully loaded yet");
+      return;
+    }
+
+    setIsCentering(true);
+    const latestLocation = locationData[locationData.length - 1];
+    console.log("MapComponent: Flying to latest location", {
+      lat: latestLocation.lat,
+      lng: latestLocation.lng,
+    });
+
+    try {
+      mapRef.current.flyTo({
+        center: [latestLocation.lng, latestLocation.lat],
+        zoom: 16,
+        duration: 1000,
+      });
+      console.log("MapComponent: flyTo command executed successfully");
+    } catch (error) {
+      console.error("MapComponent: Error during flyTo", error);
+      setIsCentering(false);
+      return;
+    }
+
+    // Reset loading state after animation
+    setTimeout(() => {
+      setIsCentering(false);
+      console.log("MapComponent: centerToLatestLocation animation complete");
+    }, 1200);
+  }, [locationData, loading]);
+
+  // Fit map to show all location data
+  const fitToBounds = useCallback(() => {
+    console.log("MapComponent: fitToBounds called", {
+      mapExists: !!mapRef.current,
+      locationDataExists: !!locationData,
+      locationDataLength: locationData?.length || 0,
+      loading,
+      mapLoaded: mapRef.current?.loaded(),
+    });
+
+    if (!mapRef.current) {
+      console.warn("MapComponent: mapRef.current is null");
+      return;
+    }
+    if (!locationData || locationData.length === 0) {
+      console.warn("MapComponent: No location data available");
+      return;
+    }
+    if (loading) {
+      console.warn("MapComponent: Map is still loading");
+      return;
+    }
+    if (!mapRef.current.loaded()) {
+      console.warn("MapComponent: Map is not fully loaded yet");
+      return;
+    }
+
+    setIsFittingBounds(true);
+
+    try {
+      if (locationData.length === 1) {
+        // If only one point, center on it
+        const point = locationData[0];
+        console.log("MapComponent: Centering on single point", {
+          lat: point.lat,
+          lng: point.lng,
+        });
+        mapRef.current.flyTo({
+          center: [point.lng, point.lat],
+          zoom: 16,
+          duration: 1000,
+        });
+      } else {
+        // Calculate bounds for all location points
+        const coordinates: [number, number][] = locationData.map((point) => [
+          point.lng,
+          point.lat,
+        ]);
+        const bounds = calculateBounds(coordinates);
+        console.log("MapComponent: Fitting to bounds", {
+          bounds,
+          coordCount: coordinates.length,
+        });
+
+        mapRef.current.fitBounds(bounds, {
+          padding: 50,
+          duration: 1000,
+        });
+      }
+      console.log("MapComponent: fitToBounds command executed successfully");
+    } catch (error) {
+      console.error("MapComponent: Error during fitToBounds", error);
+      setIsFittingBounds(false);
+      return;
+    }
+
+    // Reset loading state after animation
+    setTimeout(() => {
+      setIsFittingBounds(false);
+      console.log("MapComponent: fitToBounds animation complete");
+    }, 1200);
+  }, [locationData, loading]);
+
+  // Toggle compass mode
+  const toggleCompass = useCallback(() => {
+    console.log("MapComponent: toggleCompass called", {
+      mapExists: !!mapRef.current,
+      currentCompassState: isCompassEnabled,
+      loading,
+      mapLoaded: mapRef.current?.loaded(),
+    });
+
+    if (!mapRef.current) {
+      console.warn("MapComponent: mapRef.current is null");
+      return;
+    }
+    if (loading) {
+      console.warn("MapComponent: Map is still loading");
+      return;
+    }
+    if (!mapRef.current.loaded()) {
+      console.warn("MapComponent: Map is not fully loaded yet");
+      return;
+    }
+
+    const newCompassState = !isCompassEnabled;
+    console.log("MapComponent: Setting compass state to", newCompassState);
+    setIsCompassEnabled(newCompassState);
+
+    try {
+      if (newCompassState) {
+        console.log("MapComponent: Enabling compass mode");
+        // Enable compass mode - rotate map to north
+        mapRef.current.easeTo({
+          bearing: 0,
+          pitch: 0,
+          duration: 800,
+        });
+
+        // Track bearing changes
+        const handleRotate = () => {
+          setCurrentBearing(mapRef.current?.getBearing() || 0);
+        };
+
+        mapRef.current.on("rotate", handleRotate);
+
+        // Add compass control with custom styling
+        const compass = new mapboxglLibrary.NavigationControl({
+          showCompass: true,
+          showZoom: false,
+          visualizePitch: true,
+        });
+        mapRef.current.addControl(compass, "top-left");
+        console.log("MapComponent: Compass mode enabled");
+      } else {
+        console.log("MapComponent: Disabling compass mode");
+        // Disable compass mode - remove compass control and event listeners
+        mapRef.current.off("rotate");
+        setCurrentBearing(0);
+
+        const controls = mapRef.current._controls;
+        controls.forEach((control: any) => {
+          if (control instanceof mapboxglLibrary.NavigationControl) {
+            mapRef.current?.removeControl(control);
+          }
+        });
+
+        // Reset to default view
+        mapRef.current.easeTo({
+          bearing: 0,
+          pitch: 0,
+          duration: 500,
+        });
+        console.log("MapComponent: Compass mode disabled");
+      }
+    } catch (error) {
+      console.error("MapComponent: Error during compass toggle", error);
+      // Reset state on error
+      setIsCompassEnabled(isCompassEnabled);
+    }
+  }, [isCompassEnabled, loading]);
+
+  return (
+    <div className="relative w-full h-full">
+      <div ref={mapContainerRef} className="w-full h-full" />
+      <MapControls
+        locationData={locationData}
+        onCenterToLatest={centerToLatestLocation}
+        onToggleCompass={toggleCompass}
+        onFitToBounds={fitToBounds}
+        isCompassEnabled={isCompassEnabled}
+        currentBearing={currentBearing}
+        isCentering={isCentering}
+        isFittingBounds={isFittingBounds}
+        isMapLoaded={!loading}
+      />
+    </div>
+  );
 };

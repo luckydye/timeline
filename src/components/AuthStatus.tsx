@@ -61,12 +61,12 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
   }
 
   return (
-    <div className="fixed top-12 left-4 right-4 z-50 flex items-center justify-between">
+    <div className="fixed top-12 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
       {/* Status Info */}
       <div></div>
 
       {/* Profile Button with Popover */}
-      <div className="relative">
+      <div className="relative pointer-events-auto">
         <button
           ref={buttonRef}
           onClick={() => setShowPopover(!showPopover)}
