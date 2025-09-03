@@ -143,10 +143,10 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
 
   return (
     <div
-      className={`fixed bottom-20 left-0 right-0 z-50 px-4 pointer-events-none transition-all duration-300 quick-access-slide-in`}
+      className={`fixed bottom-12 left-0 right-0 z-50 px-4 pointer-events-none transition-all duration-300 quick-access-slide-in`}
     >
       <div className="flex justify-center">
-        <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-full shadow-lg pointer-events-auto transform hover:scale-105 transition-all duration-200 quick-access-float">
+        <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-full shadow-2xl pointer-events-auto transform hover:scale-105 transition-all duration-200 quick-access-float">
           <div
             className={`flex items-center px-2 py-2 gap-3 transition-all duration-300`}
           >
