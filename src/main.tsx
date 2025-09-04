@@ -10,7 +10,7 @@ import type { LocationPoint } from "./types";
 import type { DetectedRoute } from "./utils/routeUtils";
 import { AuthStatus } from "./components/AuthStatus";
 import { AuthModal } from "./components/AuthModal";
-import { MapComponent } from "./components/MapComponent";
+import { MapComponent, type MapComponentRef } from "./components/MapComponent";
 import { LocationControls } from "./components/LocationControls";
 import { SavedRoutes } from "./components/SavedRoutes";
 import { CurrentRoutes } from "./components/CurrentRoutes";
@@ -93,6 +93,7 @@ function LocationHistoryApp() {
     useState<DetectedRoute | null>(null);
   const [selectedPlace, setSelectedPlace] = useState<UnifiedPlace | null>(null);
   const hasLoadedInitialData = useRef(false);
+  const mapRef = useRef<MapComponentRef>(null);
 
   // Authentication hook
   const {
@@ -264,6 +265,16 @@ function LocationHistoryApp() {
       setHighlightedRoute(null);
     }
     console.log("Selected place:", place?.name || "none");
+  };
+
+  // Handle user profile icon click to focus on user position
+  // This function is called when a user clicks on their profile icon in the UserProfileIcons component
+  // It uses the MapComponent ref to trigger the centerToUserPosition function, which focuses the map
+  // on the user's current location (avatar marker) with a smooth flyTo animation
+  const handleUserProfileClick = () => {
+    if (mapRef.current) {
+      mapRef.current.centerToUserPosition();
+    }
   };
 
   // Quick Access Menu Handlers
@@ -457,11 +468,16 @@ function LocationHistoryApp() {
         onLogout={handleLogout}
       />
 
-      <UserProfileIcons locations={locationsData} />
+      {/* User Profile Icons - displays user avatars in top-right, clicking focuses map on user position */}
+      <UserProfileIcons
+        locations={locationsData}
+        onUserIconClick={handleUserProfileClick}
+      />
 
-      {/* Full-screen Map Container */}
+      {/* Full-screen Map Container with ref to enable programmatic control */}
       <div className="absolute inset-0 z-0">
         <MapComponent
+          ref={mapRef}
           locationData={locationData}
           position={positionData}
           highlightedRoute={highlightedRoute || undefined}
