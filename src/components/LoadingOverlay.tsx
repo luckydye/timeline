@@ -1,4 +1,6 @@
-import React from 'react';
+import React from "react";
+import loaderUrl from "../assets/loader.riv?url";
+import { useRive } from "@rive-app/react-canvas";
 
 interface LoadingOverlayProps {
   isVisible: boolean;
@@ -10,15 +12,19 @@ interface LoadingOverlayProps {
  */
 export const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
   isVisible,
-  message = 'Loading location history...',
+  message = "Loading location history...",
 }) => {
+  const { rive, RiveComponent } = useRive({
+    src: loaderUrl,
+    autoplay: true,
+  });
+
   if (!isVisible) return null;
 
   return (
-    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-8 rounded-lg shadow-lg z-[1000]">
+    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[1000]">
       <div className="flex items-center space-x-3">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
-        <p className="text-gray-700">{message}</p>
+        <RiveComponent className="w-[200px] h-[200px]" />
       </div>
     </div>
   );

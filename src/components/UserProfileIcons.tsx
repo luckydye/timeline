@@ -9,7 +9,7 @@ export function UserProfileIcons(props: {
   onUserIconClick?: () => void; // Callback to focus map on user position when profile icon is clicked
 }) {
   return (
-    <div className="fixed top-12 right-1/4 z-50">
+    <div className="fixed top-12 right-[80px] md:right-[124px] z-50">
       {props.locations?.map((loc, index) => {
         return (
           <div key={index}>

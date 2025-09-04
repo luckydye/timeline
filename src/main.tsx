@@ -35,7 +35,6 @@ import { SavedPlaces } from "./components/SavedPlaces";
 import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
 import { useLocations } from "./hooks/useLocations.js";
-import { API_CONFIG } from "./config.js";
 import { UserProfileIcons } from "./components/UserProfileIcons.js";
 
 // Icon for Saved Routes tab
@@ -381,24 +380,7 @@ function LocationHistoryApp() {
 
   // Show initial loading screen during app startup
   if (initialLoad) {
-    return (
-      <div className="fixed inset-0 bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center z-50">
-        <div className="text-center space-y-4">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-200 mx-auto"></div>
-            <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-600 mx-auto absolute top-0 left-1/2 -translate-x-1/2"></div>
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-xl font-bold text-gray-800">
-              Location History
-            </h1>
-            <p className="text-sm text-gray-600">
-              Initializing your journey...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return <LoadingOverlay isVisible />;
   }
 
   // Define drawer tabs

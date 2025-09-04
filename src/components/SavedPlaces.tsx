@@ -449,30 +449,6 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
               return (
                 <div key={folder.id} className="p-4">
                   <div className="flex items-center gap-3 mb-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleFolderExpansion(folder.id)}
-                      className="flex-shrink-0 p-1 rounded-md hover:bg-gray-100 transition-colors"
-                      aria-label={
-                        isExpanded ? "Collapse folder" : "Expand folder"
-                      }
-                    >
-                      <svg
-                        className={`w-4 h-4 text-gray-500 transform transition-transform ${
-                          isExpanded ? "rotate-90" : ""
-                        }`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </button>
                     <div
                       className="w-4 h-4 rounded-full flex-shrink-0"
                       style={{ backgroundColor: folder.color }}
@@ -486,11 +462,11 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
                     {getSourceIcon(folder.source)}
                   </div>
                   {folder.description && (
-                    <p className="text-sm text-gray-600 mb-3 ml-12">
+                    <p className="text-sm text-gray-600 mb-3">
                       {folder.description}
                     </p>
                   )}
-                  <div className="ml-12 space-y-2">
+                  <div className="space-y-2">
                     {placesToShow.map((place) => (
                       <div
                         key={place.id}
