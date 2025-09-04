@@ -574,7 +574,9 @@ export interface RoutesSummary {
 /**
  * Generate Google Maps URL for a route
  */
-export function generateGoogleMapsUrl(route: DetectedRoute): string {
+export function generateGoogleMapsUrl(route: {
+  points: LocationPoint[];
+}): string {
   if (!route.points || route.points.length === 0) {
     return "";
   }

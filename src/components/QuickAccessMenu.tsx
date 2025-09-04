@@ -36,10 +36,7 @@ export const QuickAccessMenu: React.FC<QuickAccessMenuProps> = ({
   onClearData,
   onFocusOnRoute,
   onShareLocation,
-  className = "",
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-
   // Context-aware actions based on current app state
   const actions = useMemo(() => {
     const quickActions: QuickAction[] = [];

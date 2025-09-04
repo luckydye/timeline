@@ -23,7 +23,11 @@ import {
   RoutesIcon,
 } from "./components/BottomDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
-import { detectRoutes, formatTime } from "./utils/routeUtils";
+import {
+  detectRoutes,
+  formatTime,
+  generateGoogleMapsUrl,
+} from "./utils/routeUtils";
 import { shouldDisplayRoute } from "./config/routeConfig";
 import { QuickAccessMenu } from "./components/QuickAccessMenu";
 import { ToastContainer, useToast } from "./components/Toast";
@@ -32,6 +36,7 @@ import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
 import { useLocations } from "./hooks/useLocations.js";
 import { API_CONFIG } from "./config.js";
+import { UserProfileIcons } from "./components/UserProfileIcons.js";
 
 // Icon for Saved Routes tab
 const SavedIcon: React.FC = () => (
@@ -281,9 +286,9 @@ function LocationHistoryApp() {
     }
   };
 
-  const handleFocusOnRoute = () => {
-    // TODO: Implement focus on selected route functionality
-    console.log("Focus on route:", highlightedRoute?.id);
+  const handleOpenRouteNavigation = () => {
+    const url = generateGoogleMapsUrl(highlightedRoute);
+    window.open(url, "_blank");
   };
 
   const handleShareLocation = () => {
@@ -452,19 +457,7 @@ function LocationHistoryApp() {
         onLogout={handleLogout}
       />
 
-      <div className="fixed top-12 right-1/4 z-50">
-        {locationsData?.map((loc, index) => {
-          return (
-            <div key={index}>
-              <img
-                alt={`User ${index + 1} profile`}
-                className="w-10 h-10 rounded-full object-cover bg-white m-0.5"
-                src={API_CONFIG.BASE_URL + (loc.user?.image?.url || "")}
-              />
-            </div>
-          );
-        })}
-      </div>
+      <UserProfileIcons locations={locationsData} />
 
       {/* Full-screen Map Container */}
       <div className="absolute inset-0 z-0">
@@ -490,7 +483,7 @@ function LocationHistoryApp() {
         isLoading={dataLoading}
         onSaveRoute={handleSaveRoute}
         onClearData={() => setHighlightedRoute(null)}
-        onFocusOnRoute={handleFocusOnRoute}
+        onFocusOnRoute={handleOpenRouteNavigation}
         onShareLocation={handleShareLocation}
       />
 
