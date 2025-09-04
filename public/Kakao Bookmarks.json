@@ -1,0 +1,746 @@
+{
+  "status": {
+    "code": "SUCCESS",
+    "message": "SUCCESS"
+  },
+  "result": [
+    {
+      "folderId": 0,
+      "seq": 705679842,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "서울 광진구 화양동 6-4",
+      "display2": "능동로 107-3",
+      "x": 515450,
+      "y": 1122586,
+      "lon": 127.06992859,
+      "lat": 37.54079746,
+      "key": "515450|1122586",
+      "home": false,
+      "createdAt": "2024-04-28 19:26:26",
+      "updatedAt": "2024-04-28 19:26:26"
+    },
+    {
+      "folderId": 0,
+      "seq": 704677484,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "THE SIC-DDANG",
+      "display2": "36, Myeongdong 10-gil, Jung-gu, Seoul",
+      "x": 496800,
+      "y": 1128535,
+      "lon": 126.98551249,
+      "lat": 37.56225719,
+      "key": "26874878",
+      "home": false,
+      "createdAt": "2024-04-26 18:12:15",
+      "updatedAt": "2024-04-26 18:12:15"
+    },
+    {
+      "folderId": 0,
+      "seq": 704676790,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "칸다소바 홍대점",
+      "display2": "51-6, Wausan-ro, Mapo-gu, Seoul",
+      "x": 482917,
+      "y": 1124942,
+      "lon": 126.92267502,
+      "lat": 37.54928543,
+      "key": "2057792795",
+      "home": false,
+      "createdAt": "2024-04-26 18:10:43",
+      "updatedAt": "2024-04-26 18:10:43"
+    },
+    {
+      "folderId": 0,
+      "seq": 704675273,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Gami Udong",
+      "display2": "23, Hongik-ro 2-gil, Mapo-gu, Seoul",
+      "x": 483180,
+      "y": 1126440,
+      "lon": 126.92385775,
+      "lat": 37.55468317,
+      "key": "13337463",
+      "home": false,
+      "createdAt": "2024-04-26 18:07:23",
+      "updatedAt": "2024-04-26 18:07:23"
+    },
+    {
+      "folderId": 0,
+      "seq": 704672996,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "애성회관",
+      "display2": "23, Namdaemun-ro 5-gil, Jung-gu, Seoul",
+      "x": 495342,
+      "y": 1128577,
+      "lon": 126.97891384,
+      "lat": 37.56240937,
+      "key": "15892869",
+      "home": false,
+      "createdAt": "2024-04-26 18:02:10",
+      "updatedAt": "2024-04-26 18:02:10"
+    },
+    {
+      "folderId": 0,
+      "seq": 704672005,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "부탄츄 건대점",
+      "display2": "117-14, Dongil-ro 22-gil, Gwangjin-gu, Seoul",
+      "x": 515650,
+      "y": 1122694,
+      "lon": 127.07083302,
+      "lat": 37.54118592,
+      "key": "2124112913",
+      "home": false,
+      "createdAt": "2024-04-26 17:59:49",
+      "updatedAt": "2024-04-26 17:59:49"
+    },
+    {
+      "folderId": 0,
+      "seq": 704669564,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "서울 광진구 자양번영로1길 31-10",
+      "display2": "자양동 588-4",
+      "x": 516036,
+      "y": 1119764,
+      "lon": 127.07257261,
+      "lat": 37.53062735,
+      "key": "516036|1119764",
+      "home": false,
+      "createdAt": "2024-04-26 17:55:13",
+      "updatedAt": "2024-04-26 17:55:13"
+    },
+    {
+      "folderId": 0,
+      "seq": 704669366,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Songnim Sikdang",
+      "display2": "79, Jayangbeonyeong-ro, Gwangjin-gu, Seoul",
+      "x": 516882,
+      "y": 1121447,
+      "lon": 127.07640455,
+      "lat": 37.53668825,
+      "key": "7963415",
+      "home": false,
+      "createdAt": "2024-04-26 17:54:46",
+      "updatedAt": "2024-04-26 17:54:46"
+    },
+    {
+      "folderId": 0,
+      "seq": 704667143,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "진작",
+      "display2": "12, Supyo-ro 12-gil, Jung-gu, Seoul",
+      "x": 497976,
+      "y": 1129023,
+      "lon": 126.99083757,
+      "lat": 37.56401827,
+      "key": "2029456983",
+      "home": false,
+      "createdAt": "2024-04-26 17:50:21",
+      "updatedAt": "2024-04-26 17:50:21"
+    },
+    {
+      "folderId": 0,
+      "seq": 704664425,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "명동돈가스",
+      "display2": "8, Myeongdong 3-gil, Jung-gu, Seoul",
+      "x": 496370,
+      "y": 1129024,
+      "lon": 126.98356874,
+      "lat": 37.56402109,
+      "key": "7872029",
+      "home": false,
+      "createdAt": "2024-04-26 17:45:06",
+      "updatedAt": "2024-04-26 17:45:06"
+    },
+    {
+      "folderId": 0,
+      "seq": 520840084,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "noodle & rice",
+      "display2": "8, Gangnam-daero 98-gil, Gangnam-gu, Seoul",
+      "x": 506055,
+      "y": 1111410,
+      "lon": 127.0273905,
+      "lat": 37.50053632,
+      "key": "26605174",
+      "home": false,
+      "createdAt": "2023-04-29 19:29:40",
+      "updatedAt": "2023-04-29 19:29:40"
+    },
+    {
+      "folderId": 0,
+      "seq": 420655219,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Starfield COEX Mall",
+      "display2": "513, Yeongdong-daero, Gangnam-gu, Seoul",
+      "x": 513212,
+      "y": 1114405,
+      "lon": 127.05977689,
+      "lat": 37.51131841,
+      "key": "8558184",
+      "home": false,
+      "createdAt": "2022-10-04 07:14:04",
+      "updatedAt": "2022-10-04 07:14:04"
+    },
+    {
+      "folderId": 0,
+      "seq": 416628232,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "Market",
+      "display2": "남창동 46-8 외 11건",
+      "x": 495163,
+      "y": 1127729,
+      "lon": 126.97810371,
+      "lat": 37.55935231,
+      "key": "495163|1127729",
+      "home": false,
+      "createdAt": "2022-09-26 05:10:12",
+      "updatedAt": "2022-09-26 05:10:12"
+    },
+    {
+      "folderId": 0,
+      "seq": 415604377,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "viet airbnb",
+      "display2": "을지로3가 118-1",
+      "x": 498290,
+      "y": 1129761,
+      "lon": 126.99225944,
+      "lat": 37.56667737,
+      "key": "498290|1129761",
+      "home": false,
+      "createdAt": "2022-09-23 18:31:46",
+      "updatedAt": "2022-09-23 18:31:46"
+    },
+    {
+      "folderId": 0,
+      "seq": 415161278,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "gangnam alleys",
+      "x": 506164,
+      "y": 1111303,
+      "lon": 127.02788592,
+      "lat": 37.50015067,
+      "key": "506164|1111303",
+      "home": false,
+      "createdAt": "2022-09-22 20:51:52",
+      "updatedAt": "2022-09-22 20:51:52"
+    },
+    {
+      "folderId": 0,
+      "seq": 412804639,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "Duane",
+      "display2": "연남동 225-23",
+      "x": 483543,
+      "y": 1129116,
+      "lon": 126.92549155,
+      "lat": 37.56433105,
+      "key": "483543|1129116",
+      "home": false,
+      "createdAt": "2022-09-18 01:06:30",
+      "updatedAt": "2022-09-18 01:06:30"
+    },
+    {
+      "folderId": 0,
+      "seq": 412701795,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Dongjin Market",
+      "display2": "198, Seongmisan-ro, Mapo-gu, Seoul",
+      "x": 483827,
+      "y": 1128563,
+      "lon": 126.92677915,
+      "lat": 37.56233629,
+      "key": "18524654",
+      "home": false,
+      "createdAt": "2022-09-17 19:59:04",
+      "updatedAt": "2022-09-17 19:59:04"
+    },
+    {
+      "folderId": 0,
+      "seq": 412640031,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Bukchon Hanok Village",
+      "display2": "53, Bukchon-ro, Jongno-gu, Seoul",
+      "x": 496646,
+      "y": 1133948,
+      "lon": 126.98481245,
+      "lat": 37.58176815,
+      "key": "781129546",
+      "home": false,
+      "createdAt": "2022-09-17 17:06:03",
+      "updatedAt": "2023-04-25 12:02:12"
+    },
+    {
+      "folderId": 0,
+      "seq": 411135265,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "National Folk Museum of Korea",
+      "display2": "37, Samcheong-ro, Jongno-gu, Seoul",
+      "x": 495366,
+      "y": 1133930,
+      "lon": 126.97901595,
+      "lat": 37.58169969,
+      "key": "8191467",
+      "home": false,
+      "createdAt": "2022-09-14 18:21:21",
+      "updatedAt": "2023-04-25 12:01:19"
+    },
+    {
+      "folderId": 0,
+      "seq": 411133375,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Jongmyo Shrine",
+      "display2": "157, Jong-ro, Jongno-gu, Seoul",
+      "x": 498722,
+      "y": 1132378,
+      "lon": 126.99421298,
+      "lat": 37.57610804,
+      "key": "8075129",
+      "home": false,
+      "createdAt": "2022-09-14 18:16:53",
+      "updatedAt": "2022-09-14 18:16:53"
+    },
+    {
+      "folderId": 0,
+      "seq": 411132944,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Naksan Park",
+      "display2": "41, Naksan-gil, Jongno-gu, Seoul",
+      "x": 501661,
+      "y": 1133616,
+      "lon": 127.00752176,
+      "lat": 37.58056967,
+      "key": "8253524",
+      "home": false,
+      "createdAt": "2022-09-14 18:15:52",
+      "updatedAt": "2022-09-14 18:15:52"
+    },
+    {
+      "folderId": 0,
+      "seq": 411055394,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "서울 용산구 만리재로40길 12-2",
+      "display2": "서계동 223-25",
+      "x": 492989,
+      "y": 1126373,
+      "lon": 126.96826334,
+      "lat": 37.55446363,
+      "key": "492989|1126373",
+      "home": false,
+      "createdAt": "2022-09-14 15:23:06",
+      "updatedAt": "2022-09-14 15:23:06"
+    },
+    {
+      "folderId": 0,
+      "seq": 410109539,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Insadong Street",
+      "display2": "Gwanhun-dong, Jongno-gu, Seoul",
+      "x": 496824,
+      "y": 1131616,
+      "lon": 126.98561901,
+      "lat": 37.57336108,
+      "key": "8053121",
+      "home": false,
+      "createdAt": "2022-09-12 18:32:21",
+      "updatedAt": "2022-09-12 18:32:21"
+    },
+    {
+      "folderId": 0,
+      "seq": 409647565,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Yeouido Hangang Park",
+      "display2": "85, Yeouido-dong, Yeongdeungpo-gu, Seoul",
+      "x": 485664,
+      "y": 1118587,
+      "lon": 126.93512932,
+      "lat": 37.5263886,
+      "key": "10952963",
+      "home": false,
+      "createdAt": "2022-09-11 15:42:53",
+      "updatedAt": "2022-09-11 15:42:53"
+    },
+    {
+      "folderId": 0,
+      "seq": 409642075,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "Myeongdong",
+      "display1": "신세계떡볶이",
+      "display2": "8-1, Myeongdong 9-gil, Jung-gu, Seoul",
+      "x": 496690,
+      "y": 1129099,
+      "lon": 126.98501408,
+      "lat": 37.56428978,
+      "key": "27281774",
+      "home": false,
+      "createdAt": "2022-09-11 15:29:15",
+      "updatedAt": "2022-09-11 15:29:15"
+    },
+    {
+      "folderId": 0,
+      "seq": 409641214,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Namsan Mountain",
+      "display2": "1-3 Mt., yongsan-dong  2(i)-ga, Yongsan-gu, Seoul",
+      "x": 497987,
+      "y": 1124785,
+      "lon": 126.9908881,
+      "lat": 37.54874277,
+      "key": "18111444",
+      "home": false,
+      "createdAt": "2022-09-11 15:26:59",
+      "updatedAt": "2022-09-11 15:26:59"
+    },
+    {
+      "folderId": 0,
+      "seq": 409641096,
+      "favoriteType": "SUBWAYSTATION",
+      "color": "02",
+      "memo": "",
+      "display1": "이태원역 6호선",
+      "display2": "서울특별시 용산구 이태원로 지하 177",
+      "x": 498748,
+      "y": 1120840,
+      "lon": 126.99433386,
+      "lat": 37.53452521,
+      "key": "SES2631",
+      "home": false,
+      "createdAt": "2022-09-11 15:26:40",
+      "updatedAt": "2022-09-11 15:26:40"
+    },
+    {
+      "folderId": 0,
+      "seq": 409641033,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Dongdaemun Design Plaza",
+      "display2": "281, Eulji-ro, Jung-gu, Seoul",
+      "x": 502189,
+      "y": 1129902,
+      "lon": 127.00991101,
+      "lat": 37.56718431,
+      "key": "25022134",
+      "home": false,
+      "createdAt": "2022-09-11 15:26:31",
+      "updatedAt": "2022-09-11 15:26:31"
+    }
+  ],
+  "ids": {
+    "SUBWAYSTATION": {
+      "SES2631": [
+        {
+          "folderId": 0,
+          "seq": 409641096
+        }
+      ]
+    },
+    "POINT": {
+      "515450|1122586": [
+        {
+          "folderId": 0,
+          "seq": 705679842
+        }
+      ],
+      "516036|1119764": [
+        {
+          "folderId": 0,
+          "seq": 704669564
+        }
+      ],
+      "492989|1126373": [
+        {
+          "folderId": 0,
+          "seq": 411055394
+        }
+      ],
+      "483543|1129116": [
+        {
+          "folderId": 0,
+          "seq": 412804639
+        }
+      ],
+      "506164|1111303": [
+        {
+          "folderId": 0,
+          "seq": 415161278
+        }
+      ],
+      "495163|1127729": [
+        {
+          "folderId": 0,
+          "seq": 416628232
+        }
+      ],
+      "498290|1129761": [
+        {
+          "folderId": 0,
+          "seq": 415604377
+        }
+      ]
+    },
+    "PLACE": {
+      "25022134": [
+        {
+          "folderId": 0,
+          "seq": 409641033
+        }
+      ],
+      "15892869": [
+        {
+          "folderId": 0,
+          "seq": 704672996
+        }
+      ],
+      "18524654": [
+        {
+          "folderId": 0,
+          "seq": 412701795
+        }
+      ],
+      "8075129": [
+        {
+          "folderId": 0,
+          "seq": 411133375
+        }
+      ],
+      "8253524": [
+        {
+          "folderId": 0,
+          "seq": 411132944
+        }
+      ],
+      "2029456983": [
+        {
+          "folderId": 0,
+          "seq": 704667143
+        }
+      ],
+      "8191467": [
+        {
+          "folderId": 0,
+          "seq": 411135265
+        }
+      ],
+      "781129546": [
+        {
+          "folderId": 0,
+          "seq": 412640031
+        }
+      ],
+      "8053121": [
+        {
+          "folderId": 0,
+          "seq": 410109539
+        }
+      ],
+      "7963415": [
+        {
+          "folderId": 0,
+          "seq": 704669366
+        }
+      ],
+      "26874878": [
+        {
+          "folderId": 0,
+          "seq": 704677484
+        }
+      ],
+      "10952963": [
+        {
+          "folderId": 0,
+          "seq": 409647565
+        }
+      ],
+      "2057792795": [
+        {
+          "folderId": 0,
+          "seq": 704676790
+        }
+      ],
+      "18111444": [
+        {
+          "folderId": 0,
+          "seq": 409641214
+        }
+      ],
+      "26605174": [
+        {
+          "folderId": 0,
+          "seq": 520840084
+        }
+      ],
+      "13337463": [
+        {
+          "folderId": 0,
+          "seq": 704675273
+        }
+      ],
+      "2124112913": [
+        {
+          "folderId": 0,
+          "seq": 704672005
+        }
+      ],
+      "27281774": [
+        {
+          "folderId": 0,
+          "seq": 409642075
+        }
+      ],
+      "8558184": [
+        {
+          "folderId": 0,
+          "seq": 420655219
+        }
+      ],
+      "7872029": [
+        {
+          "folderId": 0,
+          "seq": 704664425
+        }
+      ]
+    }
+  },
+  "homeList": [
+    {
+      "folderId": 0,
+      "seq": 705679842,
+      "favoriteType": "POINT",
+      "color": "02",
+      "memo": "",
+      "display1": "서울 광진구 화양동 6-4",
+      "display2": "능동로 107-3",
+      "x": 515450,
+      "y": 1122586,
+      "lon": 127.06992859,
+      "lat": 37.54079746,
+      "key": "515450|1122586",
+      "home": false,
+      "createdAt": "2024-04-28 19:26:26",
+      "updatedAt": "2024-04-28 19:26:26"
+    },
+    {
+      "folderId": 0,
+      "seq": 704677484,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "THE SIC-DDANG",
+      "display2": "36, Myeongdong 10-gil, Jung-gu, Seoul",
+      "x": 496800,
+      "y": 1128535,
+      "lon": 126.98551249,
+      "lat": 37.56225719,
+      "key": "26874878",
+      "home": false,
+      "createdAt": "2024-04-26 18:12:15",
+      "updatedAt": "2024-04-26 18:12:15"
+    },
+    {
+      "folderId": 0,
+      "seq": 704676790,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "칸다소바 홍대점",
+      "display2": "51-6, Wausan-ro, Mapo-gu, Seoul",
+      "x": 482917,
+      "y": 1124942,
+      "lon": 126.92267502,
+      "lat": 37.54928543,
+      "key": "2057792795",
+      "home": false,
+      "createdAt": "2024-04-26 18:10:43",
+      "updatedAt": "2024-04-26 18:10:43"
+    },
+    {
+      "folderId": 0,
+      "seq": 704675273,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "Gami Udong",
+      "display2": "23, Hongik-ro 2-gil, Mapo-gu, Seoul",
+      "x": 483180,
+      "y": 1126440,
+      "lon": 126.92385775,
+      "lat": 37.55468317,
+      "key": "13337463",
+      "home": false,
+      "createdAt": "2024-04-26 18:07:23",
+      "updatedAt": "2024-04-26 18:07:23"
+    },
+    {
+      "folderId": 0,
+      "seq": 704672996,
+      "favoriteType": "PLACE",
+      "color": "02",
+      "memo": "",
+      "display1": "애성회관",
+      "display2": "23, Namdaemun-ro 5-gil, Jung-gu, Seoul",
+      "x": 495342,
+      "y": 1128577,
+      "lon": 126.97891384,
+      "lat": 37.56240937,
+      "key": "15892869",
+      "home": false,
+      "createdAt": "2024-04-26 18:02:10",
+      "updatedAt": "2024-04-26 18:02:10"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
       className={`group/blur bottom-0 left-0 pointer-events-none fixed z-50 w-full flex justify-end h-[32px] transition-all md:px-4`}
     >
       <drawer-track className="block h-full w-full max-w-md translate-y-0 touch-none overflow-visible">
-        <div className="touch-none pointer-events-auto relative bg-white rounded-t-lg border border-gray-200 shadow-2xl">
+        <div className="touch-none pointer-events-auto relative bg-white rounded-t-lg shadow-2xl">
           {/* Drawer Handle */}
           <div className="py-2 flex z-10 justify-center">
             <div className="w-12 h-1.5 bg-gray-300 rounded-full"></div>
@@ -44,7 +44,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
 
           {/* Rounded corners and content */}
           <div className="rounded-t-2xl bg-white border-t border-gray-100 overflow-hidden">
-            <div className="h-[calc(100vh-env(safe-area-inset-top)-80px)] w-full touch-auto flex flex-col">
+            <div className="h-[calc(100vh-132px)] w-full touch-auto flex flex-col">
               {/* Tab Navigation */}
               <div className="flex-shrink-0 border-b border-gray-100 bg-gray-50/50">
                 <div className="flex items-center justify-around px-2 py-3">
@@ -80,7 +80,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
               {/* Tab Content */}
               <div
                 ref={contentRef}
-                className="pb-18 flex-1 overflow-y-auto overscroll-contain"
+                className="flex-1 overflow-y-auto overscroll-contain"
               >
                 {activeTabData?.component}
               </div>

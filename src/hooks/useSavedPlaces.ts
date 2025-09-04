@@ -3,106 +3,71 @@ import type {
   SavedPlacesCollection,
   SavedPlace,
   NaverBookmarksData,
+  KakaoBookmarksData,
   UnifiedPlace,
+  UnifiedFolder,
 } from "../types";
+import { BookmarkService } from "../utils/bookmarkService";
 
 interface UseSavedPlacesState {
-  savedPlaces: SavedPlace[];
-  naverPlaces: UnifiedPlace[];
   allPlaces: UnifiedPlace[];
+  allFolders: UnifiedFolder[];
   isLoading: boolean;
   error: string | null;
-  totalPlaces: number;
-  googleCount: number;
-  naverCount: number;
+  stats: {
+    google: number;
+    naver: number;
+    kakao: number;
+    total: number;
+  };
 }
 
 interface UseSavedPlacesReturn extends UseSavedPlacesState {
   loadSavedPlaces: () => Promise<void>;
   clearError: () => void;
-  filterPlaces: (searchTerm: string) => UnifiedPlace[];
+  searchPlaces: (searchTerm: string) => UnifiedPlace[];
+  getPlacesByFolder: (folderId?: string) => UnifiedPlace[];
+  getPlacesBySource: (
+    source: "google" | "naver" | "kakao" | "all",
+  ) => UnifiedPlace[];
   getPlacesByCountry: (countryCode: string) => UnifiedPlace[];
-  getPlacesBySource: (source: "google" | "naver" | "all") => UnifiedPlace[];
   refreshData: () => Promise<void>;
 }
 
 /**
  * Custom hook for managing saved places data
- * Loads saved places from Google and Naver JSON files and provides unified interface
+ * Loads saved places from Google, Naver, and Kakao JSON files and provides unified interface with folder support
  */
 export const useSavedPlaces = (): UseSavedPlacesReturn => {
   const [state, setState] = useState<UseSavedPlacesState>({
-    savedPlaces: [],
-    naverPlaces: [],
     allPlaces: [],
+    allFolders: [],
     isLoading: false,
     error: null,
-    totalPlaces: 0,
-    googleCount: 0,
-    naverCount: 0,
+    stats: {
+      google: 0,
+      naver: 0,
+      kakao: 0,
+      total: 0,
+    },
   });
 
   const clearError = useCallback(() => {
     setState((prev) => ({ ...prev, error: null }));
   }, []);
 
-  const convertNaverToUnified = useCallback(
-    (naverBookmark: NaverBookmarksData): UnifiedPlace[] => {
-      const bookmarks = naverBookmark.my.bookmarkSync.bookmarks;
-
-      return bookmarks
-        .map((entry) => {
-          const bookmark = entry.bookmark;
-          return {
-            id: `naver_${bookmark.bookmarkId}`,
-            name: bookmark.name || bookmark.displayName || "Unnamed Place",
-            coordinates: [bookmark.px, bookmark.py] as [number, number],
-            address: bookmark.address,
-            category: bookmark.mcidName,
-            source: "naver" as const,
-            date: new Date(bookmark.creationTime),
-            url: `https://map.naver.com/v5/entry/place/${bookmark.sid}`,
-            memo: bookmark.memo,
-            originalData: bookmark,
-          };
-        })
-        .filter((place) => {
-          // Filter out places with invalid coordinates
-          const [lng, lat] = place.coordinates;
-          return lat !== 0 || lng !== 0;
-        });
+  const searchPlaces = useCallback(
+    (searchTerm: string): UnifiedPlace[] => {
+      return BookmarkService.searchPlaces(state.allPlaces, searchTerm);
     },
-    [],
+    [state.allPlaces],
   );
 
-  const convertGoogleToUnified = useCallback(
-    (googlePlaces: SavedPlace[]): UnifiedPlace[] => {
-      return googlePlaces
-        .map((place) => {
-          const [lng, lat] = place.geometry.coordinates;
-          return {
-            id: `google_${lng}_${lat}_${place.properties.date}`,
-            name:
-              place.properties.location?.name ||
-              place.properties.Comment ||
-              "Unnamed Place",
-            coordinates: [lng, lat] as [number, number],
-            address: place.properties.location?.address,
-            category: undefined,
-            source: "google" as const,
-            date: new Date(place.properties.date),
-            url: place.properties.google_maps_url,
-            memo: place.properties.Comment,
-            originalData: place,
-          };
-        })
-        .filter((place) => {
-          // Filter out places with invalid coordinates
-          const [lng, lat] = place.coordinates;
-          return lat !== 0 || lng !== 0;
-        });
+  const getPlacesByFolder = useCallback(
+    (folderId?: string): UnifiedPlace[] => {
+      return BookmarkService.getPlacesByFolder(state.allPlaces, folderId);
     },
-    [],
+    [state.allPlaces],
   );
 
   const loadSavedPlaces = useCallback(async () => {
@@ -110,30 +75,33 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
 
     try {
       console.log(
-        "useSavedPlaces: Loading saved places from Google and Naver JSON files",
+        "useSavedPlaces: Loading saved places from Google, Naver, and Kakao JSON files",
       );
 
-      // Load both Google and Naver places in parallel
-      const [googleResponse, naverResponse] = await Promise.allSettled([
-        fetch("/Saved Places.json"),
-        fetch("/Naver Bookmarks.json"),
-      ]);
+      // Load all three bookmark sources in parallel
+      const [googleResponse, naverResponse, kakaoResponse] =
+        await Promise.allSettled([
+          fetch("/Saved Places.json"),
+          fetch("/Naver Bookmarks.json"),
+          fetch("/Kakao Bookmarks.json"),
+        ]);
 
       let googlePlaces: SavedPlace[] = [];
-      let naverPlaces: UnifiedPlace[] = [];
+      let naverData: NaverBookmarksData | null = null;
+      let kakaoData: KakaoBookmarksData | null = null;
       let errors: string[] = [];
 
       // Process Google Places
       if (googleResponse.status === "fulfilled" && googleResponse.value.ok) {
         try {
-          const googleData: SavedPlacesCollection =
+          const googleDataResponse: SavedPlacesCollection =
             await googleResponse.value.json();
           if (
-            googleData &&
-            googleData.type === "FeatureCollection" &&
-            Array.isArray(googleData.features)
+            googleDataResponse &&
+            googleDataResponse.type === "FeatureCollection" &&
+            Array.isArray(googleDataResponse.features)
           ) {
-            googlePlaces = googleData.features.filter((place) => {
+            googlePlaces = googleDataResponse.features.filter((place) => {
               const [lng, lat] = place.geometry.coordinates;
               return lat !== 0 || lng !== 0;
             });
@@ -154,15 +122,15 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
       // Process Naver Places
       if (naverResponse.status === "fulfilled" && naverResponse.value.ok) {
         try {
-          const naverData: NaverBookmarksData =
+          const naverDataResponse: NaverBookmarksData =
             await naverResponse.value.json();
           if (
-            naverData &&
-            naverData.my &&
-            naverData.my.bookmarkSync &&
-            Array.isArray(naverData.my.bookmarkSync.bookmarks)
+            naverDataResponse &&
+            naverDataResponse.my &&
+            naverDataResponse.my.bookmarkSync &&
+            Array.isArray(naverDataResponse.my.bookmarkSync.bookmarks)
           ) {
-            naverPlaces = convertNaverToUnified(naverData);
+            naverData = naverDataResponse;
           }
         } catch (err) {
           errors.push("Invalid Naver Bookmarks data format");
@@ -177,27 +145,49 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
         );
       }
 
-      // Convert Google places to unified format
-      const unifiedGooglePlaces = convertGoogleToUnified(googlePlaces);
+      // Process Kakao Places
+      if (kakaoResponse.status === "fulfilled" && kakaoResponse.value.ok) {
+        try {
+          const kakaoDataResponse: KakaoBookmarksData =
+            await kakaoResponse.value.json();
+          if (
+            kakaoDataResponse &&
+            kakaoDataResponse.status?.code === "SUCCESS" &&
+            Array.isArray(kakaoDataResponse.result)
+          ) {
+            kakaoData = kakaoDataResponse;
+          }
+        } catch (err) {
+          errors.push("Invalid Kakao Bookmarks data format");
+          console.error("Error parsing Kakao Bookmarks:", err);
+        }
+      } else if (kakaoResponse.status === "rejected") {
+        errors.push("Failed to load Kakao Bookmarks");
+        console.error("Failed to load Kakao Bookmarks:", kakaoResponse.reason);
+      } else {
+        errors.push(
+          `Kakao Bookmarks: ${kakaoResponse.value.status} ${kakaoResponse.value.statusText}`,
+        );
+      }
 
-      // Combine all places
-      const allPlaces = [...unifiedGooglePlaces, ...naverPlaces];
+      // Use BookmarkService to combine all sources
+      const { places, folders, stats } = BookmarkService.combineAllSources(
+        googlePlaces,
+        naverData,
+        kakaoData,
+      );
 
       console.log("useSavedPlaces: Loaded places", {
-        google: unifiedGooglePlaces.length,
-        naver: naverPlaces.length,
-        total: allPlaces.length,
+        ...stats,
+        folders: folders.length,
         errors: errors.length,
       });
 
       setState((prev) => ({
         ...prev,
-        savedPlaces: googlePlaces,
-        naverPlaces: naverPlaces,
-        allPlaces: allPlaces,
-        totalPlaces: allPlaces.length,
-        googleCount: unifiedGooglePlaces.length,
-        naverCount: naverPlaces.length,
+        allPlaces: places,
+        allFolders: folders,
+        stats,
         isLoading: false,
         error:
           errors.length > 0
@@ -215,30 +205,11 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
             : "Failed to load saved places",
       }));
     }
-  }, [convertNaverToUnified, convertGoogleToUnified]);
+  }, []);
 
   const refreshData = useCallback(async () => {
     await loadSavedPlaces();
   }, [loadSavedPlaces]);
-
-  const filterPlaces = useCallback(
-    (searchTerm: string): UnifiedPlace[] => {
-      if (!searchTerm.trim()) {
-        return state.allPlaces;
-      }
-
-      const term = searchTerm.toLowerCase();
-      return state.allPlaces.filter((place) => {
-        return (
-          place.name?.toLowerCase().includes(term) ||
-          place.address?.toLowerCase().includes(term) ||
-          place.memo?.toLowerCase().includes(term) ||
-          place.category?.toLowerCase().includes(term)
-        );
-      });
-    },
-    [state.allPlaces],
-  );
 
   const getPlacesByCountry = useCallback(
     (countryCode: string): UnifiedPlace[] => {
@@ -252,7 +223,7 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
             place.originalData.properties.location?.country_code === countryCode
           );
         }
-        // For Naver places, we could try to extract country from address if needed
+        // For Naver and Kakao places, we could try to extract country from address if needed
         return false;
       });
     },
@@ -260,11 +231,8 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
   );
 
   const getPlacesBySource = useCallback(
-    (source: "google" | "naver" | "all"): UnifiedPlace[] => {
-      if (source === "all") {
-        return state.allPlaces;
-      }
-      return state.allPlaces.filter((place) => place.source === source);
+    (source: "google" | "naver" | "kakao" | "all"): UnifiedPlace[] => {
+      return BookmarkService.getPlacesBySource(state.allPlaces, source);
     },
     [state.allPlaces],
   );
@@ -278,7 +246,8 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
     ...state,
     loadSavedPlaces,
     clearError,
-    filterPlaces,
+    searchPlaces,
+    getPlacesByFolder,
     getPlacesByCountry,
     getPlacesBySource,
     refreshData,

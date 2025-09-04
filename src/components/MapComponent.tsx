@@ -88,7 +88,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   }, [loading]);
 
   const updateAvatarPosition = useCallback(() => {
-    if (loading) return;
+    if (loading || !position) return;
     const map = mapRef.current;
 
     try {
@@ -699,7 +699,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   }, [addHighlightedRouteSource, highlightedRoute, loading]);
 
   const updateLocationData = useCallback(() => {
-    if (loading) return;
+    if (loading || !locationData) return;
     const map = mapRef.current;
 
     // Filter data for better visualization

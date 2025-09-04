@@ -114,17 +114,61 @@ export interface NaverBookmarksData {
   };
 }
 
+// Kakao bookmark types
+export interface KakaoBookmark {
+  folderId: number;
+  seq: number;
+  favoriteType: "PLACE" | "POINT" | "SUBWAYSTATION";
+  color: string;
+  memo: string;
+  display1: string;
+  display2?: string;
+  x: number; // Kakao coordinate system
+  y: number; // Kakao coordinate system
+  lon: number; // longitude
+  lat: number; // latitude
+  key: string;
+  home: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface KakaoBookmarksData {
+  status: {
+    code: string;
+    message: string;
+  };
+  result: KakaoBookmark[];
+  ids: Record<string, any>;
+  homeList: KakaoBookmark[];
+}
+
+// Unified folder system
+export interface UnifiedFolder {
+  id: string;
+  name: string;
+  description?: string;
+  color?: string;
+  source: "google" | "naver" | "kakao";
+  itemCount: number;
+  createdAt: Date;
+  isDefault?: boolean;
+  originalData?: NaverFolder | any; // For future extensibility
+}
+
 export interface UnifiedPlace {
   id: string;
   name: string;
   coordinates: [number, number]; // [lng, lat]
   address?: string;
   category?: string;
-  source: "google" | "naver";
+  source: "google" | "naver" | "kakao";
   date: Date;
   url?: string;
   memo?: string;
-  originalData: SavedPlace | NaverBookmark;
+  folderId?: string; // Reference to unified folder
+  folderName?: string; // Cached folder name for display
+  originalData: SavedPlace | NaverBookmark | KakaoBookmark;
 }
 
 export interface RawLocationData {

@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from "react";
-import type { UnifiedPlace } from "../types";
+import type React from "react";
+import { useState, useMemo } from "react";
+import type { UnifiedPlace, UnifiedFolder } from "../types";
 import { useSavedPlaces } from "../hooks/useSavedPlaces";
 
 interface SavedPlacesProps {
@@ -9,8 +10,8 @@ interface SavedPlacesProps {
 }
 
 /**
- * Component for displaying and managing saved places
- * Shows a list of saved places with search and filtering capabilities
+ * Component for displaying and managing saved places from Google, Naver, and Kakao
+ * Shows a list of saved places with search, filtering, and folder organization capabilities
  */
 export const SavedPlaces: React.FC<SavedPlacesProps> = ({
   onPlaceSelect,
@@ -19,13 +20,13 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
 }) => {
   const {
     allPlaces,
+    allFolders,
     isLoading,
     error,
-    totalPlaces,
-    googleCount,
-    naverCount,
+    stats,
     clearError,
-    filterPlaces,
+    searchPlaces,
+    getPlacesByFolder,
     getPlacesByCountry,
     getPlacesBySource,
     refreshData,
@@ -34,43 +35,88 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedSource, setSelectedSource] = useState<
-    "google" | "naver" | "all"
+    "google" | "naver" | "kakao" | "all"
   >("all");
+  const [selectedFolder, setSelectedFolder] = useState<string>("all");
   const [showSearch, setShowSearch] = useState(false);
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
+    new Set(),
+  );
 
   // Get filtered places based on search term and filters
   const filteredPlaces = useMemo(() => {
-    let places = filterPlaces(searchTerm);
+    let places = searchPlaces(searchTerm);
 
     if (selectedSource !== "all") {
-      places = places.filter((place) => place.source === selectedSource);
-    }
-
-    if (selectedCountry !== "all") {
-      places = getPlacesByCountry(selectedCountry);
-      if (selectedSource !== "all") {
-        places = places.filter((place) => place.source === selectedSource);
-      }
-      if (searchTerm.trim()) {
-        const term = searchTerm.toLowerCase();
+      places = getPlacesBySource(selectedSource);
+      if (searchTerm) {
         places = places.filter(
           (place) =>
-            place.name?.toLowerCase().includes(term) ||
-            place.address?.toLowerCase().includes(term) ||
-            place.memo?.toLowerCase().includes(term) ||
-            place.category?.toLowerCase().includes(term),
+            place.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.memo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.folderName?.toLowerCase().includes(searchTerm.toLowerCase()),
         );
       }
     }
 
+    if (selectedFolder !== "all") {
+      places = getPlacesByFolder(selectedFolder);
+      if (searchTerm) {
+        places = places.filter(
+          (place) =>
+            place.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.memo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            place.category?.toLowerCase().includes(searchTerm.toLowerCase()),
+        );
+      }
+    }
+
+    if (selectedCountry !== "all") {
+      const countryPlaces = getPlacesByCountry(selectedCountry);
+      places = places.filter((place) =>
+        countryPlaces.some((cp) => cp.id === place.id),
+      );
+    }
+
     return places;
   }, [
-    filterPlaces,
-    getPlacesByCountry,
     searchTerm,
     selectedCountry,
     selectedSource,
+    selectedFolder,
+    searchPlaces,
+    getPlacesByFolder,
+    getPlacesByCountry,
+    getPlacesBySource,
   ]);
+
+  // Group places by folder for folder view
+  const placesByFolder = useMemo(() => {
+    const grouped = new Map<
+      string,
+      { folder: UnifiedFolder; places: UnifiedPlace[] }
+    >();
+
+    allFolders.forEach((folder) => {
+      grouped.set(folder.id, { folder, places: [] });
+    });
+
+    filteredPlaces.forEach((place) => {
+      if (place.folderId) {
+        const group = grouped.get(place.folderId);
+        if (group) {
+          group.places.push(place);
+        }
+      }
+    });
+
+    return Array.from(grouped.values()).filter(
+      (group) => group.places.length > 0,
+    );
+  }, [allFolders, filteredPlaces]);
 
   // Get unique countries for filtering
   const countries = useMemo(() => {
@@ -79,125 +125,162 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
       if (
         place.source === "google" &&
         place.originalData &&
-        "properties" in place.originalData
+        "properties" in place.originalData &&
+        place.originalData.properties.location?.country_code
       ) {
-        if (place.originalData.properties.location?.country_code) {
-          countrySet.add(place.originalData.properties.location.country_code);
-        }
+        countrySet.add(place.originalData.properties.location.country_code);
       }
     });
     return Array.from(countrySet).sort();
   }, [allPlaces]);
 
-  const formatDate = (dateString: string) => {
-    try {
-      return new Date(dateString).toLocaleDateString();
-    } catch {
-      return dateString;
-    }
-  };
+  // Helper functions
+  function getPlaceDisplayName(place: UnifiedPlace): string {
+    return place.name || "Unnamed Place";
+  }
 
-  const getPlaceDisplayName = (place: UnifiedPlace) => {
-    return place.name;
-  };
+  function getSourceIcon(source: "google" | "naver" | "kakao") {
+    const iconClass = "w-4 h-4 flex-shrink-0";
 
-  const getSourceIcon = (source: "google" | "naver") => {
-    if (source === "google") {
-      return (
-        <div className="w-4 h-4 bg-blue-500 rounded-sm flex items-center justify-center">
-          <span className="text-white text-xs font-bold">G</span>
-        </div>
-      );
-    } else {
-      return (
-        <div className="w-4 h-4 bg-green-500 rounded-sm flex items-center justify-center">
-          <span className="text-white text-xs font-bold">N</span>
-        </div>
-      );
-    }
-  };
-
-  const handlePlaceClick = (place: UnifiedPlace) => {
-    onPlaceSelect?.(place);
-  };
-
-  const handleRefresh = async () => {
-    await refreshData();
-  };
-
-  if (error) {
-    return (
-      <div className={`p-4 ${className}`}>
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-red-800 font-medium">
-                Error Loading Saved Places
-              </h3>
-              <p className="text-red-600 text-sm mt-1">{error}</p>
-            </div>
-            <button
-              onClick={clearError}
-              className="text-red-400 hover:text-red-600 p-1"
+    switch (source) {
+      case "google":
+        return (
+          <div className="text-blue-500" title="Google Maps">
+            <svg
+              className={iconClass}
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-label="Google Maps"
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+          </div>
+        );
+      case "naver":
+        return (
+          <div className="text-green-500" title="Naver Maps">
+            <svg
+              className={iconClass}
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-label="Naver Maps"
+            >
+              <path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845z" />
+            </svg>
+          </div>
+        );
+      case "kakao":
+        return (
+          <div className="text-yellow-500" title="Kakao Map">
+            <svg
+              className={iconClass}
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-label="Kakao Map"
+            >
+              <path d="M12 3C7.03 3 6.58 6.58 10.95c0 2.49 1.58 4.7 4 6.11v4.44c0 .28.22.5.5.5.1 0 .2-.03.29-.09L12 18.5c4.97 0 9-3.57 9-7.95S16.97 3 12 3z" />
+            </svg>
+          </div>
+        );
+      default:
+        return null;
+    }
+  }
+
+  function formatDate(dateString: string): string {
+    try {
+      return new Date(dateString).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return "Invalid date";
+    }
+  }
+
+  function handlePlaceClick(place: UnifiedPlace) {
+    if (onPlaceSelect) {
+      onPlaceSelect(place);
+    }
+  }
+
+  function handleRefresh() {
+    refreshData();
+  }
+
+  function toggleFolderExpansion(folderId: string) {
+    setExpandedFolders((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(folderId)) {
+        newSet.delete(folderId);
+      } else {
+        newSet.add(folderId);
+      }
+      return newSet;
+    });
+  }
+
+  return (
+    <div
+      className={`bg-white rounded-lg shadow-lg flex flex-col h-full ${className}`}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Saved Places</h2>
+          {error && (
+            <div className="flex items-center gap-2 text-sm text-red-600 mt-1">
+              <svg
+                className="w-4 h-4"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+                aria-label="Error"
+              >
                 <path
                   fillRule="evenodd"
-                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
                   clipRule="evenodd"
+                />
+              </svg>
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={clearError}
+                className="text-red-800 hover:text-red-900 ml-1"
+                aria-label="Clear error"
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center space-x-2">
+            <button
+              type="button"
+              onClick={() => setShowSearch(!showSearch)}
+              className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg"
+              title={showSearch ? "Hide search" : "Show search"}
+            >
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-label="Search toggle"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                 />
               </svg>
             </button>
           </div>
           <button
-            onClick={handleRefresh}
-            className="mt-3 px-3 py-1 bg-red-100 text-red-700 rounded text-sm hover:bg-red-200 transition-colors"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`flex flex-col h-full ${className}`}>
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">Saved Places</h2>
-          <p className="text-sm text-gray-600">
-            {isLoading
-              ? "Loading..."
-              : `${filteredPlaces.length} of ${totalPlaces} places`}
-          </p>
-          {!isLoading && (googleCount > 0 || naverCount > 0) && (
-            <p className="text-xs text-gray-500 mt-1">
-              Google: {googleCount} • Naver: {naverCount}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowSearch(!showSearch)}
-            className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Toggle search"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </button>
-          <button
+            type="button"
             onClick={handleRefresh}
             disabled={isLoading}
             className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50"
@@ -208,6 +291,7 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-label="Refresh"
             >
               <path
                 strokeLinecap="round"
@@ -232,30 +316,78 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              value={selectedSource}
-              onChange={(e) =>
-                setSelectedSource(e.target.value as "google" | "naver" | "all")
-              }
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-            >
-              <option value="all">All Sources</option>
-              <option value="google">Google Maps</option>
-              <option value="naver">Naver Maps</option>
-            </select>
-            <select
-              value={selectedCountry}
-              onChange={(e) => setSelectedCountry(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-            >
-              <option value="all">All Countries</option>
-              {countries.map((country) => (
-                <option key={country} value={country}>
-                  {country}
-                </option>
-              ))}
-            </select>
+
+          <div className="grid grid-cols-3 gap-3">
+            {/* Source Filter */}
+            <div>
+              <label
+                htmlFor="source-filter"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Source
+              </label>
+              <select
+                id="source-filter"
+                value={selectedSource}
+                onChange={(e) =>
+                  setSelectedSource(
+                    e.target.value as "google" | "naver" | "kakao" | "all",
+                  )
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+              >
+                <option value="all">All Sources</option>
+                <option value="google">Google</option>
+                <option value="naver">Naver</option>
+                <option value="kakao">Kakao</option>
+              </select>
+            </div>
+
+            {/* Folder Filter */}
+            <div>
+              <label
+                htmlFor="folder-filter"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Folder
+              </label>
+              <select
+                id="folder-filter"
+                value={selectedFolder}
+                onChange={(e) => setSelectedFolder(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+              >
+                <option value="all">All Folders</option>
+                {allFolders.map((folder) => (
+                  <option key={folder.id} value={folder.id}>
+                    {folder.name} ({folder.itemCount})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Country Filter */}
+            <div>
+              <label
+                htmlFor="country-filter"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Country
+              </label>
+              <select
+                id="country-filter"
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+              >
+                <option value="all">All Countries</option>
+                {countries.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       )}
@@ -273,6 +405,7 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-label="No places found"
             >
               <path
                 strokeLinecap="round"
@@ -288,12 +421,17 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
               />
             </svg>
             <p>No saved places found</p>
-            {searchTerm && (
+            {(searchTerm ||
+              selectedFolder !== "all" ||
+              selectedSource !== "all" ||
+              selectedCountry !== "all") && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchTerm("");
                   setSelectedCountry("all");
                   setSelectedSource("all");
+                  setSelectedFolder("all");
                 }}
                 className="text-blue-600 hover:text-blue-800 text-sm mt-2"
               >
@@ -302,118 +440,146 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
             )}
           </div>
         ) : (
+          // Folder View
           <div className="divide-y divide-gray-100">
-            {filteredPlaces.map((place, index) => {
-              const isSelected = selectedPlace === place;
-              const displayName = getPlaceDisplayName(place);
-              const isGooglePlace = place.source === "google";
+            {placesByFolder.map(({ folder, places }) => {
+              const isExpanded = expandedFolders.has(folder.id);
+              const placesToShow = isExpanded ? places : places.slice(0, 3);
 
               return (
-                <div
-                  key={place.id}
-                  onClick={() => handlePlaceClick(place)}
-                  className={`p-4 cursor-pointer transition-colors ${
-                    isSelected
-                      ? "bg-blue-50 border-r-4 border-blue-500"
-                      : "hover:bg-gray-50"
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                        place.source === "google"
-                          ? "bg-blue-500"
-                          : "bg-green-500"
-                      }`}
+                <div key={folder.id} className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleFolderExpansion(folder.id)}
+                      className="flex-shrink-0 p-1 rounded-md hover:bg-gray-100 transition-colors"
+                      aria-label={
+                        isExpanded ? "Collapse folder" : "Expand folder"
+                      }
                     >
                       <svg
-                        className="w-6 h-6 text-white"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
+                        className={`w-4 h-4 text-gray-500 transform transition-transform ${
+                          isExpanded ? "rotate-90" : ""
+                        }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
                       >
                         <path
-                          fillRule="evenodd"
-                          d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                          clipRule="evenodd"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
                         />
                       </svg>
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium text-gray-900 truncate">
-                          {displayName}
-                        </h3>
-                        {getSourceIcon(place.source)}
-                      </div>
-
-                      {place.address && (
-                        <p className="text-sm text-gray-600 mt-1">
-                          {place.address}
-                        </p>
-                      )}
-
-                      {place.category && (
-                        <p className="text-xs text-gray-500 mt-1">
-                          {place.category}
-                        </p>
-                      )}
-
-                      <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
-                        <span>{formatDate(place.date.toISOString())}</span>
-                        {isGooglePlace &&
-                          place.originalData &&
-                          "properties" in place.originalData &&
-                          place.originalData.properties.location
-                            ?.country_code && (
-                            <>
-                              <span>•</span>
-                              <span className="bg-gray-100 px-2 py-1 rounded">
-                                {
-                                  place.originalData.properties.location
-                                    .country_code
-                                }
+                    </button>
+                    <div
+                      className="w-4 h-4 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: folder.color }}
+                    />
+                    <h3 className="font-semibold text-gray-900">
+                      {folder.name}
+                    </h3>
+                    <span className="text-sm text-gray-500">
+                      ({places.length})
+                    </span>
+                    {getSourceIcon(folder.source)}
+                  </div>
+                  {folder.description && (
+                    <p className="text-sm text-gray-600 mb-3 ml-12">
+                      {folder.description}
+                    </p>
+                  )}
+                  <div className="ml-12 space-y-2">
+                    {placesToShow.map((place) => (
+                      <div
+                        key={place.id}
+                        onClick={() => handlePlaceClick(place)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handlePlaceClick(place);
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                        className={`p-3 cursor-pointer rounded-lg transition-colors border ${
+                          selectedPlace === place
+                            ? "bg-blue-50 border-blue-200"
+                            : "hover:bg-gray-50 border-gray-200"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-medium text-gray-900 text-sm truncate">
+                              {getPlaceDisplayName(place)}
+                            </h4>
+                            {place.address && (
+                              <p className="text-xs text-gray-600 mt-1 truncate">
+                                {place.address}
+                              </p>
+                            )}
+                            <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                              <span>
+                                {formatDate(place.date.toISOString())}
                               </span>
-                            </>
-                          )}
+                              {place.category && (
+                                <>
+                                  <span>•</span>
+                                  <span>{place.category}</span>
+                                </>
+                              )}
+                            </div>
+                            {place.memo && place.memo.trim() && (
+                              <p className="text-xs text-gray-600 mt-1 italic">
+                                "{place.memo}"
+                              </p>
+                            )}
+                            {place.url && (
+                              <a
+                                href={place.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 mt-1"
+                              >
+                                <span>
+                                  View on{" "}
+                                  {place.source === "google"
+                                    ? "Google Maps"
+                                    : place.source === "naver"
+                                      ? "Naver Maps"
+                                      : "Kakao Map"}
+                                </span>
+                                <svg
+                                  className="w-3 h-3"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                  aria-label="External link"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                  />
+                                </svg>
+                              </a>
+                            )}
+                          </div>
+                        </div>
                       </div>
-
-                      {place.url && (
-                        <a
-                          href={place.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 mt-2"
-                        >
-                          <span>
-                            View on{" "}
-                            {place.source === "google"
-                              ? "Google Maps"
-                              : "Naver Maps"}
-                          </span>
-                          <svg
-                            className="w-3 h-3"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                            />
-                          </svg>
-                        </a>
-                      )}
-
-                      {place.memo && place.memo.trim() && (
-                        <p className="text-xs text-gray-600 mt-2 italic">
-                          "{place.memo}"
-                        </p>
-                      )}
-                    </div>
+                    ))}
+                    {!isExpanded && places.length > 3 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleFolderExpansion(folder.id)}
+                        className="w-full text-xs text-blue-600 hover:text-blue-800 text-center py-2 hover:bg-gray-50 rounded-md transition-colors"
+                      >
+                        Show {places.length - 3} more places...
+                      </button>
+                    )}
                   </div>
                 </div>
               );

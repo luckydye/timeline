@@ -94,14 +94,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setAuthMode("apikey")}
-                disabled={isLoading}
-                className="w-full px-4 py-3 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                Use API Key
-              </button>
-              <button
-                type="button"
                 onClick={onClose}
                 disabled={isLoading}
                 className="w-full px-4 py-2 text-sm text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -172,59 +164,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isLoading ? "Logging in..." : "Login"}
-                </button>
-              </div>
-            </form>
-          </>
-        )}
-
-        {authMode === "apikey" && (
-          <>
-            <h2 className="text-xl font-bold mb-4">Enter API Key</h2>
-            {error && (
-              <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-                {error}
-              </div>
-            )}
-            <form onSubmit={handleApiKeySubmit}>
-              <div className="mb-4">
-                <label
-                  htmlFor="apiKey"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  API Key:
-                </label>
-                <input
-                  type="password"
-                  id="apiKey"
-                  name="apiKey"
-                  value={formData.apiKey}
-                  onChange={handleInputChange}
-                  required
-                  disabled={isLoading}
-                  placeholder="Enter your API key"
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50 disabled:bg-gray-100"
-                />
-                <p className="mt-2 text-xs text-gray-500">
-                  Your API key will be stored locally and used for
-                  authentication.
-                </p>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <button
-                  type="button"
-                  onClick={() => setAuthMode("choose")}
-                  disabled={isLoading}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Back
-                </button>
-                <button
-                  type="submit"
-                  disabled={isLoading || !formData.apiKey}
-                  className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {isLoading ? "Validating..." : "Save"}
                 </button>
               </div>
             </form>

@@ -40,6 +40,7 @@ const SavedIcon: React.FC = () => (
     fill="none"
     stroke="currentColor"
     viewBox="0 0 24 24"
+    aria-label="Routes"
   >
     <path
       strokeLinecap="round"
@@ -57,18 +58,19 @@ const PlacesIcon: React.FC = () => (
     fill="none"
     stroke="currentColor"
     viewBox="0 0 24 24"
+    aria-label="Places"
   >
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2}
-      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+      strokeWidth={1.5}
+      d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25s-7.5-4.108-7.5-11.25a7.5 7.5 0 1115 0z"
     />
     <path
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={2}
-      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+      strokeWidth={1.5}
+      d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
     />
   </svg>
 );
@@ -105,7 +107,7 @@ function LocationHistoryApp() {
     data: locationData,
     isLoading: dataLoading,
     error: dataError,
-    stats,
+    stats: locationStats,
     loadLocationData,
     clearData,
     clearError: clearDataError,
@@ -115,8 +117,8 @@ function LocationHistoryApp() {
   const { loadLocations, data: locationsData } = useLocations();
 
   useEffect(() => {
-    loadLocations(token);
-  }, [token]);
+    loadLocations(token || undefined);
+  }, [token, loadLocations]);
 
   // Calculate detected routes for badge count
   const detectedRoutes = React.useMemo(() => {
@@ -146,7 +148,7 @@ function LocationHistoryApp() {
     allPlaces,
     isLoading: savedPlacesLoading,
     error: savedPlacesError,
-    totalPlaces,
+    stats: placesStats,
   } = useSavedPlaces();
 
   // Handle initial app loading and auth modal visibility
@@ -394,7 +396,7 @@ function LocationHistoryApp() {
         <LocationControls
           onDateChange={handleDateChange}
           isLoading={dataLoading}
-          stats={stats}
+          stats={locationStats}
           locationData={locationData}
         />
       ),
@@ -431,7 +433,7 @@ function LocationHistoryApp() {
       id: "places",
       label: "Places",
       icon: <PlacesIcon />,
-      badge: totalPlaces > 0 ? totalPlaces : undefined,
+      badge: placesStats.total > 0 ? placesStats.total : undefined,
       component: (
         <SavedPlaces
           onPlaceSelect={handlePlaceSelect}
@@ -451,12 +453,13 @@ function LocationHistoryApp() {
       />
 
       <div className="fixed top-12 right-1/4 z-50">
-        {locationsData.map((loc) => {
+        {locationsData?.map((loc, index) => {
           return (
-            <div>
+            <div key={index}>
               <img
+                alt={`User ${index + 1} profile`}
                 className="w-10 h-10 rounded-full object-cover bg-white m-0.5"
-                src={API_CONFIG.BASE_URL + loc.user.image.url}
+                src={API_CONFIG.BASE_URL + (loc.user?.image?.url || "")}
               />
             </div>
           );
@@ -466,11 +469,10 @@ function LocationHistoryApp() {
       {/* Full-screen Map Container */}
       <div className="absolute inset-0 z-0">
         <MapComponent
-          locationData={locationData}
+          data={locationData}
           position={positionData}
-          highlightedRoute={highlightedRoute}
+          highlightedRoute={highlightedRoute || undefined}
           savedPlaces={allPlaces}
-          locations={locationsData}
           selectedPlace={selectedPlace}
           onPlaceClick={handlePlaceSelect}
           settings={mapSettings}
