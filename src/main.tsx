@@ -469,7 +469,7 @@ function LocationHistoryApp() {
       {/* Full-screen Map Container */}
       <div className="absolute inset-0 z-0">
         <MapComponent
-          data={locationData}
+          locationData={locationData}
           position={positionData}
           highlightedRoute={highlightedRoute || undefined}
           savedPlaces={allPlaces}

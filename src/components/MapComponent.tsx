@@ -16,19 +16,6 @@ import { MapControls } from "./MapControls";
 import { API_CONFIG } from "../config";
 import { Marker } from "mapbox-gl";
 
-interface MapComponentProps {
-  locationData: LocationPoint[];
-  position?: LocationPoint;
-  highlightedRoute?: DetectedRoute | null;
-  savedPlaces?: UnifiedPlace[];
-  selectedPlace?: UnifiedPlace | null;
-  people?: MapPerson[];
-  className?: string;
-  settings?: any;
-  onPlaceClick?: (place: UnifiedPlace) => void;
-  onPersonClick?: (person: MapPerson) => void;
-}
-
 /**
  * Map component that displays location data using Mapbox GL JS
  * Handles map initialization, data visualization, and cleanup
@@ -36,7 +23,19 @@ interface MapComponentProps {
  * Note: This component requires a Mapbox access token to be set.
  * Set VITE_MAPBOX_ACCESS_TOKEN in your environment variables.
  */
-export const MapComponent: React.FC<MapComponentProps> = ({
+export const MapComponent: React.FC<{
+  locationData: LocationPoint[];
+  position?: LocationPoint;
+  highlightedRoute?: DetectedRoute | null;
+  savedPlaces?: UnifiedPlace[];
+  locations?: [];
+  selectedPlace?: UnifiedPlace | null;
+  people?: MapPerson[];
+  className?: string;
+  settings?: any;
+  onPlaceClick?: (place: UnifiedPlace) => void;
+  onPersonClick?: (person: MapPerson) => void;
+}> = ({
   locationData,
   position,
   highlightedRoute,
@@ -68,7 +67,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         features: [],
       },
     });
-    console.log("MapComponent: Added avatar source");
 
     // Add a layer to display the avatar as a circle
     map.addLayer({
@@ -83,8 +81,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         "circle-opacity": 1,
       },
     });
-
-    console.log("MapComponent: Added avatar layer");
   }, [loading]);
 
   const updateAvatarPosition = useCallback(() => {
@@ -135,7 +131,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         features: [],
       },
     });
-    console.log("MapComponent: Added path source");
 
     // Add a border layer (wider line underneath)
     map.addLayer({
@@ -173,11 +168,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         ],
       },
     });
-
-    console.log(
-      "MapComponent: Added path layers with border and main style",
-      MAP_CONFIG.PATH_STYLE,
-    );
   }, [loading]);
 
   const addHighlightedRouteSource = useCallback(() => {
@@ -194,7 +184,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         features: [],
       },
     });
-    console.log("MapComponent: Added highlighted route source");
 
     // Add a border layer for the highlighted route (wider line underneath)
     map.addLayer({
@@ -699,17 +688,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   }, [addHighlightedRouteSource, highlightedRoute, loading]);
 
   const updateLocationData = useCallback(() => {
-    if (loading || !locationData) return;
+    if (loading) return;
     const map = mapRef.current;
 
     // Filter data for better visualization
     const filteredData = filterLocationDataForMap(locationData);
-    console.log("MapComponent: Filtered data", {
-      originalLength: locationData.length,
-      filteredLength: filteredData.length,
-      firstPoint: filteredData[0],
-      lastPoint: filteredData[filteredData.length - 1],
-    });
 
     if (filteredData.length === 0) {
       console.log("MapComponent: No data after filtering");
@@ -718,7 +701,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
     // Create GeoJSON for the path
     const geoJSONData = createPathGeoJSON(filteredData);
-    console.log("MapComponent: Created path GeoJSON", geoJSONData);
 
     // Update the source with new data
     if (!map.getSource("path")) {
@@ -744,7 +726,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       })),
     };
 
-    source.setData(enhancedGeoJSONData);
+    source?.setData(enhancedGeoJSONData);
 
     // Only fit bounds if no highlighted route is selected
     if (!highlightedRoute) {
@@ -789,7 +771,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     const accessToken =
       import.meta.env.VITE_MAPBOX_ACCESS_TOKEN ||
       "pk.eyJ1IjoibHVja3lkeWUiLCJhIjoiY21lenM4em1yMHAwczJscjF0eDA1ODB1ayJ9.bx7zYl1if-gzkmic9ZmEpg";
-    console.log("MapComponent: Access token exists:", !!accessToken);
 
     if (!accessToken) {
       const errorMsg =
@@ -800,7 +781,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
     // Set the access token
     mapboxglLibrary.accessToken = accessToken;
-    console.log("MapComponent: Set Mapbox access token");
 
     // Initialize the map
     const map = new mapboxglLibrary.Map({
@@ -868,10 +848,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
     setIsCentering(true);
     const latestLocation = locationData[locationData.length - 1];
-    console.log("MapComponent: Flying to latest location", {
-      lat: latestLocation.lat,
-      lng: latestLocation.lng,
-    });
 
     try {
       mapRef.current.flyTo({
@@ -926,10 +902,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       if (locationData.length === 1) {
         // If only one point, center on it
         const point = locationData[0];
-        console.log("MapComponent: Centering on single point", {
-          lat: point.lat,
-          lng: point.lng,
-        });
         mapRef.current.flyTo({
           center: [point.lng, point.lat],
           zoom: 16,
