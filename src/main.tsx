@@ -137,13 +137,6 @@ function LocationHistoryApp() {
     }
   }, [isAuthenticated, authLoading, initialLoad]);
 
-  // Clear location data when user logs out
-  useEffect(() => {
-    if (!isAuthenticated) {
-      clearData();
-    }
-  }, [isAuthenticated, clearData]);
-
   // Handle logout
   const handleLogout = () => {
     logout();
@@ -304,8 +297,11 @@ function LocationHistoryApp() {
   };
 
   const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setHours(0);
+  yesterday.setMinutes(0);
   const today = new Date();
+  today.setHours(24);
+  today.setMinutes(0);
 
   const [fromDate, setFromDate] = useState<Date>(yesterday);
   const [toDate, setToDate] = useState<Date>(today);
@@ -318,7 +314,7 @@ function LocationHistoryApp() {
 
   // Load data on params changes
   useEffect(() => {
-    if (isAuthenticated && token) {
+    if (isAuthenticated && token && deviceId) {
       loadLocationHistoryData(fromDate, toDate, deviceId, token);
       loadLatestPosition(deviceId, token);
     }
