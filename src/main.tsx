@@ -22,7 +22,6 @@ import { SavedRoutes } from "./components/SavedRoutes";
 import { CurrentRoutes } from "./components/CurrentRoutes";
 import { useSavedRoutes } from "./hooks/useSavedRoutes";
 import { LoadingOverlay } from "./components/LoadingOverlay";
-import { ErrorMessage } from "./components/ErrorMessage";
 import { MainDrawer } from "./components/MainDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 import {
@@ -126,6 +125,33 @@ function LocationHistoryApp() {
     error: savedPlacesError,
     stats: placesStats,
   } = useSavedPlaces();
+
+  // Show error toasts when errors occur (only show auth errors when modal is closed)
+  React.useEffect(() => {
+    if (authError && !showAuthModal) {
+      showError(authError);
+      clearAuthError();
+    }
+  }, [authError, showAuthModal, showError, clearAuthError]);
+
+  React.useEffect(() => {
+    if (dataError) {
+      showError(dataError);
+      clearDataError();
+    }
+  }, [dataError, showError, clearDataError]);
+
+  React.useEffect(() => {
+    if (savedPlacesError) {
+      showError(savedPlacesError);
+    }
+  }, [savedPlacesError, showError]);
+
+  React.useEffect(() => {
+    if (savedRoutesError) {
+      showError(savedRoutesError);
+    }
+  }, [savedRoutesError, showError]);
 
   // Handle initial app loading and auth modal visibility
   useEffect(() => {
@@ -270,6 +296,7 @@ function LocationHistoryApp() {
     if (navigator.share && navigator.canShare(shareData)) {
       navigator.share(shareData).catch((err) => {
         console.error("Error sharing:", err);
+        showError("Failed to share location. Copying to clipboard instead.");
         fallbackShare();
       });
     } else {
@@ -286,6 +313,7 @@ function LocationHistoryApp() {
             showSuccess("Location summary copied to clipboard!");
           })
           .catch(() => {
+            showError("Failed to copy to clipboard. Please copy manually.");
             promptForCopy(shareText);
           });
       } else {
@@ -301,7 +329,6 @@ function LocationHistoryApp() {
   // Handle authentication modal close
   const handleAuthModalClose = () => {
     setShowAuthModal(false);
-    clearAuthError();
   };
 
   const yesterday = new Date();
@@ -463,22 +490,6 @@ function LocationHistoryApp() {
         isLoading={authLoading}
         error={authError}
       />
-
-      {/* Error Messages */}
-      {authError && !showAuthModal && (
-        <ErrorMessage error={authError} onClose={clearAuthError} />
-      )}
-
-      {dataError && <ErrorMessage error={dataError} onClose={clearDataError} />}
-
-      {savedPlacesError && (
-        <ErrorMessage
-          error={savedPlacesError}
-          onClose={() => {
-            /* savedPlaces error handling is done in the component */
-          }}
-        />
-      )}
 
       {/* Mobile-optimized Authentication Status */}
       <AuthStatus
