@@ -25,7 +25,8 @@ export interface LocationDataMethods {
   clearError: () => void;
 }
 
-export const useLocationData = (): LocationDataState & LocationDataMethods => {
+export const useLocationHistoryData = (): LocationDataState &
+  LocationDataMethods => {
   const [state, setState] = useState<LocationDataState>({
     data: [],
     isLoading: false,
@@ -36,8 +37,17 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
   // Track the last request to prevent duplicates
   const lastRequestRef = useRef<string | null>(null);
 
-  const loadLocationData = useCallback(
-    async (fromDate?: Date, toDate?: Date, token?: string): Promise<void> => {
+  const loadLocationHistoryData = useCallback(
+    async (
+      fromDate?: Date,
+      toDate?: Date,
+      deviceId?: string,
+      token?: string,
+    ): Promise<void> => {
+      if (!deviceId) {
+        return;
+      }
+
       if (!token) {
         setState((prev) => ({
           ...prev,
@@ -77,7 +87,7 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
         debugLog(from, to);
 
         const response = await fetch(
-          `${getApiUrl(API_CONFIG.ENDPOINTS.ROUTES)}?from=${from.toISOString()}&to=${to.toISOString()}`,
+          `${getApiUrl(API_CONFIG.ENDPOINTS.ROUTES)}?from=${from.toISOString()}&to=${to.toISOString()}&device=${deviceId}`,
           {
             headers: getAuthHeaders(token),
           },
@@ -99,6 +109,7 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
 
         // Validate data structure
         if (!Array.isArray(data) && !Array.isArray(data.flat?.())) {
+          console.log(data);
           console.warn("Unexpected data format received:", data);
           throw new Error("Invalid data format received from API");
         }
@@ -155,7 +166,7 @@ export const useLocationData = (): LocationDataState & LocationDataMethods => {
 
   return {
     ...state,
-    loadLocationData,
+    loadLocationHistoryData,
     clearData,
     clearError,
   };

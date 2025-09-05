@@ -16,7 +16,7 @@ import {
   filterLocationDataForMap,
   createRouteGeoJSON,
 } from "../utils/mapUtils";
-import type { LocationPoint } from "../hooks/useLocationData";
+import type { LocationPoint } from "../hooks/useLocationHistoryData";
 import type { DetectedRoute } from "../utils/routeUtils";
 import type { UnifiedPlace, MapPerson } from "../types";
 import { MapControls } from "./MapControls";
@@ -939,7 +939,7 @@ export const MapComponent = forwardRef<
       setTimeout(() => {
         setIsCentering(false);
         console.log("MapComponent: centerToUserPosition animation complete");
-      }, 1200);
+      }, 150);
     }, [position, loading]);
 
     // Expose functions to parent component via ref
@@ -954,14 +954,6 @@ export const MapComponent = forwardRef<
 
     // Fit map to show all location data
     const fitToBounds = useCallback(() => {
-      console.log("MapComponent: fitToBounds called", {
-        mapExists: !!mapRef.current,
-        locationDataExists: !!locationData,
-        locationDataLength: locationData?.length || 0,
-        loading,
-        mapLoaded: mapRef.current?.loaded(),
-      });
-
       if (!mapRef.current) {
         console.warn("MapComponent: mapRef.current is null");
         return;
@@ -1018,87 +1010,29 @@ export const MapComponent = forwardRef<
       setTimeout(() => {
         setIsFittingBounds(false);
         console.log("MapComponent: fitToBounds animation complete");
-      }, 1200);
+      }, 150);
     }, [locationData, loading]);
 
-    // Toggle compass mode
-    const toggleCompass = useCallback(() => {
-      console.log("MapComponent: toggleCompass called", {
-        mapExists: !!mapRef.current,
-        currentCompassState: isCompassEnabled,
-        loading,
-        mapLoaded: mapRef.current?.loaded(),
-      });
-
+    useEffect(() => {
       if (!mapRef.current) {
         console.warn("MapComponent: mapRef.current is null");
         return;
       }
-      if (loading) {
-        console.warn("MapComponent: Map is still loading");
-        return;
-      }
-      if (!mapRef.current.loaded()) {
-        console.warn("MapComponent: Map is not fully loaded yet");
-        return;
-      }
 
-      const newCompassState = !isCompassEnabled;
-      console.log("MapComponent: Setting compass state to", newCompassState);
-      setIsCompassEnabled(newCompassState);
+      const handleRotate = () => {
+        setCurrentBearing(mapRef.current?.getBearing() || 0);
+      };
 
-      try {
-        if (newCompassState) {
-          console.log("MapComponent: Enabling compass mode");
-          // Enable compass mode - rotate map to north
-          mapRef.current.easeTo({
-            bearing: 0,
-            pitch: 0,
-            duration: 800,
-          });
+      mapRef.current.on("rotate", handleRotate);
+    }, []);
 
-          // Track bearing changes
-          const handleRotate = () => {
-            setCurrentBearing(mapRef.current?.getBearing() || 0);
-          };
-
-          mapRef.current.on("rotate", handleRotate);
-
-          // Add compass control with custom styling
-          const compass = new mapboxglLibrary.NavigationControl({
-            showCompass: true,
-            showZoom: false,
-            visualizePitch: true,
-          });
-          mapRef.current.addControl(compass, "top-left");
-          console.log("MapComponent: Compass mode enabled");
-        } else {
-          console.log("MapComponent: Disabling compass mode");
-          // Disable compass mode - remove compass control and event listeners
-          mapRef.current.off("rotate");
-          setCurrentBearing(0);
-
-          const controls = mapRef.current._controls;
-          controls.forEach((control: any) => {
-            if (control instanceof mapboxglLibrary.NavigationControl) {
-              mapRef.current?.removeControl(control);
-            }
-          });
-
-          // Reset to default view
-          mapRef.current.easeTo({
-            bearing: 0,
-            pitch: 0,
-            duration: 500,
-          });
-          console.log("MapComponent: Compass mode disabled");
-        }
-      } catch (error) {
-        console.error("MapComponent: Error during compass toggle", error);
-        // Reset state on error
-        setIsCompassEnabled(isCompassEnabled);
-      }
-    }, [isCompassEnabled, loading]);
+    const resetBearing = useCallback(() => {
+      mapRef.current?.easeTo({
+        bearing: 0,
+        pitch: 0,
+        duration: 800,
+      });
+    }, []);
 
     return (
       <div className="relative w-full h-full">
@@ -1106,9 +1040,8 @@ export const MapComponent = forwardRef<
         <MapControls
           locationData={locationData}
           onCenterToLatest={centerToLatestLocation}
-          onToggleCompass={toggleCompass}
+          onToggleCompass={resetBearing}
           onFitToBounds={fitToBounds}
-          isCompassEnabled={isCompassEnabled}
           currentBearing={currentBearing}
           isCentering={isCentering}
           isFittingBounds={isFittingBounds}

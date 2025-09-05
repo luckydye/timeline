@@ -24,7 +24,11 @@ export const useLatestPosition = () => {
   });
 
   const loadPositionData = useCallback(
-    async (token?: string): Promise<void> => {
+    async (deviceId?: string, token?: string): Promise<void> => {
+      if (!deviceId) {
+        return;
+      }
+
       if (!token) {
         setState((prev) => ({
           ...prev,
@@ -54,7 +58,7 @@ export const useLatestPosition = () => {
         debugLog(from, to);
 
         const response = await fetch(
-          `${getApiUrl(API_CONFIG.ENDPOINTS.ROUTES)}?from=${from.toISOString()}&to=${to.toISOString()}`,
+          `${getApiUrl(API_CONFIG.ENDPOINTS.ROUTES)}?from=${from.toISOString()}&to=${to.toISOString()}&device=${deviceId}`,
           {
             headers: getAuthHeaders(token),
           },
@@ -76,6 +80,7 @@ export const useLatestPosition = () => {
 
         // Validate data structure
         if (!Array.isArray(data) && !Array.isArray(data.flat?.())) {
+          console.log(data);
           console.warn("Unexpected data format received:", data);
           throw new Error("Invalid data format received from API");
         }

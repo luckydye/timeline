@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@sv/elements";
 import "./components/drawer.js";
 import "./main.css";
 import { useAuth } from "./hooks/useAuth";
-import { useLocationData } from "./hooks/useLocationData";
+import { useLocationHistoryData } from "./hooks/useLocationHistoryData";
 import type { LocationPoint } from "./types";
 import type { DetectedRoute } from "./utils/routeUtils";
 import { AuthStatus } from "./components/AuthStatus";
@@ -36,48 +36,7 @@ import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
 import { useLocations } from "./hooks/useLocations.js";
 import { UserProfileIcons } from "./components/UserProfileIcons.js";
-
-// Icon for Saved Routes tab
-const SavedIcon: React.FC = () => (
-  <svg
-    className="w-5 h-5"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    aria-label="Routes"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-    />
-  </svg>
-);
-
-// Icon for Saved Places tab
-const PlacesIcon: React.FC = () => (
-  <svg
-    className="w-5 h-5"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    aria-label="Places"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.5}
-      d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25s-7.5-4.108-7.5-11.25a7.5 7.5 0 1115 0z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.5}
-      d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
-    />
-  </svg>
-);
+import { SavedIcon, PlacesIcon } from "./components/Icons.jsx";
 
 /**
  * Main application component for Location History Viewer
@@ -91,7 +50,6 @@ function LocationHistoryApp() {
   const [highlightedRoute, setHighlightedRoute] =
     useState<DetectedRoute | null>(null);
   const [selectedPlace, setSelectedPlace] = useState<UnifiedPlace | null>(null);
-  const hasLoadedInitialData = useRef(false);
   const mapRef = useRef<MapComponentRef>(null);
 
   // Authentication hook
@@ -113,13 +71,17 @@ function LocationHistoryApp() {
     isLoading: dataLoading,
     error: dataError,
     stats: locationStats,
-    loadLocationData,
+    loadLocationHistoryData,
     clearData,
     clearError: clearDataError,
-  } = useLocationData();
+  } = useLocationHistoryData();
 
   // Locations data hook
   const { loadLocations, data: locationsData } = useLocations();
+
+  const deviceId = useMemo(() => {
+    return locationsData[0]?.device;
+  }, [locationsData]);
 
   useEffect(() => {
     loadLocations(token || undefined);
@@ -134,7 +96,8 @@ function LocationHistoryApp() {
   }, [locationData]);
 
   // Location data hook
-  const { data: positionData, loadPositionData } = useLatestPosition();
+  const { data: positionData, loadPositionData: loadLatestPosition } =
+    useLatestPosition();
 
   // Saved routes hook
   const {
@@ -185,13 +148,6 @@ function LocationHistoryApp() {
   const handleLogout = () => {
     logout();
     clearData();
-  };
-
-  // Handle date changes from controls
-  const handleDateChange = (fromDate?: Date, toDate?: Date) => {
-    if (isAuthenticated && token && fromDate && toDate) {
-      loadLocationData(fromDate, toDate, token);
-    }
   };
 
   // Handle loading a saved route
@@ -347,36 +303,46 @@ function LocationHistoryApp() {
     clearAuthError();
   };
 
-  // Load initial data when authentication is successful
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const today = new Date();
+
+  const [fromDate, setFromDate] = useState<Date>(yesterday);
+  const [toDate, setToDate] = useState<Date>(today);
+
+  // Handle date changes from controls
+  const handleDateChange = (fromDate?: Date, toDate?: Date) => {
+    setFromDate(fromDate || yesterday);
+    setToDate(toDate || today);
+  };
+
+  // Load data on params changes
   useEffect(() => {
-    if (isAuthenticated && token && !hasLoadedInitialData.current) {
-      hasLoadedInitialData.current = true;
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const today = new Date();
-      loadLocationData(yesterday, today, token);
-      loadPositionData(token);
+    if (isAuthenticated && token) {
+      loadLocationHistoryData(fromDate, toDate, deviceId, token);
+      loadLatestPosition(deviceId, token);
     }
-  }, [isAuthenticated, token, loadLocationData, loadPositionData]);
+  }, [
+    isAuthenticated,
+    token,
+    loadLocationHistoryData,
+    loadLatestPosition,
+    deviceId,
+    fromDate,
+    toDate,
+  ]);
 
   useEffect(() => {
-    if (token) loadPositionData(token);
+    if (token) loadLatestPosition(token);
 
     const int = setInterval(() => {
-      if (token) loadPositionData(token);
+      if (token) loadLatestPosition(token);
     }, 1000 * 60);
 
     return () => {
       clearInterval(int);
     };
-  }, [loadPositionData, token]);
-
-  // Reset the initial data flag when user logs out
-  useEffect(() => {
-    if (!isAuthenticated) {
-      hasLoadedInitialData.current = false;
-    }
-  }, [isAuthenticated]);
+  }, [loadLatestPosition, token]);
 
   // Show initial loading screen during app startup
   if (initialLoad) {

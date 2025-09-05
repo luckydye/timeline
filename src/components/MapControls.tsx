@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
-import type { LocationPoint } from "../hooks/useLocationData";
+import type { LocationPoint } from "../hooks/useLocationHistoryData";
 
 interface MapControlsProps {
   locationData: LocationPoint[];
   onCenterToLatest: () => void;
   onToggleCompass: () => void;
   onFitToBounds: () => void;
-  isCompassEnabled: boolean;
   currentBearing?: number;
   isCentering?: boolean;
   isFittingBounds?: boolean;
@@ -23,12 +22,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
   onCenterToLatest,
   onToggleCompass,
   onFitToBounds,
-  isCompassEnabled,
   currentBearing = 0,
   isCentering = false,
   isFittingBounds = false,
   isMapLoaded = true,
-  className = "",
 }) => {
   const [isPressed, setIsPressed] = useState<string | null>(null);
 
@@ -81,10 +78,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
   };
 
   const handleCompassPress = () => {
-    console.log("MapControls: Compass button pressed", { isCompassEnabled });
-    setIsPressed("compass");
     onToggleCompass();
-    setTimeout(() => setIsPressed(null), 150);
   };
 
   const handleFitToBoundsPress = () => {
@@ -200,19 +194,11 @@ export const MapControls: React.FC<MapControlsProps> = ({
           w-11 h-11 md:w-12 md:h-12 rounded-xl shadow-md border transition-all duration-200
           flex items-center justify-center active:scale-95 touch-manipulation
           backdrop-blur-sm
-          ${
-            isCompassEnabled
-              ? "bg-blue-500/95 text-white border-blue-400 shadow-blue-200 hover:bg-blue-600"
-              : "bg-white/95 text-gray-700 border-gray-200/80 hover:bg-gray-50 hover:shadow-lg md:hover:scale-105"
-          }
-          ${isPressed === "compass" ? "scale-95" : ""}
+          bg-white/95 text-gray-700 border-gray-200/80 hover:bg-gray-50 hover:shadow-lg md:hover:scale-105
+          scale-95
         `}
-        title={
-          isCompassEnabled
-            ? "Disable compass mode (C)"
-            : "Enable compass mode (C)"
-        }
-        aria-label={`${isCompassEnabled ? "Disable" : "Enable"} compass orientation. Keyboard shortcut: C`}
+        title="Reset orientation"
+        aria-label="Reset orientation"
       >
         <svg
           className="w-4 h-4 md:w-5 md:h-5"
@@ -221,9 +207,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
           viewBox="0 0 24 24"
           xmlns="http://www.w3.org/2000/svg"
           style={{
-            transform: isCompassEnabled
-              ? `rotate(${-currentBearing}deg)`
-              : "none",
+            transform: `rotate(${-currentBearing}deg)`,
             transition: "transform 0.3s ease-out",
           }}
         >
@@ -236,7 +220,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             strokeLinejoin="round"
             strokeWidth={1.5}
             d="M12 4l2 4h-4l2-4z"
-            fill={isCompassEnabled ? "currentColor" : "none"}
+            fill="currentColor"
           />
 
           {/* Cardinal direction markers */}
