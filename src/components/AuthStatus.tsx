@@ -84,9 +84,9 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
           {/* Popover */}
           <div
             ref={popoverRef}
-            className="fixed right-0 top-0 h-full w-full bg-white/95 backdrop-blur-sm shadow-lg border border-gray-200/50 py-2 z-[1000]"
+            className="fixed right-0 top-0 h-full w-full max-w-[500px] bg-white/95 backdrop-blur-sm shadow-lg border border-gray-200/50 py-2 z-[1000]"
           >
-            <div className="flex justify-end">
+            <div className="flex justify-end mx-4">
               <button
                 type="button"
                 onClick={() => {

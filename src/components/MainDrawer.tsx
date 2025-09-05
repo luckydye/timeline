@@ -35,7 +35,7 @@ export const MainDrawer: React.FC<BottomDrawerProps> = ({
       ref={drawerRef}
       className={`group/blur bottom-0 left-0 pointer-events-none fixed z-50 w-full flex justify-end h-[64px] transition-all md:px-4`}
     >
-      <div className="fixed z-50 bottom-0 w-full h-[24px] bg-white/50 pointer-events-auto"></div>
+      <div className="md:hidden fixed z-50 bottom-0 w-full h-[24px] bg-white/50 pointer-events-auto"></div>
 
       <drawer-track className="block h-full w-full max-w-md translate-y-0 touch-none overflow-visible">
         <div className="touch-none pointer-events-auto relative bg-white rounded-t-lg shadow-2xl">

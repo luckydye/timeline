@@ -55,19 +55,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const handleApiKeySubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.apiKey) return;
-
-    try {
-      await onApiKeyLogin(formData.apiKey);
-      onClose();
-    } catch (error) {
-      // Error is handled by the parent component
-      console.error("API key login failed:", error);
-    }
-  };
-
   if (!isOpen) return null;
 
   return (
