@@ -16,9 +16,10 @@ export interface LocationDataState {
 }
 
 export interface LocationDataMethods {
-  loadLocationData: (
+  loadLocationHistoryData: (
     fromDate?: Date,
     toDate?: Date,
+    deviceId?: string,
     token?: string,
   ) => Promise<void>;
   clearData: () => void;
