@@ -30,6 +30,8 @@ tauri-plugin-geolocation = { path = "./geolocation" }
 tokio = { version = "1", features = ["full"] }
 chrono = { version = "0.4", features = ["serde"] }
 env_logger = "0.10"
+tauri-plugin-http = "2.5.2"
+tauri-plugin-notification = "2.3.1"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

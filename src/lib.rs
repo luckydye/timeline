@@ -8,6 +8,9 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime, State};
 use tauri_plugin_geolocation::{GeolocationExt, Position, PositionOptions};
+use std::collections::HashMap;
+use tauri_plugin_http::reqwest;
+use tauri_plugin_notification::NotificationExt;
 
 /// Represents a logged position with timestamp and metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -31,16 +34,50 @@ pub struct LocationLoggerConfig {
     pub max_age_ms: u32,
     /// Minimum accuracy threshold in meters (positions less accurate will be ignored)
     pub min_accuracy_meters: f64,
+    /// HTTP server configuration for batch posting locations
+    pub http_config: Option<HttpServerConfig>,
+}
+
+/// HTTP server configuration for posting locations
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HttpServerConfig {
+    /// Server URL to post locations to (batch posting only)
+    pub server_url: String,
+    /// API key or token for authentication (optional)
+    pub auth_token: Option<String>,
+    /// Additional headers to include with requests
+    pub headers: Option<HashMap<String, String>>,
+    /// Timeout for HTTP requests in milliseconds
+    pub request_timeout_ms: u64,
+    /// Maximum batch size (number of positions per request)
+    pub batch_size: usize,
+    /// How often to send batched positions (in seconds)
+    pub batch_interval_seconds: u64,
 }
 
 impl Default for LocationLoggerConfig {
     fn default() -> Self {
         Self {
-            interval_seconds: 60, // Log every minute by default
+            interval_seconds: 3, // Log every minute by default
             high_accuracy: true,
             timeout_ms: 15000,
             max_age_ms: 30000,
             min_accuracy_meters: 100.0, // Only accept positions accurate to within 100 meters
+            // http_config: Some(HttpServerConfig::default()),
+            http_config: None
+        }
+    }
+}
+
+impl Default for HttpServerConfig {
+    fn default() -> Self {
+        Self {
+            server_url: "http://192.168.2.165:8080/locations".to_string(),
+            auth_token: None,
+            headers: None,
+            request_timeout_ms: 10000, // 10 seconds
+            batch_size: 10,
+            batch_interval_seconds: 3,
         }
     }
 }
@@ -63,6 +100,9 @@ pub struct LocationLogger {
     pub shutdown_tx: Arc<Mutex<Option<tokio::sync::oneshot::Sender<()>>>>,
     pub app_handle: Arc<Mutex<Option<AppHandle>>>,
     pub is_initialized: Arc<std::sync::atomic::AtomicBool>,
+    pub http_client: Arc<reqwest::Client>,
+    pub pending_posts: Arc<Mutex<Vec<LoggedPosition>>>,
+    pub batch_shutdown_tx: Arc<Mutex<Option<tokio::sync::oneshot::Sender<()>>>>,
 }
 
 impl LocationLogger {
@@ -79,113 +119,10 @@ impl LocationLogger {
             shutdown_tx: Arc::new(Mutex::new(None)),
             app_handle: Arc::new(Mutex::new(None)),
             is_initialized: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            http_client: Arc::new(reqwest::Client::new()),
+            pending_posts: Arc::new(Mutex::new(Vec::new())),
+            batch_shutdown_tx: Arc::new(Mutex::new(None)),
         }
-    }
-
-    /// Initialize the logger with app handle and check for auto-start
-    pub async fn initialize<R: Runtime>(&self, app: AppHandle<R>) -> Result<(), String> {
-        // Store app handle for later use (we'll store the untyped version)
-        // *self.app_handle.lock().await = Some(app.clone());
-
-        // Mark as initialized
-        self.is_initialized.store(true, std::sync::atomic::Ordering::SeqCst);
-
-        // Check if this is first startup and auto-start is enabled
-        if self.should_auto_start(&app).await {
-            log::info!("Auto-starting location logging on first startup");
-            let default_config = LocationLoggerConfig {
-                interval_seconds: 300, // 5 minutes for battery efficiency
-                high_accuracy: false,  // Use network location for better battery
-                timeout_ms: 20000,
-                max_age_ms: 60000,
-                min_accuracy_meters: 200.0,
-            };
-
-            if let Err(e) = self.start_logging(app, default_config).await {
-                log::error!("Failed to auto-start location logging: {}", e);
-            }
-        }
-
-        Ok(())
-    }
-
-    /// Check if location logging should auto-start
-    async fn should_auto_start<R: Runtime>(&self, app: &AppHandle<R>) -> bool {
-        // Check if auto-start is enabled in preferences
-        match self.get_auto_start_preference(app).await {
-            Ok(enabled) if enabled => {
-                log::info!("Auto-start is enabled in preferences");
-                true
-            },
-            Ok(_) => {
-                log::info!("Auto-start is disabled in preferences");
-                false
-            },
-            Err(_) => {
-                // If no preference exists, this might be first run
-                // Enable auto-start by default and save preference
-                log::info!("No auto-start preference found, enabling by default");
-                if let Err(e) = self.set_auto_start_preference(app, true).await {
-                    log::error!("Failed to set auto-start preference: {}", e);
-                }
-                true
-            }
-        }
-    }
-
-    /// Get auto-start preference from app data
-    async fn get_auto_start_preference<R: Runtime>(&self, app: &AppHandle<R>) -> Result<bool, String> {
-        let app_data_dir = app.path().app_data_dir()
-            .map_err(|e| format!("Failed to get app data dir: {}", e))?;
-
-        let config_path = app_data_dir.join("location_logger_config.json");
-
-        if !config_path.exists() {
-            return Err("Config file does not exist".to_string());
-        }
-
-        let config_content = std::fs::read_to_string(&config_path)
-            .map_err(|e| format!("Failed to read config file: {}", e))?;
-
-        let config: serde_json::Value = serde_json::from_str(&config_content)
-            .map_err(|e| format!("Failed to parse config: {}", e))?;
-
-        Ok(config.get("auto_start").and_then(|v| v.as_bool()).unwrap_or(false))
-    }
-
-    /// Set auto-start preference in app data
-    async fn set_auto_start_preference<R: Runtime>(&self, app: &AppHandle<R>, enabled: bool) -> Result<(), String> {
-        let app_data_dir = app.path().app_data_dir()
-            .map_err(|e| format!("Failed to get app data dir: {}", e))?;
-
-        // Create app data directory if it doesn't exist
-        std::fs::create_dir_all(&app_data_dir)
-            .map_err(|e| format!("Failed to create app data dir: {}", e))?;
-
-        let config_path = app_data_dir.join("location_logger_config.json");
-
-        // Read existing config or create new one
-        let mut config = if config_path.exists() {
-            let content = std::fs::read_to_string(&config_path)
-                .map_err(|e| format!("Failed to read config: {}", e))?;
-            serde_json::from_str(&content).unwrap_or_else(|_| serde_json::json!({}))
-        } else {
-            serde_json::json!({})
-        };
-
-        // Update auto_start setting
-        config["auto_start"] = serde_json::Value::Bool(enabled);
-        config["last_updated"] = serde_json::Value::String(chrono::Utc::now().to_rfc3339());
-
-        // Write config back to file
-        let config_content = serde_json::to_string_pretty(&config)
-            .map_err(|e| format!("Failed to serialize config: {}", e))?;
-
-        std::fs::write(&config_path, config_content)
-            .map_err(|e| format!("Failed to write config: {}", e))?;
-
-        log::info!("Updated auto-start preference to: {}", enabled);
-        Ok(())
     }
 
     /// Start background location logging
@@ -213,9 +150,14 @@ impl LocationLogger {
         let logger_status = Arc::clone(&self.status);
         let logger_positions = Arc::clone(&self.positions);
 
+        // Start HTTP batch posting if configured
+        if config.http_config.is_some() {
+            self.start_http_batch_posting(config.clone()).await?;
+        }
+
         // Spawn the background logging task
         tokio::spawn(async move {
-            log::error!("Starting background location logging with session ID: {}", session_id);
+            log::info!("Starting background location logging with session ID: {}", session_id);
 
             let mut interval_timer = interval(Duration::from_secs(config.interval_seconds));
 
@@ -259,9 +201,14 @@ impl LocationLogger {
             return Err("Location logging is not running".to_string());
         }
 
-        // Send shutdown signal
+        // Send shutdown signal for main logging
         if let Some(shutdown_tx) = self.shutdown_tx.lock().await.take() {
             let _ = shutdown_tx.send(()); // Ignore if receiver is dropped
+        }
+
+        // Send shutdown signal for batch posting
+        if let Some(batch_shutdown_tx) = self.batch_shutdown_tx.lock().await.take() {
+            let _ = batch_shutdown_tx.send(()); // Ignore if receiver is dropped
         }
 
         status.is_running = false;
@@ -305,6 +252,13 @@ impl LocationLogger {
                     session_id: session_id.to_string(),
                 };
 
+                // app.notification()
+                //     .builder()
+                //     .title("Position")
+                //     .body(format!("Pos: {}, {}", position.clone().coords.longitude, position.clone().coords.latitude))
+                //     .show()
+                //     .unwrap();
+
                 // Store the position
                 positions.lock().await.push(logged_position.clone());
 
@@ -327,6 +281,153 @@ impl LocationLogger {
             Err(e) => {
                 let error_msg = format!("Failed to get current position: {}", e);
                 log::error!("{}", error_msg);
+                Err(error_msg)
+            }
+        }
+    }
+
+    /// Get count of positions pending HTTP post
+    pub async fn get_pending_posts_count(&self) -> usize {
+        self.pending_posts.lock().await.len()
+    }
+
+    /// Clear all pending HTTP posts (important for batch posting management)
+    pub async fn clear_pending_posts(&self) -> usize {
+        let mut pending = self.pending_posts.lock().await;
+        let count = pending.len();
+        pending.clear();
+        count
+    }
+
+    /// Start HTTP batch posting task (batch posting is the only posting method)
+    async fn start_http_batch_posting(&self, config: LocationLoggerConfig) -> Result<(), String> {
+        let http_config = config.http_config.as_ref().ok_or("No HTTP config provided")?;
+
+        let (batch_shutdown_tx, mut batch_shutdown_rx) = tokio::sync::oneshot::channel::<()>();
+        *self.batch_shutdown_tx.lock().await = Some(batch_shutdown_tx);
+
+        let positions = Arc::clone(&self.positions);
+        let pending_posts = Arc::clone(&self.pending_posts);
+        let http_client = Arc::clone(&self.http_client);
+        let http_config = http_config.clone();
+
+        tokio::spawn(async move {
+            log::info!("Starting HTTP batch posting task");
+
+            let mut interval_timer = interval(Duration::from_secs(http_config.batch_interval_seconds));
+
+            loop {
+                tokio::select! {
+                    _ = &mut batch_shutdown_rx => {
+                        log::info!("HTTP batch posting shutdown requested");
+                        break;
+                    }
+                    _ = interval_timer.tick() => {
+                        if let Err(e) = Self::send_batch_positions(
+                            &positions,
+                            &pending_posts,
+                            &http_client,
+                            &http_config
+                        ).await {
+                            log::error!("Failed to send batch positions: {}", e);
+                        }
+                    }
+                }
+            }
+
+            log::info!("HTTP batch posting stopped");
+        });
+
+        Ok(())
+    }
+
+    /// Send batched positions to HTTP server
+    async fn send_batch_positions(
+        positions: &Arc<Mutex<Vec<LoggedPosition>>>,
+        pending_posts: &Arc<Mutex<Vec<LoggedPosition>>>,
+        http_client: &reqwest::Client,
+        http_config: &HttpServerConfig,
+    ) -> Result<(), String> {
+        // Get positions to send (up to batch_size from pending + new positions)
+        let mut positions_to_send = Vec::new();
+
+        // Add pending positions first
+        {
+            let mut pending = pending_posts.lock().await;
+            positions_to_send.extend(pending.drain(..));
+        }
+
+        // Add new positions up to batch size
+        {
+            let mut positions_vec = positions.lock().await;
+            let take_count = std::cmp::min(
+                http_config.batch_size.saturating_sub(positions_to_send.len()),
+                positions_vec.len()
+            );
+
+            if take_count > 0 {
+                let new_positions: Vec<_> = positions_vec.drain(0..take_count).collect();
+                positions_to_send.extend(new_positions);
+            }
+        }
+
+        if positions_to_send.is_empty() {
+            return Ok(()); // Nothing to send
+        }
+
+        // Prepare HTTP request
+        let json_body = serde_json::to_string(&positions_to_send)
+            .map_err(|e| format!("Failed to serialize positions: {}", e))?;
+
+        let mut request_builder = http_client
+            .post(&http_config.server_url)
+            .timeout(Duration::from_millis(http_config.request_timeout_ms))
+            .header("Content-Type", "application/json")
+            .body(json_body);
+
+        // Add authentication if provided
+        if let Some(auth_token) = &http_config.auth_token {
+            request_builder = request_builder.bearer_auth(auth_token);
+        }
+
+        // Add custom headers if provided
+        if let Some(headers) = &http_config.headers {
+            for (key, value) in headers {
+                request_builder = request_builder.header(key, value);
+            }
+        }
+
+        // Send the request
+        match request_builder.send().await {
+            Ok(response) => {
+                if response.status().is_success() {
+                    log::info!(
+                        "Successfully posted {} positions to server (status: {})",
+                        positions_to_send.len(),
+                        response.status()
+                    );
+                    Ok(())
+                } else {
+                    let error_msg = format!(
+                        "Server returned error status {}: {}",
+                        response.status(),
+                        response.text().await.unwrap_or_default()
+                    );
+                    log::error!("{}", error_msg);
+
+                    // Add positions back to pending queue for retry
+                    pending_posts.lock().await.extend(positions_to_send);
+
+                    Err(error_msg)
+                }
+            }
+            Err(e) => {
+                let error_msg = format!("Failed to send HTTP request: {}", e);
+                log::error!("{}", error_msg);
+
+                // Add positions back to pending queue for retry
+                pending_posts.lock().await.extend(positions_to_send);
+
                 Err(error_msg)
             }
         }
@@ -384,140 +485,22 @@ impl LocationLogger {
 // Tauri commands for controlling the location logger
 
 #[tauri::command]
-async fn start_location_logging(
-    logger: State<'_, LocationLogger>,
-    app: AppHandle,
-    config: Option<LocationLoggerConfig>,
-) -> Result<LocationLoggerStatus, String> {
-    let config = config.unwrap_or_default();
-
-    // Check permissions first
-    match app.geolocation().check_permissions() {
-        Ok(permissions) => {
-            if permissions.location != tauri::plugin::PermissionState::Granted {
-                // Try to request permissions
-                match app.geolocation().request_permissions(None) {
-                    Ok(new_permissions) => {
-                        if new_permissions.location != tauri::plugin::PermissionState::Granted {
-                            return Err("Location permission not granted".to_string());
-                        }
-                    }
-                    Err(e) => return Err(format!("Failed to request permissions: {}", e)),
-                }
-            }
-        }
-        Err(e) => return Err(format!("Failed to check permissions: {}", e)),
-    }
-
-    logger.start_logging(app, config).await?;
-    Ok(logger.get_status().await)
-}
-
-#[tauri::command]
-async fn stop_location_logging(logger: State<'_, LocationLogger>) -> Result<LocationLoggerStatus, String> {
-    logger.stop_logging().await?;
-    Ok(logger.get_status().await)
-}
-
-#[tauri::command]
-async fn get_location_logger_status(logger: State<'_, LocationLogger>) -> Result<LocationLoggerStatus, String> {
-    Ok(logger.get_status().await)
-}
-
-#[tauri::command]
 async fn get_logged_positions(logger: State<'_, LocationLogger>) -> Result<Vec<LoggedPosition>, String> {
     Ok(logger.get_positions().await)
-}
-
-#[tauri::command]
-async fn get_positions_by_session(
-    logger: State<'_, LocationLogger>,
-    session_id: String,
-) -> Result<Vec<LoggedPosition>, String> {
-    Ok(logger.get_positions_by_session(&session_id).await)
-}
-
-#[tauri::command]
-async fn clear_logged_positions(logger: State<'_, LocationLogger>) -> Result<usize, String> {
-    Ok(logger.clear_positions().await)
-}
-
-#[tauri::command]
-async fn export_positions_json(logger: State<'_, LocationLogger>) -> Result<String, String> {
-    logger.export_positions_json().await
-}
-
-#[tauri::command]
-async fn get_auto_start_enabled(app: AppHandle) -> Result<bool, String> {
-    let app_data_dir = app.path().app_data_dir()
-        .map_err(|e| format!("Failed to get app data dir: {}", e))?;
-
-    let config_path = app_data_dir.join("location_logger_config.json");
-
-    if !config_path.exists() {
-        return Ok(false);
-    }
-
-    let config_content = std::fs::read_to_string(&config_path)
-        .map_err(|e| format!("Failed to read config file: {}", e))?;
-
-    let config: serde_json::Value = serde_json::from_str(&config_content)
-        .map_err(|e| format!("Failed to parse config: {}", e))?;
-
-    Ok(config.get("auto_start").and_then(|v| v.as_bool()).unwrap_or(false))
-}
-
-#[tauri::command]
-async fn set_auto_start_enabled(
-    app: AppHandle,
-    enabled: bool,
-) -> Result<(), String> {
-    let app_data_dir = app.path().app_data_dir()
-        .map_err(|e| format!("Failed to get app data dir: {}", e))?;
-
-    std::fs::create_dir_all(&app_data_dir)
-        .map_err(|e| format!("Failed to create app data dir: {}", e))?;
-
-    let config_path = app_data_dir.join("location_logger_config.json");
-
-    let mut config = if config_path.exists() {
-        let content = std::fs::read_to_string(&config_path)
-            .map_err(|e| format!("Failed to read config: {}", e))?;
-        serde_json::from_str(&content).unwrap_or_else(|_| serde_json::json!({}))
-    } else {
-        serde_json::json!({})
-    };
-
-    config["auto_start"] = serde_json::Value::Bool(enabled);
-    config["last_updated"] = serde_json::Value::String(chrono::Utc::now().to_rfc3339());
-
-    let config_content = serde_json::to_string_pretty(&config)
-        .map_err(|e| format!("Failed to serialize config: {}", e))?;
-
-    std::fs::write(&config_path, config_content)
-        .map_err(|e| format!("Failed to write config: {}", e))?;
-
-    Ok(())
 }
 
 async fn initialize_location_logger(
     logger: LocationLogger,
     app: AppHandle,
 ) -> Result<(), String> {
-  log::info!("Auto-starting location logging");
-  let default_config = LocationLoggerConfig {
-      interval_seconds: 1,
-      high_accuracy: true,
-      timeout_ms: 20000,
-      max_age_ms: 60000,
-      min_accuracy_meters: 200.0,
-  };
+    log::info!("Auto-starting location logging");
+    let default_config = LocationLoggerConfig::default();
 
-  if let Err(e) = logger.start_logging(app, default_config).await {
-      log::error!("Failed to auto-start location logging: {}", e);
-  }
+    if let Err(e) = logger.start_logging(app, default_config).await {
+        log::error!("Failed to auto-start location logging: {}", e);
+    }
 
-  Ok(())
+    Ok(())
 }
 
 #[tauri::command]
@@ -543,20 +526,14 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_geolocation::init())
+        .plugin(tauri_plugin_notification::init())
         .manage(logger)
         .invoke_handler(tauri::generate_handler![
-            start_location_logging,
-            stop_location_logging,
-            get_location_logger_status,
             get_logged_positions,
-            get_positions_by_session,
-            clear_logged_positions,
-            export_positions_json,
             get_current_position,
-            get_auto_start_enabled,
-            set_auto_start_enabled
         ])
         .setup(|app| {
+
             // Initialize the location logger with auto-start check
             let app_handle = app.handle().clone();
             let logger_state = app.state::<LocationLogger>();
