@@ -43,7 +43,6 @@ import {
   CalendarIcon,
   RoutesIcon,
 } from "./components/Icons.jsx";
-import "./geolocation.ts";
 
 /**
  * Main application component for Location History Viewer
