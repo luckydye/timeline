@@ -17,11 +17,7 @@ import { CurrentRoutes } from "./components/CurrentRoutes";
 import { useSavedRoutes } from "./hooks/useSavedRoutes";
 import { LoadingOverlay } from "./components/LoadingOverlay";
 import { ErrorMessage } from "./components/ErrorMessage";
-import {
-  BottomDrawer,
-  CalendarIcon,
-  RoutesIcon,
-} from "./components/BottomDrawer";
+import { MainDrawer } from "./components/MainDrawer";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 import {
   detectRoutes,
@@ -36,7 +32,13 @@ import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
 import { useLocations } from "./hooks/useLocations.js";
 import { UserProfileIcons } from "./components/UserProfileIcons.js";
-import { SavedIcon, PlacesIcon } from "./components/Icons.jsx";
+import {
+  SavedIcon,
+  PlacesIcon,
+  CalendarIcon,
+  RoutesIcon,
+} from "./components/Icons.jsx";
+import "./geolocation.ts";
 
 /**
  * Main application component for Location History Viewer
@@ -434,7 +436,7 @@ function LocationHistoryApp() {
       </div>
 
       {/* Mobile Bottom Drawer */}
-      <BottomDrawer tabs={drawerTabs} initialTab="dates" />
+      <MainDrawer tabs={drawerTabs} initialTab="dates" />
 
       {/* Quick Access Menu */}
       <QuickAccessMenu

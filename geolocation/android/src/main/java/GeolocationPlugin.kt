@@ -48,12 +48,14 @@ private const val ALIAS_COARSE_LOCATION: String = "coarseLocation"
     permissions = [
         Permission(strings = [
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION
         ],
             alias = ALIAS_LOCATION
         ),
         Permission(strings = [
-            Manifest.permission.ACCESS_COARSE_LOCATION
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION
         ],
             alias = ALIAS_COARSE_LOCATION
         )
@@ -71,7 +73,7 @@ class GeolocationPlugin(private val activity: Activity): Plugin(activity) {
     override fun onPause() {
         super.onPause()
         // Clear all location updates on pause to avoid possible background location calls
-        implementation.clearLocationUpdates()
+        // implementation.clearLocationUpdates()
     }
 
     override fun onResume() {

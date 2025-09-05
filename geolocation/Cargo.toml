@@ -1,11 +1,8 @@
 [package]
 name = "tauri-plugin-geolocation"
 description = "Get and track the device's current position"
-version = "2.3.0"
-edition = { workspace = true }
-authors = { workspace = true }
-license = { workspace = true }
-repository = { workspace = true }
+version = "2.3.0-dev"
+edition = "2021"
 links = "tauri-plugin-geolocation"
 
 [package.metadata.docs.rs]

@@ -60,3 +60,6 @@ dist-ssr
 
 target
 gen
+
+dist-js
+api-iife.js

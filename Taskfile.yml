@@ -1,0 +1,21 @@
+# https://taskfile.dev
+
+version: "3"
+
+includes:
+  geolocation: ./geolocation/Taskfile.yml
+
+tasks:
+  default: task --list-all
+
+  dev:
+    cmds:
+      - bun tauri dev
+
+  build:
+    cmds:
+      - bun tauri build
+
+  android:
+    cmds:
+      - bun tauri android dev
