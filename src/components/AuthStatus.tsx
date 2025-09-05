@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import type { User } from "../../hooks/useAuth";
 import { API_CONFIG } from "../config";
 
@@ -21,26 +21,6 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
   const popoverRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Close popover when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        popoverRef.current &&
-        buttonRef.current &&
-        !popoverRef.current.contains(event.target as Node) &&
-        !buttonRef.current.contains(event.target as Node)
-      ) {
-        setShowPopover(false);
-      }
-    };
-
-    if (showPopover) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () =>
-        document.removeEventListener("mousedown", handleClickOutside);
-    }
-  }, [showPopover]);
-
   // Get user initials for fallback avatar
   const getUserInitials = (user: User): string => {
     if (user.name) {
@@ -56,21 +36,19 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
     }
     return "U";
   };
+
   if (!isAuthenticated) {
     return null; // Don't show anything when not authenticated
   }
 
   return (
-    <div className="fixed top-12 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
-      {/* Status Info */}
-      <div></div>
-
+    <>
       {/* Profile Button with Popover */}
-      <div className="relative pointer-events-auto">
+      <div className="fixed top-12 left-4 right-4 flex items-center justify-end pointer-events-none">
         <button
           ref={buttonRef}
           onClick={() => setShowPopover(!showPopover)}
-          className="bg-white/90 backdrop-blur-sm hover:bg-gray-50 active:bg-gray-100 rounded-full p-0.5 shadow-lg border border-gray-200/50 transition-all duration-200 group"
+          className="bg-white/90 backdrop-blur-sm hover:bg-gray-50 active:bg-gray-100 rounded-full p-0.5 shadow-lg border border-gray-200/50 transition-all duration-200 group pointer-events-auto"
           title="Profile Menu"
         >
           {/* Profile Image or Avatar */}
@@ -99,13 +77,27 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
             {getUserInitials(user)}
           </div>
         </button>
+      </div>
 
-        {/* Popover */}
-        {showPopover && (
+      {showPopover && (
+        <div className="fixed top-12 left-4 right-4 z-[1000] flex items-center justify-end pointer-events-auto">
+          {/* Popover */}
           <div
             ref={popoverRef}
-            className="absolute right-0 top-full mt-2 w-48 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-200/50 py-2 z-50"
+            className="fixed right-0 top-0 h-full w-full bg-white/95 backdrop-blur-sm shadow-lg border border-gray-200/50 py-2 z-[1000]"
           >
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  console.log("asd");
+                  setShowPopover(false);
+                }}
+              >
+                X
+              </button>
+            </div>
+
             {/* User Info */}
             <div className="px-4 py-2 border-b border-gray-100">
               <div className="text-sm font-medium text-gray-800 truncate">
@@ -142,8 +134,8 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
               Sign Out
             </button>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 };

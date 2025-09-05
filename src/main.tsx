@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@sv/elements";
@@ -407,13 +413,6 @@ function LocationHistoryApp() {
 
   return (
     <div className="relative w-full h-screen bg-gray-50">
-      {/* Mobile-optimized Authentication Status */}
-      <AuthStatus
-        isAuthenticated={isAuthenticated}
-        user={user}
-        onLogout={handleLogout}
-      />
-
       {/* User Profile Icons - displays user avatars in top-right, clicking focuses map on user position */}
       <UserProfileIcons
         locations={locationsData}
@@ -480,6 +479,13 @@ function LocationHistoryApp() {
           }}
         />
       )}
+
+      {/* Mobile-optimized Authentication Status */}
+      <AuthStatus
+        isAuthenticated={isAuthenticated}
+        user={user}
+        onLogout={handleLogout}
+      />
 
       {/* Toast Notifications */}
       <ToastContainer toasts={toasts} onRemoveToast={removeToast} />
