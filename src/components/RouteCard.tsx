@@ -8,6 +8,7 @@ import {
   generateGoogleMapsUrl,
 } from "../utils/routeUtils";
 import { generateRouteSVGProps } from "../utils/svgUtils";
+import { openPath } from "@tauri-apps/plugin-opener";
 
 /**
  * Individual route card component
@@ -35,7 +36,7 @@ export const RouteCard: React.FC<RouteCardProps> = ({
     e.stopPropagation(); // Prevent card selection
     const url = generateGoogleMapsUrl(route);
     if (url) {
-      window.open(url, "_blank");
+      openPath(url);
     }
   };
 

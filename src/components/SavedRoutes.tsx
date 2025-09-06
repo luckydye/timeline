@@ -15,6 +15,7 @@ import {
 } from "../utils/routeUtils";
 import { createPortal } from "react-dom";
 import { Portal } from "./Portal";
+import { openPath } from "@tauri-apps/plugin-opener";
 
 interface SavedRoutesProps {
   currentLocationData?: LocationPoint[];
@@ -413,7 +414,7 @@ export const SavedRoutes: React.FC<SavedRoutesProps> = ({
                   e.stopPropagation();
                   const url = generateGoogleMapsUrlFromSavedRoute(route);
                   if (url) {
-                    window.open(url, "_blank");
+                    openPath(url);
                   }
                 }}
                 className="text-blue-400 hover:text-blue-600 transition-colors"

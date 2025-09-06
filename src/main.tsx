@@ -43,6 +43,7 @@ import {
   CalendarIcon,
   RoutesIcon,
 } from "./components/Icons.jsx";
+import { openPath } from "@tauri-apps/plugin-opener";
 
 /**
  * Main application component for Location History Viewer
@@ -280,7 +281,7 @@ function LocationHistoryApp() {
 
   const handleOpenRouteNavigation = () => {
     const url = generateGoogleMapsUrl(highlightedRoute);
-    window.open(url, "_blank");
+    openPath(url);
   };
 
   const handleShareLocation = () => {
