@@ -103,6 +103,7 @@ pub struct LocationLogger {
     pub http_client: Arc<reqwest::Client>,
     pub pending_posts: Arc<Mutex<Vec<LoggedPosition>>>,
     pub batch_shutdown_tx: Arc<Mutex<Option<tokio::sync::oneshot::Sender<()>>>>,
+    pub auth_token: Arc<RwLock<Option<String>>>,
 }
 
 impl LocationLogger {
@@ -122,6 +123,7 @@ impl LocationLogger {
             http_client: Arc::new(reqwest::Client::new()),
             pending_posts: Arc::new(Mutex::new(Vec::new())),
             batch_shutdown_tx: Arc::new(Mutex::new(None)),
+            auth_token: Arc::new(RwLock::new(None)),
         }
     }
 
@@ -309,6 +311,7 @@ impl LocationLogger {
         let positions = Arc::clone(&self.positions);
         let pending_posts = Arc::clone(&self.pending_posts);
         let http_client = Arc::clone(&self.http_client);
+        let auth_token = Arc::clone(&self.auth_token);
         let http_config = http_config.clone();
 
         tokio::spawn(async move {
@@ -327,6 +330,7 @@ impl LocationLogger {
                             &positions,
                             &pending_posts,
                             &http_client,
+                            &auth_token,
                             &http_config
                         ).await {
                             log::error!("Failed to send batch positions: {}", e);
@@ -346,6 +350,7 @@ impl LocationLogger {
         positions: &Arc<Mutex<Vec<LoggedPosition>>>,
         pending_posts: &Arc<Mutex<Vec<LoggedPosition>>>,
         http_client: &reqwest::Client,
+        auth_token: &Arc<RwLock<Option<String>>>,
         http_config: &HttpServerConfig,
     ) -> Result<(), String> {
         // Get positions to send (up to batch_size from pending + new positions)
@@ -398,9 +403,12 @@ impl LocationLogger {
             .header("Content-Type", "application/json")
             .body(json_body);
 
-        // Add authentication if provided
-        if let Some(auth_token) = &http_config.auth_token {
-            request_builder = request_builder.bearer_auth(auth_token);
+        // Add authentication from stored token (prioritize over config token)
+        let token_guard = auth_token.read().await;
+        if let Some(token) = token_guard.as_ref() {
+            request_builder = request_builder.bearer_auth(token);
+        } else if let Some(config_token) = &http_config.auth_token {
+            request_builder = request_builder.bearer_auth(config_token);
         }
 
         // Add custom headers if provided
@@ -493,6 +501,19 @@ impl LocationLogger {
         // For now, do nothing - this will be handled by the tauri command directly
         Ok(())
     }
+
+    /// Set authentication token for HTTP requests
+    pub async fn set_auth_token(&self, token: Option<String>) -> Result<(), String> {
+        let mut token_guard = self.auth_token.write().await;
+        *token_guard = token;
+        log::info!("Authentication token updated for location logging");
+        Ok(())
+    }
+
+    /// Get current authentication token
+    pub async fn get_auth_token(&self) -> Option<String> {
+        self.auth_token.read().await.clone()
+    }
 }
 
 // Tauri commands for controlling the location logger
@@ -529,6 +550,52 @@ async fn get_current_position(app: AppHandle) -> Result<Position, String> {
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+async fn set_auth_token(logger: State<'_, LocationLogger>, token: Option<String>) -> Result<(), String> {
+    logger.set_auth_token(token).await
+}
+
+#[tauri::command]
+async fn get_auth_token(logger: State<'_, LocationLogger>) -> Result<Option<String>, String> {
+    Ok(logger.get_auth_token().await)
+}
+
+#[tauri::command]
+async fn start_location_logging(
+    logger: State<'_, LocationLogger>,
+    app: AppHandle,
+    config: Option<LocationLoggerConfig>,
+    auth_token: Option<String>,
+) -> Result<(), String> {
+    // Set auth token if provided
+    if let Some(token) = auth_token {
+        logger.set_auth_token(Some(token)).await?;
+    }
+
+    let config = config.unwrap_or_default();
+    logger.start_logging(app, config).await
+}
+
+#[tauri::command]
+async fn stop_location_logging(logger: State<'_, LocationLogger>) -> Result<(), String> {
+    logger.stop_logging().await
+}
+
+#[tauri::command]
+async fn get_location_logger_status(logger: State<'_, LocationLogger>) -> Result<LocationLoggerStatus, String> {
+    Ok(logger.get_status().await)
+}
+
+#[tauri::command]
+async fn clear_logged_positions(logger: State<'_, LocationLogger>) -> Result<usize, String> {
+    Ok(logger.clear_positions().await)
+}
+
+#[tauri::command]
+async fn export_positions_json(logger: State<'_, LocationLogger>) -> Result<String, String> {
+    logger.export_positions_json().await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Initialize logging
@@ -544,6 +611,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_logged_positions,
             get_current_position,
+            set_auth_token,
+            get_auth_token,
+            start_location_logging,
+            stop_location_logging,
+            get_location_logger_status,
+            clear_logged_positions,
+            export_positions_json,
         ])
         .setup(|app| {
 

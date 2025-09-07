@@ -14,7 +14,7 @@ tasks:
 
   build:
     cmds:
-      - bun tauri build
+      - bun tauri android build --debug
 
   android:
     cmds:

@@ -375,6 +375,69 @@ export type EventHandler<T = Event> = (event: T) => void;
 export type AuthHandler = (method: AuthMethod) => Promise<void>;
 export type DataLoader = (params: RoutesApiParams) => Promise<LocationPoint[]>;
 
+// Tauri Location Logger Types
+export interface TauriPosition {
+  coords: {
+    latitude: number;
+    longitude: number;
+    altitude?: number;
+    accuracy: number;
+    altitude_accuracy?: number;
+    heading?: number;
+    speed?: number;
+  };
+  timestamp: number;
+}
+
+export interface TauriLoggedPosition {
+  timestamp: string; // ISO timestamp
+  position: TauriPosition;
+  accuracy: number;
+  session_id: string;
+}
+
+export interface TauriLocationLoggerConfig {
+  interval_seconds: number;
+  high_accuracy: boolean;
+  timeout_ms: number;
+  max_age_ms: number;
+  min_accuracy_meters: number;
+  http_config?: TauriHttpServerConfig;
+}
+
+export interface TauriHttpServerConfig {
+  server_url: string;
+  auth_token?: string;
+  headers?: Record<string, string>;
+  request_timeout_ms: number;
+  batch_size: number;
+  batch_interval_seconds: number;
+}
+
+export interface TauriLocationLoggerStatus {
+  is_running: boolean;
+  session_id?: string;
+  last_log_time?: string; // ISO timestamp
+  total_positions_logged: number;
+  config: TauriLocationLoggerConfig;
+}
+
+// Tauri Command Interfaces
+export interface TauriCommands {
+  get_logged_positions(): Promise<TauriLoggedPosition[]>;
+  get_current_position(): Promise<TauriPosition>;
+  set_auth_token(token?: string): Promise<void>;
+  get_auth_token(): Promise<string | null>;
+  start_location_logging(
+    config?: TauriLocationLoggerConfig,
+    auth_token?: string,
+  ): Promise<void>;
+  stop_location_logging(): Promise<void>;
+  get_location_logger_status(): Promise<TauriLocationLoggerStatus>;
+  clear_logged_positions(): Promise<number>;
+  export_positions_json(): Promise<string>;
+}
+
 // Constants
 export const AUTH_METHODS = ["login", "apikey"] as const;
 export const TOKEN_TYPES = ["jwt", "apikey"] as const;

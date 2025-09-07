@@ -23,6 +23,7 @@ import { CurrentRoutes } from "./components/CurrentRoutes";
 import { useSavedRoutes } from "./hooks/useSavedRoutes";
 import { LoadingOverlay } from "./components/LoadingOverlay";
 import { MainDrawer } from "./components/MainDrawer";
+import { LocationLogger } from "./components/LocationLogger";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 import {
   detectRoutes,
@@ -42,6 +43,7 @@ import {
   PlacesIcon,
   CalendarIcon,
   RoutesIcon,
+  LocationLoggerIcon,
 } from "./components/Icons.jsx";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
@@ -396,6 +398,13 @@ function LocationHistoryApp() {
           locationData={locationData}
         />
       ),
+    },
+    {
+      id: "logger",
+      label: "Logger",
+      icon: <LocationLoggerIcon />,
+      badge: undefined,
+      component: <LocationLogger />,
     },
     {
       id: "routes",
