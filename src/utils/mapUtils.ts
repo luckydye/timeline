@@ -29,7 +29,7 @@ export const MAP_CONFIG = {
   DEFAULT_CENTER: [7.8092, 50.4356] as [number, number],
   DEFAULT_ZOOM: 13,
   // Mapbox style URL - you can change this to other Mapbox styles
-  STYLE_URL: "mapbox://styles/mapbox/streets-v12",
+  STYLE_URL: "mapbox://styles/luckydye/cmfa76x36003b01qw8128d63b",
   // Line style configuration for paths
   PATH_STYLE: {
     color: "#e74c3c",
