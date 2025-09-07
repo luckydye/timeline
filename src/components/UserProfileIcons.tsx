@@ -38,10 +38,10 @@ export function UserProfileIcons(props: {
       <div
         className={twMerge(
           //
-          "pointer-events-none",
-          "bg-[linear-gradient(0deg,transparent,#00000054,transparent)]",
-          "absolute -left-20 -right-20 -top-10 -bottom-10",
-          !expanded ? "hidden" : "block md:hidden",
+          "pointer-events-none transition-opacity",
+          "bg-[linear-gradient(0deg,transparent,#00000033,transparent)]",
+          "absolute -left-[100vw] -right-[100vw] -top-10 -bottom-10",
+          !expanded ? "opacity-0" : "opacity-100 md:opacity-0",
         )}
       ></div>
 
