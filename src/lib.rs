@@ -63,8 +63,8 @@ impl Default for LocationLoggerConfig {
             timeout_ms: 15000,
             max_age_ms: 30000,
             min_accuracy_meters: 100.0, // Only accept positions accurate to within 100 meters
-            // http_config: Some(HttpServerConfig::default()),
-            http_config: None
+            http_config: Some(HttpServerConfig::default()),
+            // http_config: None
         }
     }
 }
@@ -72,7 +72,7 @@ impl Default for LocationLoggerConfig {
 impl Default for HttpServerConfig {
     fn default() -> Self {
         Self {
-            server_url: "http://192.168.2.165:8080/locations".to_string(),
+            server_url: "https://api.luckydye.de/api/location".to_string(),
             auth_token: None,
             headers: None,
             request_timeout_ms: 10000, // 10 seconds
@@ -375,12 +375,25 @@ impl LocationLogger {
             return Ok(()); // Nothing to send
         }
 
+        // Extract latest position for URL parameters (use the most recent one)
+        let latest_position = &positions_to_send[positions_to_send.len() - 1];
+        let lat = latest_position.position.coords.latitude;
+        let lng = latest_position.position.coords.longitude;
+        let accuracy = latest_position.position.coords.accuracy;
+        let altitude = latest_position.position.coords.altitude.unwrap_or(0.0);
+
+        // Build URL with lat/lng parameters
+        let url_with_params = format!(
+            "{}?lat={:.6}&lng={:.6}&accuracy={:.2}&altitude={:.2}",
+            http_config.server_url, lat, lng, accuracy, altitude
+        );
+
         // Prepare HTTP request
         let json_body = serde_json::to_string(&positions_to_send)
             .map_err(|e| format!("Failed to serialize positions: {}", e))?;
 
         let mut request_builder = http_client
-            .post(&http_config.server_url)
+            .post(&url_with_params)
             .timeout(Duration::from_millis(http_config.request_timeout_ms))
             .header("Content-Type", "application/json")
             .body(json_body);
