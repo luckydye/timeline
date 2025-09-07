@@ -1,4 +1,7 @@
+import { useEffect, useMemo, useState } from "react";
 import { API_CONFIG } from "../config";
+import { twMerge } from "tailwind-merge";
+import { ChevronLeft } from "./Icons";
 
 /**
  * UserProfileIcons component displays user profile pictures in the top-right corner
@@ -8,23 +11,74 @@ export function UserProfileIcons(props: {
   locations: any[];
   onUserIconClick?: () => void; // Callback to focus map on user position when profile icon is clicked
 }) {
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const down = () => {
+      setExpanded(false);
+    };
+
+    window.addEventListener("pointerdown", down);
+    return () => {
+      window.removeEventListener("pointerdown", down);
+    };
+  }, []);
+
+  const locations = useMemo(() => {
+    return props.locations;
+  }, [props]);
+
   return (
-    <div className="fixed top-12 right-[80px] md:right-[124px] z-50">
-      <div className="flex gap-2">
-        {props.locations?.map((loc, index) => {
-          return (
-            <div key={index}>
-              <img
-                alt={`User ${index + 1} profile`}
-                className="w-10 h-10 rounded-full object-cover bg-white m-0.5 cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
-                src={API_CONFIG.BASE_URL + (loc.user?.image?.url || "")}
-                onClick={() => props.onUserIconClick(loc)} // Focus map on user position when clicked
-                title="Click to focus on user location"
-              />
-            </div>
-          );
-        })}
-      </div>
+    <div
+      className="fixed top-12 right-[80px] md:right-[124px] z-50 flex"
+      onClick={() => {
+        setExpanded(!expanded);
+      }}
+    >
+      <div
+        className={twMerge(
+          //
+          "pointer-events-none",
+          "bg-[linear-gradient(0deg,transparent,#00000054,transparent)]",
+          "absolute -left-20 -right-20 -top-10 -bottom-10",
+          !expanded ? "hidden" : "block md:hidden",
+        )}
+      ></div>
+
+      <button
+        type="button"
+        className={twMerge(
+          "mr-8 cursor-pointer",
+          expanded ? "hidden" : "hidden md:block",
+        )}
+        onClick={() => {
+          setExpanded(!expanded);
+        }}
+      >
+        <ChevronLeft />
+      </button>
+
+      <a-track class="max-w-[60vw] overflow-visible">
+        <div className={twMerge("flex-none flex gap-2")}>
+          {(expanded ? locations : locations.slice(0, 3))?.map((loc, index) => {
+            return (
+              <div key={index} className={twMerge(!expanded && "-ml-[1.5rem]")}>
+                <img
+                  alt={`User ${index + 1} profile`}
+                  className="w-12 h-12 rounded-full object-cover bg-white border-2 border-white cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
+                  src={API_CONFIG.BASE_URL + (loc.user?.image?.url || "")}
+                  onClick={() => {
+                    if (expanded) {
+                      props.onUserIconClick(loc);
+                    }
+                  }} // Focus map on user position when clicked
+                  title="Click to focus on user location"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </a-track>
     </div>
   );
 }
