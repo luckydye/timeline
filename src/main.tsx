@@ -67,7 +67,6 @@ function LocationHistoryApp() {
     isLoading: authLoading,
     error: authError,
     login,
-    loginWithApiKey,
     logout,
     clearError: clearAuthError,
   } = useAuth();
@@ -87,8 +86,10 @@ function LocationHistoryApp() {
   const { loadLocations, data: locationsData } = useLocations();
 
   const deviceId = useMemo(() => {
-    return locationsData[0]?.device;
-  }, [locationsData]);
+    return locationsData.find((loc) => {
+      return loc.user?.id === user?.id;
+    })?.device;
+  }, [locationsData, user]);
 
   useEffect(() => {
     loadLocations(token || undefined);
@@ -350,8 +351,8 @@ function LocationHistoryApp() {
   // Load data on params changes
   useEffect(() => {
     if (isAuthenticated && token && deviceId) {
-      loadLocationHistoryData(fromDate, toDate, deviceId, token);
-      loadLatestPosition(deviceId, token);
+      loadLocationHistoryData(fromDate, toDate, deviceId);
+      loadLatestPosition(deviceId);
     }
   }, [
     isAuthenticated,

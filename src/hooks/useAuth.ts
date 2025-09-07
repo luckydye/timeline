@@ -18,7 +18,6 @@ export interface AuthState {
 export interface AuthMethods {
   authenticate: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
-  loginWithApiKey: (apiKey: string) => Promise<void>;
   logout: () => void;
   clearError: () => void;
 }
@@ -139,41 +138,6 @@ export const useAuth = (): AuthState & AuthMethods => {
     [],
   );
 
-  // Login with API key
-  const loginWithApiKey = useCallback(
-    async (apiKey: string): Promise<void> => {
-      setState((prev) => ({ ...prev, isLoading: true, error: null }));
-
-      try {
-        // Verify the API key works
-        const isValid = await verifyToken(apiKey);
-
-        if (!isValid) {
-          throw new Error("Invalid API key");
-        }
-
-        // Store the API key
-        localStorage.setItem(API_CONFIG.STORAGE.TOKEN_KEY, apiKey);
-
-        setState((prev) => ({
-          ...prev,
-          isLoading: false,
-        }));
-      } catch (error) {
-        setState((prev) => ({
-          ...prev,
-          isLoading: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : "API key validation failed",
-        }));
-        throw error;
-      }
-    },
-    [verifyToken],
-  );
-
   // Authenticate with stored token or prompt for credentials
   const authenticate = useCallback(async (): Promise<void> => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
@@ -249,7 +213,6 @@ export const useAuth = (): AuthState & AuthMethods => {
     ...state,
     authenticate,
     login,
-    loginWithApiKey,
     logout,
     clearError,
   };
