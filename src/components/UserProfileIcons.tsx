@@ -17,7 +17,7 @@ export function UserProfileIcons(props: {
               alt={`User ${index + 1} profile`}
               className="w-10 h-10 rounded-full object-cover bg-white m-0.5 cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
               src={API_CONFIG.BASE_URL + (loc.user?.image?.url || "")}
-              onClick={props.onUserIconClick} // Focus map on user position when clicked
+              onClick={() => props.onUserIconClick(loc)} // Focus map on user position when clicked
               title="Click to focus on user location"
             />
           </div>

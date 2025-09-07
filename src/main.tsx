@@ -253,9 +253,9 @@ function LocationHistoryApp() {
   // This function is called when a user clicks on their profile icon in the UserProfileIcons component
   // It uses the MapComponent ref to trigger the centerToUserPosition function, which focuses the map
   // on the user's current location (avatar marker) with a smooth flyTo animation
-  const handleUserProfileClick = () => {
+  const handleUserProfileClick = (person) => {
     if (mapRef.current) {
-      mapRef.current.centerToUserPosition();
+      mapRef.current.centerToUserPosition(person);
     }
   };
 
@@ -451,6 +451,8 @@ function LocationHistoryApp() {
         <MapComponent
           ref={mapRef}
           locationData={locationData}
+          locations={locationsData}
+          onPersonClick={console.log}
           position={positionData}
           highlightedRoute={highlightedRoute || undefined}
           savedPlaces={allPlaces}
@@ -486,7 +488,6 @@ function LocationHistoryApp() {
         isOpen={showAuthModal}
         onClose={handleAuthModalClose}
         onLogin={login}
-        onApiKeyLogin={loginWithApiKey}
         isLoading={authLoading}
         error={authError}
       />
