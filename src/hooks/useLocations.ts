@@ -1,14 +1,17 @@
 import { useState, useCallback, useRef } from "react";
 import { API_CONFIG, getApiUrl, getAuthHeaders, debugLog } from "../config";
+import { useAuth } from "./useAuth";
 
 export const useLocations = () => {
+  const { token, logout } = useAuth();
+
   const [state, setState] = useState({
     data: [],
     isLoading: false,
     error: null,
   });
 
-  const loadLocations = useCallback(async (token?: string): Promise<void> => {
+  const loadLocations = useCallback(async (): Promise<void> => {
     if (!token) {
       setState((prev) => ({
         ...prev,
@@ -32,6 +35,7 @@ export const useLocations = () => {
 
       // Handle authentication errors
       if (response.status === 401 || response.status === 403) {
+        logout();
         throw new Error("Authentication failed. Please login again.");
       }
 
@@ -61,7 +65,7 @@ export const useLocations = () => {
         error: `Error loading location data: ${errorMessage}`,
       }));
     }
-  }, []);
+  }, [token, logout]);
 
   return {
     ...state,

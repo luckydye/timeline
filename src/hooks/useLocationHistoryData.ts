@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { API_CONFIG, getApiUrl, getAuthHeaders, debugLog } from "../config";
+import { useAuth } from "./useAuth";
 
 export interface LocationPoint {
   timestamp: string;
@@ -20,7 +21,6 @@ export interface LocationDataMethods {
     fromDate?: Date,
     toDate?: Date,
     deviceId?: string,
-    token?: string,
   ) => Promise<void>;
   clearData: () => void;
   clearError: () => void;
@@ -28,6 +28,9 @@ export interface LocationDataMethods {
 
 export const useLocationHistoryData = (): LocationDataState &
   LocationDataMethods => {
+  // Authentication hook
+  const { token, logout } = useAuth();
+
   const [state, setState] = useState<LocationDataState>({
     data: [],
     isLoading: false,
@@ -43,7 +46,6 @@ export const useLocationHistoryData = (): LocationDataState &
       fromDate?: Date,
       toDate?: Date,
       deviceId?: string,
-      token?: string,
     ): Promise<void> => {
       if (!deviceId) {
         return;
@@ -96,6 +98,7 @@ export const useLocationHistoryData = (): LocationDataState &
 
         // Handle authentication errors
         if (response.status === 401 || response.status === 403) {
+          logout();
           throw new Error("Authentication failed. Please login again.");
         }
 
@@ -148,7 +151,7 @@ export const useLocationHistoryData = (): LocationDataState &
         lastRequestRef.current = null;
       }
     },
-    [],
+    [token, logout],
   );
 
   const clearData = useCallback(() => {

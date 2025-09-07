@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { API_CONFIG, getApiUrl, getAuthHeaders, debugLog } from "../config";
+import { useAuth } from "./useAuth";
 
 interface LocationPoint {
   timestamp: string;
@@ -16,6 +17,7 @@ interface LocationDataState {
 }
 
 export const useLatestPosition = () => {
+  const { token, logout } = useAuth();
   const [state, setState] = useState<LocationDataState>({
     data: undefined,
     isLoading: false,
@@ -24,7 +26,7 @@ export const useLatestPosition = () => {
   });
 
   const loadPositionData = useCallback(
-    async (deviceId?: string, token?: string): Promise<void> => {
+    async (deviceId?: string): Promise<void> => {
       if (!deviceId) {
         return;
       }
@@ -66,6 +68,7 @@ export const useLatestPosition = () => {
 
         // Handle authentication errors
         if (response.status === 401 || response.status === 403) {
+          logout();
           throw new Error("Authentication failed. Please login again.");
         }
 
