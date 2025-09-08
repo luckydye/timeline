@@ -19,3 +19,9 @@ tasks:
   android:
     cmds:
       - bun tauri android dev
+
+  ios:
+    env:
+      APPLE_DEVELOPMENT_TEAM: "V54JVP5QGU"
+    cmds:
+      - bun tauri ios dev

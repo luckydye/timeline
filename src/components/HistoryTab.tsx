@@ -2,6 +2,7 @@ import type React from "react";
 import { useState, useEffect, useId } from "react";
 import { LocationStats } from "./LocationStats";
 import { LoadingOverlay } from "./LoadingOverlay";
+import { DistanceChart } from "./DistanceChart";
 import { useLocationLogger } from "../hooks/useLocationLogger";
 import type { LocationPoint } from "../types";
 
@@ -169,6 +170,15 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
         stats={stats}
         fromDate={fromDate}
         toDate={toDate}
+      />
+
+      {/* Distance Chart */}
+      <DistanceChart
+        locationData={locationData}
+        fromDate={fromDate}
+        toDate={toDate}
+        isLoading={isLoading}
+        className="mx-4"
       />
 
       <div className="px-4 space-y-6">

@@ -63,3 +63,5 @@ gen
 
 dist-js
 api-iife.js
+
+.tauri
