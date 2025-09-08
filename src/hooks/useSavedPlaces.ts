@@ -4,10 +4,12 @@ import type {
   SavedPlace,
   NaverBookmarksData,
   KakaoBookmarksData,
+  ApiPlacesResponse,
   UnifiedPlace,
   UnifiedFolder,
 } from "../types";
 import { BookmarkService } from "../utils/bookmarkService";
+import { getApiUrl, getAuthHeaders, API_CONFIG } from "../config";
 
 interface UseSavedPlacesState {
   allPlaces: UnifiedPlace[];
@@ -18,6 +20,7 @@ interface UseSavedPlacesState {
     google: number;
     naver: number;
     kakao: number;
+    api: number;
     total: number;
   };
 }
@@ -28,7 +31,7 @@ interface UseSavedPlacesReturn extends UseSavedPlacesState {
   searchPlaces: (searchTerm: string) => UnifiedPlace[];
   getPlacesByFolder: (folderId?: string) => UnifiedPlace[];
   getPlacesBySource: (
-    source: "google" | "naver" | "kakao" | "all",
+    source: "google" | "naver" | "kakao" | "api" | "all",
   ) => UnifiedPlace[];
   getPlacesByCountry: (countryCode: string) => UnifiedPlace[];
   refreshData: () => Promise<void>;
@@ -36,7 +39,8 @@ interface UseSavedPlacesReturn extends UseSavedPlacesState {
 
 /**
  * Custom hook for managing saved places data
- * Loads saved places from Google, Naver, and Kakao JSON files and provides unified interface with folder support
+ * Loads saved places from Google, Naver, and Kakao JSON files, plus API places from luckydye.de
+ * Provides unified interface with folder support for all place sources
  */
 export const useSavedPlaces = (): UseSavedPlacesReturn => {
   const [state, setState] = useState<UseSavedPlacesState>({
@@ -48,6 +52,7 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
       google: 0,
       naver: 0,
       kakao: 0,
+      api: 0,
       total: 0,
     },
   });
@@ -75,20 +80,36 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
 
     try {
       console.log(
-        "useSavedPlaces: Loading saved places from Google, Naver, and Kakao JSON files",
+        "useSavedPlaces: Loading saved places from Google, Naver, Kakao JSON files and luckydye.de API",
       );
 
-      // Load all three bookmark sources in parallel
-      const [googleResponse, naverResponse, kakaoResponse] =
-        await Promise.allSettled([
-          fetch("./Saved Places.json"),
-          fetch("./Naver Bookmarks.json"),
-          fetch("./Kakao Bookmarks.json"),
-        ]);
+      // Get token for API requests
+      const token = localStorage.getItem(API_CONFIG.STORAGE.TOKEN_KEY);
+
+      // Load all bookmark sources in parallel
+      const promises = [
+        fetch("./Saved Places.json"),
+        fetch("./Naver Bookmarks.json"),
+        fetch("./Kakao Bookmarks.json"),
+      ];
+
+      // Add API request if token is available
+      if (token) {
+        promises.push(
+          fetch(getApiUrl(API_CONFIG.ENDPOINTS.PLACES), {
+            headers: getAuthHeaders(token),
+          }),
+        );
+      }
+
+      const responses = await Promise.allSettled(promises);
+      const [googleResponse, naverResponse, kakaoResponse, apiResponse] =
+        responses;
 
       let googlePlaces: SavedPlace[] = [];
       let naverData: NaverBookmarksData | null = null;
       let kakaoData: KakaoBookmarksData | null = null;
+      let apiData: ApiPlacesResponse | null = null;
       let errors: string[] = [];
 
       // Process Google Places
@@ -170,11 +191,37 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
         );
       }
 
+      // Process API Places
+      if (
+        apiResponse &&
+        apiResponse.status === "fulfilled" &&
+        apiResponse.value.ok
+      ) {
+        try {
+          const apiDataResponse: ApiPlacesResponse =
+            await apiResponse.value.json();
+          if (apiDataResponse && Array.isArray(apiDataResponse.docs)) {
+            apiData = apiDataResponse;
+          }
+        } catch (err) {
+          errors.push("Invalid API Places data format");
+          console.error("Error parsing API Places:", err);
+        }
+      } else if (apiResponse && apiResponse.status === "rejected") {
+        errors.push("Failed to load API Places");
+        console.error("Failed to load API Places:", apiResponse.reason);
+      } else if (apiResponse && apiResponse.status === "fulfilled") {
+        errors.push(
+          `API Places: ${apiResponse.value.status} ${apiResponse.value.statusText}`,
+        );
+      }
+
       // Use BookmarkService to combine all sources
       const { places, folders, stats } = BookmarkService.combineAllSources(
         googlePlaces,
         naverData,
         kakaoData,
+        apiData,
       );
 
       console.log("useSavedPlaces: Loaded places", {
@@ -231,7 +278,7 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
   );
 
   const getPlacesBySource = useCallback(
-    (source: "google" | "naver" | "kakao" | "all"): UnifiedPlace[] => {
+    (source: "google" | "naver" | "kakao" | "api" | "all"): UnifiedPlace[] => {
       return BookmarkService.getPlacesBySource(state.allPlaces, source);
     },
     [state.allPlaces],

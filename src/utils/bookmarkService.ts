@@ -2,6 +2,8 @@ import type {
   SavedPlace,
   NaverBookmarksData,
   KakaoBookmarksData,
+  ApiPlacesResponse,
+  ApiPlace,
   UnifiedPlace,
   UnifiedFolder,
   NaverBookmark,
@@ -201,12 +203,65 @@ export const BookmarkService = {
   },
 
   /**
+   * Convert API places to unified format
+   */
+  convertApiPlaces(apiData: ApiPlacesResponse): {
+    places: UnifiedPlace[];
+    folders: UnifiedFolder[];
+  } {
+    const defaultFolder: UnifiedFolder = {
+      id: "api_default",
+      name: "API Places",
+      description: "Places from luckydye.de API",
+      color: "#6366f1", // Indigo color
+      source: "api",
+      itemCount: 0,
+      createdAt: new Date(),
+      isDefault: true,
+    };
+
+    const places: UnifiedPlace[] = [];
+
+    apiData.docs.forEach((place) => {
+      const [lng, lat] = place.location;
+
+      // Filter out invalid coordinates
+      if (lat === 0 && lng === 0) {
+        return;
+      }
+
+      places.push({
+        id: `api_${place.id}`,
+        name: place.name,
+        coordinates: [lng, lat] as [number, number],
+        address: place.address || undefined,
+        category: undefined,
+        source: "api" as const,
+        date: new Date(place.createdAt),
+        url: place.link || undefined,
+        memo: place.nameAlt !== place.name ? place.nameAlt : undefined,
+        folderId: defaultFolder.id,
+        folderName: defaultFolder.name,
+        originalData: place,
+      });
+    });
+
+    defaultFolder.itemCount = places.length;
+
+    return {
+      places,
+      folders: [defaultFolder],
+    };
+  },
+
+  /**
    * Combine all bookmark sources into unified lists
    */
   combineAllSources(
     googlePlaces: SavedPlace[],
     naverData: NaverBookmarksData | null,
     kakaoData: KakaoBookmarksData | null,
+    apiData: ApiPlacesResponse | null,
   ): {
     places: UnifiedPlace[];
     folders: UnifiedFolder[];
@@ -214,12 +269,13 @@ export const BookmarkService = {
       google: number;
       naver: number;
       kakao: number;
+      api: number;
       total: number;
     };
   } {
     let allPlaces: UnifiedPlace[] = [];
     let allFolders: UnifiedFolder[] = [];
-    const stats = { google: 0, naver: 0, kakao: 0, total: 0 };
+    const stats = { google: 0, naver: 0, kakao: 0, api: 0, total: 0 };
 
     // Convert Google places
     if (googlePlaces.length > 0) {
@@ -248,6 +304,14 @@ export const BookmarkService = {
       stats.kakao = places.length;
     }
 
+    // Convert API places
+    if (apiData) {
+      const { places, folders } = BookmarkService.convertApiPlaces(apiData);
+      allPlaces = [...allPlaces, ...places];
+      allFolders = [...allFolders, ...folders];
+      stats.api = places.length;
+    }
+
     stats.total = allPlaces.length;
 
     return {
@@ -272,7 +336,7 @@ export const BookmarkService = {
    */
   getPlacesBySource(
     places: UnifiedPlace[],
-    source: "google" | "naver" | "kakao" | "all",
+    source: "google" | "naver" | "kakao" | "api" | "all",
   ): UnifiedPlace[] {
     if (source === "all") {
       return places;

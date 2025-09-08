@@ -35,7 +35,7 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedSource, setSelectedSource] = useState<
-    "google" | "naver" | "kakao" | "all"
+    "google" | "naver" | "kakao" | "api" | "all"
   >("all");
   const [selectedFolder, setSelectedFolder] = useState<string>("all");
   const [showSearch, setShowSearch] = useState(false);
@@ -139,7 +139,7 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
     return place.name || "Unnamed Place";
   }
 
-  function getSourceIcon(source: "google" | "naver" | "kakao") {
+  function getSourceIcon(source: "google" | "naver" | "kakao" | "api") {
     const iconClass = "w-4 h-4 flex-shrink-0";
 
     switch (source) {
@@ -179,6 +179,19 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
               aria-label="Kakao Map"
             >
               <path d="M12 3C7.03 3 6.58 6.58 10.95c0 2.49 1.58 4.7 4 6.11v4.44c0 .28.22.5.5.5.1 0 .2-.03.29-.09L12 18.5c4.97 0 9-3.57 9-7.95S16.97 3 12 3z" />
+            </svg>
+          </div>
+        );
+      case "api":
+        return (
+          <div className="text-indigo-500" title="API Places">
+            <svg
+              className={iconClass}
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-label="API Places"
+            >
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
             </svg>
           </div>
         );
@@ -331,7 +344,12 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
                 value={selectedSource}
                 onChange={(e) =>
                   setSelectedSource(
-                    e.target.value as "google" | "naver" | "kakao" | "all",
+                    e.target.value as
+                      | "google"
+                      | "naver"
+                      | "kakao"
+                      | "api"
+                      | "all",
                   )
                 }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
@@ -340,6 +358,7 @@ export const SavedPlaces: React.FC<SavedPlacesProps> = ({
                 <option value="google">Google</option>
                 <option value="naver">Naver</option>
                 <option value="kakao">Kakao</option>
+                <option value="api">API</option>
               </select>
             </div>
 

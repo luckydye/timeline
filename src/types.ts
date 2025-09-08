@@ -143,13 +143,68 @@ export interface KakaoBookmarksData {
   homeList: KakaoBookmark[];
 }
 
+// API Places types (from luckydye.de API)
+export interface ApiPlaceUser {
+  id: number;
+  image?: {
+    id: number;
+    alt: string;
+    updatedAt: string;
+    createdAt: string;
+    url: string;
+    thumbnailURL?: string;
+    filename: string;
+    mimeType: string;
+    filesize: number;
+    width: number;
+    height: number;
+    focalX: number;
+    focalY: number;
+  };
+  roles: string[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  sessions: Array<{
+    id: string;
+    createdAt: string;
+    expiresAt: string;
+  }>;
+}
+
+export interface ApiPlace {
+  id: number;
+  name: string;
+  nameAlt?: string;
+  link?: string | null;
+  address?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  location: [number, number]; // [lng, lat]
+  user: ApiPlaceUser;
+  folderId?: number | null;
+}
+
+export interface ApiPlacesResponse {
+  docs: ApiPlace[];
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+  limit: number;
+  nextPage: number | null;
+  page: number;
+  pagingCounter: number;
+  prevPage: number | null;
+  totalDocs: number;
+  totalPages: number;
+}
+
 // Unified folder system
 export interface UnifiedFolder {
   id: string;
   name: string;
   description?: string;
   color?: string;
-  source: "google" | "naver" | "kakao";
+  source: "google" | "naver" | "kakao" | "api";
   itemCount: number;
   createdAt: Date;
   isDefault?: boolean;
@@ -162,13 +217,13 @@ export interface UnifiedPlace {
   coordinates: [number, number]; // [lng, lat]
   address?: string;
   category?: string;
-  source: "google" | "naver" | "kakao";
+  source: "google" | "naver" | "kakao" | "api";
   date: Date;
   url?: string;
   memo?: string;
   folderId?: string; // Reference to unified folder
   folderName?: string; // Cached folder name for display
-  originalData: SavedPlace | NaverBookmark | KakaoBookmark;
+  originalData: SavedPlace | NaverBookmark | KakaoBookmark | ApiPlace;
 }
 
 export interface RawLocationData {
