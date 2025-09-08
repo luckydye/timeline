@@ -63,9 +63,7 @@ export const DistanceChart: React.FC<DistanceChartProps> = ({
 
   if (isLoading) {
     return (
-      <div
-        className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
-      >
+      <div className={`bg-white rounded-lg`}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-800 flex items-center">
             <svg
@@ -93,9 +91,7 @@ export const DistanceChart: React.FC<DistanceChartProps> = ({
 
   if (activityData.length === 0) {
     return (
-      <div
-        className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
-      >
+      <div className={`bg-white rounded-lg`}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-800 flex items-center">
             <svg
@@ -137,9 +133,7 @@ export const DistanceChart: React.FC<DistanceChartProps> = ({
   }
 
   return (
-    <div
-      className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
-    >
+    <div className={`bg-white rounded-lg`}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-gray-800 flex items-center">
           <svg
@@ -236,29 +230,6 @@ export const DistanceChart: React.FC<DistanceChartProps> = ({
               );
             })}
           </svg>
-        </div>
-
-        {/* X-axis labels */}
-        <div className="flex justify-between text-xs text-gray-500 mt-2 overflow-x-auto">
-          <div
-            className="flex"
-            style={{ minWidth: `${Math.max(activityData.length * 40, 400)}px` }}
-          >
-            {activityData.map((data, index) => (
-              <div
-                key={`${data.date}-${data.hour || 0}`}
-                className="flex-shrink-0 text-center"
-                style={{ width: "40px" }}
-              >
-                {index % Math.max(Math.ceil(activityData.length / 10), 1) ===
-                  0 && (
-                  <span className="block transform -rotate-45 origin-center mt-2 text-xs">
-                    {formatLabel(data)}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 

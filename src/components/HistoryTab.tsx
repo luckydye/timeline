@@ -163,24 +163,6 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 
   return (
     <div className="bg-white min-h-0 space-y-6">
-      {/* Location Stats at the top */}
-      <LocationStats
-        locationData={locationData}
-        isLoading={isLoading}
-        stats={stats}
-        fromDate={fromDate}
-        toDate={toDate}
-      />
-
-      {/* Distance Chart */}
-      <DistanceChart
-        locationData={locationData}
-        fromDate={fromDate}
-        toDate={toDate}
-        isLoading={isLoading}
-        className="mx-4"
-      />
-
       <div className="px-4 space-y-6">
         {/* Date Range Controls Section */}
         <div className="space-y-4">
@@ -204,23 +186,6 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
 
           {/* Quick Presets */}
           <div className="space-y-3">
-            <h3 className="text-base font-semibold text-gray-700 flex items-center">
-              <svg
-                className="w-4 h-4 mr-2 text-gray-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <title>Quick Range</title>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              Quick Range
-            </h3>
             <div className="grid grid-cols-2 gap-3">
               {[
                 { label: "Today", days: 0 },
@@ -242,72 +207,83 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
               ))}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Custom Date Range */}
+      {/* Distance Chart */}
+      <div className="px-4">
+        <DistanceChart
+          locationData={locationData}
+          fromDate={fromDate}
+          toDate={toDate}
+          isLoading={isLoading}
+        />
+      </div>
+
+      <div className="px-4 space-y-6">
+        {/* Custom Date Range */}
+        <div className="space-y-4">
+          <h3 className="text-base font-semibold text-gray-700 flex items-center">
+            <svg
+              className="w-4 h-4 mr-2 text-gray-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <title>Custom Range</title>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            Custom Range
+          </h3>
+
+          {/* Date Inputs */}
           <div className="space-y-4">
-            <h3 className="text-base font-semibold text-gray-700 flex items-center">
-              <svg
-                className="w-4 h-4 mr-2 text-gray-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            <div className="space-y-2">
+              <label
+                htmlFor={fromDateId}
+                className="block text-sm font-medium text-gray-700"
               >
-                <title>Custom Range</title>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              Custom Range
-            </h3>
+                From Date
+              </label>
+              <input
+                type="date"
+                id={fromDateId}
+                name="dateFrom"
+                value={fromDate}
+                onChange={(e) => handleDateChange("from", e.target.value)}
+                disabled={isLoading}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:bg-gray-50 transition-colors bg-white"
+              />
+            </div>
 
-            {/* Date Inputs */}
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  htmlFor={fromDateId}
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  From Date
-                </label>
-                <input
-                  type="date"
-                  id={fromDateId}
-                  name="dateFrom"
-                  value={fromDate}
-                  onChange={(e) => handleDateChange("from", e.target.value)}
-                  disabled={isLoading}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:bg-gray-50 transition-colors bg-white"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor={toDateId}
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  To Date
-                </label>
-                <input
-                  type="date"
-                  id={toDateId}
-                  name="dateTo"
-                  value={toDate}
-                  onChange={(e) => handleDateChange("to", e.target.value)}
-                  disabled={isLoading}
-                  min={fromDate}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:bg-gray-50 transition-colors bg-white"
-                />
-              </div>
+            <div className="space-y-2">
+              <label
+                htmlFor={toDateId}
+                className="block text-sm font-medium text-gray-700"
+              >
+                To Date
+              </label>
+              <input
+                type="date"
+                id={toDateId}
+                name="dateTo"
+                value={toDate}
+                onChange={(e) => handleDateChange("to", e.target.value)}
+                disabled={isLoading}
+                min={fromDate}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:bg-gray-50 transition-colors bg-white"
+              />
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Divider */}
-        <div className="border-t border-gray-200"></div>
-
+      <div className="px-4 space-y-6">
         {/* Location Logger Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -601,10 +577,10 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
             </div>
           )}
         </div>
-      </div>
 
-      {/* Loading Overlay */}
-      <LoadingOverlay isVisible={loggerLoading} />
+        {/* Loading Overlay */}
+        <LoadingOverlay isVisible={loggerLoading} />
+      </div>
     </div>
   );
 };
