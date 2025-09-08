@@ -81,9 +81,9 @@ export const useSavedPlaces = (): UseSavedPlacesReturn => {
       // Load all three bookmark sources in parallel
       const [googleResponse, naverResponse, kakaoResponse] =
         await Promise.allSettled([
-          fetch("/Saved Places.json"),
-          fetch("/Naver Bookmarks.json"),
-          fetch("/Kakao Bookmarks.json"),
+          fetch("./Saved Places.json"),
+          fetch("./Naver Bookmarks.json"),
+          fetch("./Kakao Bookmarks.json"),
         ]);
 
       let googlePlaces: SavedPlace[] = [];

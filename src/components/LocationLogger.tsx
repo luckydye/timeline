@@ -6,9 +6,7 @@ interface LocationLoggerProps {
   className?: string;
 }
 
-export const LocationLogger: React.FC<LocationLoggerProps> = ({
-  className = "",
-}) => {
+export const LocationLogger: React.FC<LocationLoggerProps> = () => {
   const {
     status,
     positions,
@@ -66,7 +64,7 @@ export const LocationLogger: React.FC<LocationLoggerProps> = ({
   const totalLogged = status?.total_positions_logged || 0;
 
   return (
-    <div className={`bg-white rounded-lg shadow-sm border p-4 ${className}`}>
+    <div className={`bg-white rounded-lg shadow-sm p-4`}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-gray-900">Location Logger</h3>
         <div

@@ -17,13 +17,11 @@ import type { DetectedRoute } from "./utils/routeUtils";
 import { AuthStatus } from "./components/AuthStatus";
 import { AuthModal } from "./components/AuthModal";
 import { MapComponent, type MapComponentRef } from "./components/MapComponent";
-import { LocationControls } from "./components/LocationControls";
-import { SavedRoutes } from "./components/SavedRoutes";
 import { CurrentRoutes } from "./components/CurrentRoutes";
 import { useSavedRoutes } from "./hooks/useSavedRoutes";
 import { LoadingOverlay } from "./components/LoadingOverlay";
 import { MainDrawer } from "./components/MainDrawer";
-import { LocationLogger } from "./components/LocationLogger";
+import { HistoryTab } from "./components/HistoryTab";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 import {
   detectRoutes,
@@ -33,18 +31,12 @@ import {
 import { shouldDisplayRoute } from "./config/routeConfig";
 import { QuickAccessMenu } from "./components/QuickAccessMenu";
 import { ToastContainer, useToast } from "./components/Toast";
-import { SavedPlaces } from "./components/SavedPlaces";
+import { SavedItems } from "./components/SavedItems";
 import { useSavedPlaces } from "./hooks/useSavedPlaces";
 import type { UnifiedPlace } from "./types";
 import { useLocations } from "./hooks/useLocations.js";
 import { UserProfileIcons } from "./components/UserProfileIcons.js";
-import {
-  SavedIcon,
-  PlacesIcon,
-  CalendarIcon,
-  RoutesIcon,
-  LocationLoggerIcon,
-} from "./components/Icons.jsx";
+import { SavedIcon, RoutesIcon, HistoryIcon } from "./components/Icons.tsx";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 /**
@@ -386,25 +378,18 @@ function LocationHistoryApp() {
   // Define drawer tabs
   const drawerTabs = [
     {
-      id: "dates",
-      label: "Dates",
-      icon: <CalendarIcon />,
+      id: "history",
+      label: "History",
+      icon: <HistoryIcon />,
       badge: undefined,
       component: (
-        <LocationControls
+        <HistoryTab
           onDateChange={handleDateChange}
           isLoading={dataLoading}
           stats={locationStats}
           locationData={locationData}
         />
       ),
-    },
-    {
-      id: "logger",
-      label: "Logger",
-      icon: <LocationLoggerIcon />,
-      badge: undefined,
-      component: <LocationLogger />,
     },
     {
       id: "routes",
@@ -424,25 +409,18 @@ function LocationHistoryApp() {
       id: "saved",
       label: "Saved",
       icon: <SavedIcon />,
-      badge: savedRoutes.length > 0 ? savedRoutes.length : undefined,
+      badge:
+        savedRoutes.length + placesStats.total > 0
+          ? savedRoutes.length + placesStats.total
+          : undefined,
       component: (
-        <SavedRoutes
+        <SavedItems
           currentLocationData={locationData}
           highlightedRoute={highlightedRoute}
+          selectedPlace={selectedPlace}
           onLoadRoute={handleLoadSavedRoute}
           onRouteHighlight={handleRouteHighlight}
-        />
-      ),
-    },
-    {
-      id: "places",
-      label: "Places",
-      icon: <PlacesIcon />,
-      badge: placesStats.total > 0 ? placesStats.total : undefined,
-      component: (
-        <SavedPlaces
           onPlaceSelect={handlePlaceSelect}
-          selectedPlace={selectedPlace}
         />
       ),
     },
@@ -474,7 +452,7 @@ function LocationHistoryApp() {
       </div>
 
       {/* Mobile Bottom Drawer */}
-      <MainDrawer tabs={drawerTabs} initialTab="dates" />
+      <MainDrawer tabs={drawerTabs} initialTab="history" />
 
       {/* Quick Access Menu */}
       <QuickAccessMenu
