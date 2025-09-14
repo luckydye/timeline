@@ -22,5 +22,6 @@ jobs:
           SSH_HOST: "debian.luckydye.de"
           SSH_PORT: "33"
           SSH_USER: "github"
-          REMOTE_WORKING_DIR: "/home/github/my-stack"
       - run: task -t Deploy.yml cleanup pull restart
+        env:
+          REMOTE_WORKING_DIR: "/home/github/my-stack"
