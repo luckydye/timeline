@@ -5,9 +5,9 @@ name: Deploy
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   deploy:
@@ -16,7 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Task
         uses: arduino/setup-task@v2
-      - run: task deploy -- cleanup pull restart
+      - run: task -t Deploy.yml auth config
         env:
-            SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-            SSH_HOST: "debian.luckydye.de"
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: "debian.luckydye.de"
+      - run: task -t Deploy.yml cleanup pull restart

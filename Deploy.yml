@@ -42,31 +42,22 @@ tasks:
 
   cleanup:
     desc: "Prepare deployment enviroment"
+    deps: [auth, config]
     cmds:
       # Automatic image cleanup
-      - task: remote
-        vars:
-          CLI_ARGS: docker builder prune --force
+      - ssh remote 'docker builder prune --force'
 
   pull:
     desc: "Update remote repository"
+    deps: [auth, config]
     cmds:
-      - task: remote
-        vars:
-          CLI_ARGS: git fetch
-      - task: remote
-        vars:
-          CLI_ARGS: git reset --hard origin/main
+      - ssh remote 'git fetch'
+      - ssh remote 'git reset --hard origin/main'
 
   restart:
     desc: "Prepare deployment enviroment"
+    deps: [auth, config]
     cmds:
-      - task: remote
-        vars:
-          CLI_ARGS: docker compose down
-      - task: remote
-        vars:
-          CLI_ARGS: docker compose pull
-      - task: remote
-        vars:
-          CLI_ARGS: docker compose up
+      - ssh remote 'docker compose down'
+      - ssh remote 'docker compose pull'
+      - ssh remote 'docker compose up'

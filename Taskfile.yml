@@ -25,7 +25,3 @@ tasks:
       APPLE_DEVELOPMENT_TEAM: "V54JVP5QGU"
     cmds:
       - bun tauri ios dev
-
-  deploy:
-    silent: true
-    cmd: task -t Deploy.yml {{.CLI_ARGS}}
