@@ -1,0 +1,65 @@
+# https://taskfile.dev
+
+version: "3"
+
+silent: true
+
+tasks:
+  auth:
+    desc: "Inject SSH private key if none present"
+    status:
+      - test -f ~/.ssh/id_rsa
+    requires:
+      vars: [SSH_PRIVATE_KEY]
+    cmds:
+      - mkdir -p ~/.ssh/
+      - echo "{{.SSH_PRIVATE_KEY}}" > ~/.ssh/id_rsa
+      - chmod 600 ~/.ssh/id_rsa
+
+  config:
+    desc: "Inject SSH private key if none present"
+    status:
+      - grep -q "{{.SSH_HOST}}" ~/.ssh/config
+    vars:
+      SSH_PORT: 33
+      SSH_USER:
+        sh: whoami
+    requires:
+      vars: [SSH_HOST, SSH_PORT, SSH_USER]
+    cmds:
+      - |
+        cat >>~/.ssh/config <<END
+        Host remote
+          HostName {{.SSH_HOST}}
+          User {{.SSH_USER}}
+          Port {{.SSH_PORT}}
+          IdentityFile ~/.ssh/id_rsa
+          StrictHostKeyChecking no
+        END
+
+  remote:
+    desc: "Run remote command"
+    deps: [auth, config]
+    cmd: ssh remote '{{.CLI_ARGS}}'
+
+  cleanup:
+    desc: "Prepare deployment enviroment"
+    cmds:
+      # Automatic image cleanup
+      - task: remote
+        vars:
+          CLI_ARGS: docker builder prune --force
+
+  restart:
+    desc: "Prepare deployment enviroment"
+    cmds:
+      # Automatic image cleanup
+      - task: remote
+        vars:
+          CLI_ARGS: docker compose down
+      - task: remote
+        vars:
+          CLI_ARGS: docker compose pull
+      - task: remote
+        vars:
+          CLI_ARGS: docker compose up

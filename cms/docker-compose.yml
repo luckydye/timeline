@@ -1,0 +1,19 @@
+version: "3"
+
+services:
+  payload:
+    build:
+      dockerfile: ./Dockerfile
+    ports:
+      - "3456:3000"
+    environment:
+      DATABASE_URI: file:./data/cms.db
+      PAYLOAD_SECRET: 15adddcd08621755c70b1618
+      NODE_TLS_REJECT_UNAUTHORIZED: 0
+    volumes:
+      - cms_data:/app/data
+      - cms_media:/app/media
+
+volumes:
+  cms_data:
+  cms_media:
