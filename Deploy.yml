@@ -40,7 +40,7 @@ tasks:
   clone:
     desc: "Clone repo to remote"
     status:
-      sh: ssh remote 'test -d {{.REMOTE_WORKING_DIR}}/.git'
+      - ssh remote 'test -d {{.REMOTE_WORKING_DIR}}/.git'
     cmds:
       - ssh remote 'mkdir -p {{.REMOTE_WORKING_DIR}}'
       - ssh remote 'git clone {{.GIT_URL}} {{.REMOTE_WORKING_DIR}}'
