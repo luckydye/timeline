@@ -55,6 +55,6 @@ tasks:
   restart:
     desc: "Prepare deployment enviroment"
     cmds:
-      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker compose down'
-      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker compose pull'
-      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker compose up'
+      - ssh remote 'docker compose -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml down'
+      - ssh remote 'docker compose -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml pull'
+      - ssh remote 'docker compose -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml up'
