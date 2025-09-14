@@ -20,4 +20,5 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: "debian.luckydye.de"
+          SSH_USER: "github"
       - run: task -t Deploy.yml cleanup pull restart
