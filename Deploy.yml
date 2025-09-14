@@ -35,28 +35,20 @@ tasks:
           StrictHostKeyChecking no
         END
 
-  remote:
-    desc: "Run remote command"
-    deps: [auth, config]
-    cmd: ssh remote '{{.CLI_ARGS}}'
-
   cleanup:
     desc: "Prepare deployment enviroment"
-    deps: [auth, config]
     cmds:
       # Automatic image cleanup
       - ssh remote 'docker builder prune --force'
 
   pull:
     desc: "Update remote repository"
-    deps: [auth, config]
     cmds:
       - ssh remote 'git fetch'
       - ssh remote 'git reset --hard origin/main'
 
   restart:
     desc: "Prepare deployment enviroment"
-    deps: [auth, config]
     cmds:
       - ssh remote 'docker compose down'
       - ssh remote 'docker compose pull'
