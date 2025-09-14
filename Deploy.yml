@@ -35,10 +35,19 @@ tasks:
     desc: "Prepare deployment enviroment"
     cmds:
       # Automatic image cleanup
-      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker builder prune --force'
+      - ssh remote 'docker builder prune --force'
+
+  clone:
+    desc: "Clone repo to remote"
+    status:
+      sh: ssh remote 'test -d {{.REMOTE_WORKING_DIR}}/.git'
+    cmds:
+      - ssh remote 'mkdir -p {{.REMOTE_WORKING_DIR}}'
+      - ssh remote 'git clone {{.GIT_URL}} {{.REMOTE_WORKING_DIR}}'
 
   pull:
     desc: "Update remote repository"
+    deps: [clone]
     cmds:
       - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && git fetch'
       - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && git reset --hard origin/main'
