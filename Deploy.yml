@@ -50,10 +50,19 @@ tasks:
         vars:
           CLI_ARGS: docker builder prune --force
 
+  pull:
+    desc: "Update remote repository"
+    cmds:
+      - task: remote
+        vars:
+          CLI_ARGS: git fetch
+      - task: remote
+        vars:
+          CLI_ARGS: git reset --hard origin/main
+
   restart:
     desc: "Prepare deployment enviroment"
     cmds:
-      # Automatic image cleanup
       - task: remote
         vars:
           CLI_ARGS: docker compose down
