@@ -29,6 +29,7 @@ tasks:
           Port {{.SSH_PORT}}
           IdentityFile ~/.ssh/id_rsa
           StrictHostKeyChecking no
+          RemoteCommand cd /home/github/my-stack; bash -il
         END
 
   cleanup:
