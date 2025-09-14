@@ -19,9 +19,8 @@ tasks:
     status:
       - grep -q "{{.SSH_HOST}}" ~/.ssh/config
     vars:
-      SSH_PORT: 33
-      SSH_USER:
-        sh: whoami
+      SSH_PORT: "{{.SSH_PORT | default '33'}}"
+      SSH_USER: "{{.SSH_USER | default 'github'}}"
     requires:
       vars: [SSH_HOST, SSH_PORT, SSH_USER]
     cmds:
@@ -29,7 +28,7 @@ tasks:
         cat >>~/.ssh/config <<END
         Host remote
           HostName {{.SSH_HOST}}
-          User {{.SSH_USER}}
+          User {{.SSH_USER | default 'USER'}}
           Port {{.SSH_PORT}}
           IdentityFile ~/.ssh/id_rsa
           StrictHostKeyChecking no
