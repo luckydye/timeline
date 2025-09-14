@@ -2,6 +2,9 @@
 
 version: "3"
 
+vars:
+  REMOTE_WORKING_DIR: "{{.REMOTE_WORKING_DIR | default '/home/github/my-stack'}}"
+
 tasks:
   auth:
     desc: "Inject SSH private key if none present"
@@ -29,24 +32,23 @@ tasks:
           Port {{.SSH_PORT}}
           IdentityFile ~/.ssh/id_rsa
           StrictHostKeyChecking no
-          RemoteCommand cd /home/github/my-stack; bash -il
         END
 
   cleanup:
     desc: "Prepare deployment enviroment"
     cmds:
       # Automatic image cleanup
-      - ssh remote 'docker builder prune --force'
+      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker builder prune --force'
 
   pull:
     desc: "Update remote repository"
     cmds:
-      - ssh remote 'git fetch'
-      - ssh remote 'git reset --hard origin/main'
+      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && git fetch'
+      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && git reset --hard origin/main'
 
   restart:
     desc: "Prepare deployment enviroment"
     cmds:
-      - ssh remote 'docker compose down'
-      - ssh remote 'docker compose pull'
-      - ssh remote 'docker compose up'
+      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker compose down'
+      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker compose pull'
+      - ssh remote 'cd {{.REMOTE_WORKING_DIR}} && docker compose up'
