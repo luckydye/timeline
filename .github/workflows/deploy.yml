@@ -16,4 +16,4 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Task
         uses: arduino/setup-task@v2
-      - run: task deploy -- cleanup pull restart
+      - run: SSH_PRIVATE_KEY="${{ secrets.SSH_PRIVATE_KEY }}" task deploy -- cleanup pull restart
