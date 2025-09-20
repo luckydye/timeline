@@ -39,10 +39,22 @@ class ClearWatchArgs {
     var channelId: Long = 0
 }
 
+@InvokeArg
+class StartBackgroundLocationArgs {
+    var enableHighAccuracy: Boolean = false
+    var intervalMs: Long = 10000
+}
+
+@InvokeArg
+class StopBackgroundLocationArgs {
+    // No parameters needed
+}
+
 // TODO: Plugin does not ask user to enable google location services (like gmaps does)
 
-private const val ALIAS_LOCATION: String = "location"
-private const val ALIAS_COARSE_LOCATION: String = "coarseLocation"
+const val ALIAS_LOCATION: String = "location"
+const val ALIAS_COARSE_LOCATION: String = "coarseLocation"
+const val ALIAS_BACKGROUND_LOCATION: String = "backgroundLocation"
 
 @TauriPlugin(
     permissions = [
@@ -58,6 +70,13 @@ private const val ALIAS_COARSE_LOCATION: String = "coarseLocation"
             Manifest.permission.ACCESS_BACKGROUND_LOCATION
         ],
             alias = ALIAS_COARSE_LOCATION
+        ),
+        Permission(strings = [
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
+            Manifest.permission.FOREGROUND_SERVICE,
+            Manifest.permission.FOREGROUND_SERVICE_LOCATION
+        ],
+            alias = ALIAS_BACKGROUND_LOCATION
         )
     ]
 )
@@ -121,6 +140,7 @@ class GeolocationPlugin(private val activity: Activity): Plugin(activity) {
         val permissionsResultJSON = JSObject()
         permissionsResultJSON.put("location", getPermissionState(ALIAS_LOCATION))
         permissionsResultJSON.put("coarseLocation", getPermissionState(ALIAS_COARSE_LOCATION))
+        permissionsResultJSON.put("backgroundLocation", getPermissionState(ALIAS_BACKGROUND_LOCATION))
         invoke.resolve(permissionsResultJSON)
     }
 
@@ -151,6 +171,53 @@ class GeolocationPlugin(private val activity: Activity): Plugin(activity) {
         }
 
         invoke.resolve()
+    }
+
+    @Command
+    fun startBackgroundLocation(invoke: Invoke) {
+        val args = invoke.parseArgs(StartBackgroundLocationArgs::class.java)
+
+        // Check if we have the necessary permissions
+        val backgroundPermission = getPermissionState(ALIAS_BACKGROUND_LOCATION)
+        if (backgroundPermission != PermissionState.GRANTED) {
+            invoke.reject("Background location permission not granted")
+            return
+        }
+
+        try {
+            implementation.requestLocationUpdates(
+                args.enableHighAccuracy,
+                args.intervalMs,
+                { location ->
+                    // For background location, we might want to store or process differently
+                    Logger.info("Background location update: ${location.latitude}, ${location.longitude}")
+                },
+                { error ->
+                    Logger.error("Background location error: $error")
+                }
+            )
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject("Failed to start background location: ${e.message}")
+        }
+    }
+
+    @Command
+    fun stopBackgroundLocation(invoke: Invoke) {
+        try {
+            implementation.clearLocationUpdates()
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject("Failed to stop background location: ${e.message}")
+        }
+    }
+
+    @Command
+    fun isBackgroundLocationRunning(invoke: Invoke) {
+        val isRunning = GeolocationForegroundService.isRunning()
+        val ret = JSObject()
+        ret.put("isRunning", isRunning)
+        invoke.resolve(ret)
     }
 
     private fun convertLocation(location: Location): JSObject {
