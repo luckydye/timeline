@@ -23,7 +23,6 @@ import { QuickAccessMenu } from "./components/QuickAccessMenu";
 import { SavedItems } from "./components/SavedItems";
 import { ToastContainer, useToast } from "./components/Toast";
 import { UserProfileIcons } from "./components/UserProfileIcons.js";
-import { shouldDisplayRoute } from "./config/routeConfig";
 import { useAuth } from "./hooks/useAuth";
 import { useLatestPosition } from "./hooks/useLatestPosition.js";
 import { useLocationHistoryData } from "./hooks/useLocationHistoryData";
@@ -37,6 +36,7 @@ import {
 	formatTime,
 	generateGoogleMapsUrl,
 } from "./utils/routeUtils";
+import { shouldDisplayRoute } from "./utils/routeUtils.ts";
 
 /**
  * Main application component for Location History Viewer

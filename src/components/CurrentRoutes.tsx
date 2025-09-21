@@ -2,24 +2,22 @@ import type React from "react";
 import { useMemo, useState } from "react";
 import type { LocationPoint } from "../types";
 import {
-  detectRoutes,
-  getRoutesSummary,
-  formatTime,
-  formatDistance,
-  formatDuration,
-  formatSpeed,
-  formatEfficiency,
-  type DetectedRoute,
+	type DetectedRoute,
+	detectRoutes,
+	formatDistance,
+	formatDuration,
+	formatSpeed,
+	getRoutesSummary,
 } from "../utils/routeUtils";
+import { shouldDisplayRoute } from "../utils/routeUtils.ts";
 import { RouteCard } from "./RouteCard";
-import { ROUTE_FILTER_CONFIG, shouldDisplayRoute } from "../config/routeConfig";
 
 interface CurrentRoutesProps {
-  locationData: LocationPoint[];
-  onRouteSelect?: (route: DetectedRoute | null) => void;
-  selectedRoute?: DetectedRoute | null;
-  highlightedRoute?: DetectedRoute | null;
-  className?: string;
+	locationData: LocationPoint[];
+	onRouteSelect?: (route: DetectedRoute | null) => void;
+	selectedRoute?: DetectedRoute | null;
+	highlightedRoute?: DetectedRoute | null;
+	className?: string;
 }
 
 /**
@@ -27,220 +25,220 @@ interface CurrentRoutesProps {
  * Shows route analysis with time gaps and allows route selection
  */
 export const CurrentRoutes: React.FC<CurrentRoutesProps> = ({
-  locationData,
-  onRouteSelect,
-  selectedRoute,
-  highlightedRoute,
-  className = "",
+	locationData,
+	onRouteSelect,
+	selectedRoute,
+	highlightedRoute,
+	className = "",
 }) => {
-  const [showAllRoutes, setShowAllRoutes] = useState(false);
+	const [showAllRoutes, setShowAllRoutes] = useState(false);
 
-  // Detect routes from current location data
-  const { detectedRoutes, filteredCount } = useMemo(() => {
-    const allRoutes = detectRoutes(locationData);
-    const filtered = allRoutes.filter((route) =>
-      shouldDisplayRoute(route.efficiency),
-    );
-    return {
-      detectedRoutes: filtered,
-      filteredCount: allRoutes.length - filtered.length,
-    };
-  }, [locationData]);
+	// Detect routes from current location data
+	const { detectedRoutes, filteredCount } = useMemo(() => {
+		const allRoutes = detectRoutes(locationData);
+		const filtered = allRoutes.filter((route) =>
+			shouldDisplayRoute(route.efficiency),
+		);
+		return {
+			detectedRoutes: filtered,
+			filteredCount: allRoutes.length - filtered.length,
+		};
+	}, [locationData]);
 
-  // Calculate summary statistics
-  const summary = useMemo(() => {
-    return getRoutesSummary(detectedRoutes);
-  }, [detectedRoutes]);
+	// Calculate summary statistics
+	const summary = useMemo(() => {
+		return getRoutesSummary(detectedRoutes);
+	}, [detectedRoutes]);
 
-  // Handle route selection
-  const handleRouteSelect = (route: DetectedRoute) => {
-    if (onRouteSelect) {
-      // If same route is clicked, deselect it
-      if (selectedRoute?.id === route.id) {
-        onRouteSelect(null);
-      } else {
-        onRouteSelect(route);
-      }
-    }
-  };
+	// Handle route selection
+	const handleRouteSelect = (route: DetectedRoute) => {
+		if (onRouteSelect) {
+			// If same route is clicked, deselect it
+			if (selectedRoute?.id === route.id) {
+				onRouteSelect(null);
+			} else {
+				onRouteSelect(route);
+			}
+		}
+	};
 
-  // Show only first 3 routes by default, unless "show all" is toggled
-  const displayRoutes = showAllRoutes
-    ? detectedRoutes
-    : detectedRoutes.slice(0, 3);
+	// Show only first 3 routes by default, unless "show all" is toggled
+	const displayRoutes = showAllRoutes
+		? detectedRoutes
+		: detectedRoutes.slice(0, 3);
 
-  if (locationData.length === 0) {
-    return null;
-  }
+	if (locationData.length === 0) {
+		return null;
+	}
 
-  return (
-    <div className={`p-4 space-y-4 ${className}`}>
-      {/* Header with Summary */}
-      <div className="border-b border-gray-200 pb-3">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">
-            Current Routes
-          </h3>
-          <div className="text-right">
-            {detectedRoutes.length > 0 && (
-              <span className="text-sm text-gray-500">
-                {detectedRoutes.length} route
-                {detectedRoutes.length !== 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-        </div>
+	return (
+		<div className={`p-4 space-y-4 ${className}`}>
+			{/* Header with Summary */}
+			<div className="border-b border-gray-200 pb-3">
+				<div className="flex items-center justify-between mb-2">
+					<h3 className="text-lg font-semibold text-gray-900">
+						Current Routes
+					</h3>
+					<div className="text-right">
+						{detectedRoutes.length > 0 && (
+							<span className="text-sm text-gray-500">
+								{detectedRoutes.length} route
+								{detectedRoutes.length !== 1 ? "s" : ""}
+							</span>
+						)}
+					</div>
+				</div>
 
-        {/* Summary Stats */}
-        {summary.totalRoutes > 0 && (
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="space-y-1">
-              <div className="flex items-center space-x-2">
-                <svg
-                  className="w-4 h-4 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-                <span className="text-gray-600">Total Distance:</span>
-                <span className="font-medium text-gray-900">
-                  {formatDistance(summary.totalDistance)}
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <svg
-                  className="w-4 h-4 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <span className="text-gray-600">Total Time:</span>
-                <span className="font-medium text-gray-900">
-                  {formatDuration(summary.totalDuration)}
-                </span>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center space-x-2">
-                <svg
-                  className="w-4 h-4 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-                <span className="text-gray-600">Avg Speed:</span>
-                <span className="font-medium text-gray-900">
-                  {formatSpeed(summary.averageSpeed)}
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <svg
-                  className="w-4 h-4 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-                <span className="text-gray-600">Data Points:</span>
-                <span className="font-medium text-gray-900">
-                  {locationData.length}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+				{/* Summary Stats */}
+				{summary.totalRoutes > 0 && (
+					<div className="grid grid-cols-2 gap-4 text-sm">
+						<div className="space-y-1">
+							<div className="flex items-center space-x-2">
+								<svg
+									className="w-4 h-4 text-gray-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+									/>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+									/>
+								</svg>
+								<span className="text-gray-600">Total Distance:</span>
+								<span className="font-medium text-gray-900">
+									{formatDistance(summary.totalDistance)}
+								</span>
+							</div>
+							<div className="flex items-center space-x-2">
+								<svg
+									className="w-4 h-4 text-gray-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+									/>
+								</svg>
+								<span className="text-gray-600">Total Time:</span>
+								<span className="font-medium text-gray-900">
+									{formatDuration(summary.totalDuration)}
+								</span>
+							</div>
+						</div>
+						<div className="space-y-1">
+							<div className="flex items-center space-x-2">
+								<svg
+									className="w-4 h-4 text-gray-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M13 10V3L4 14h7v7l9-11h-7z"
+									/>
+								</svg>
+								<span className="text-gray-600">Avg Speed:</span>
+								<span className="font-medium text-gray-900">
+									{formatSpeed(summary.averageSpeed)}
+								</span>
+							</div>
+							<div className="flex items-center space-x-2">
+								<svg
+									className="w-4 h-4 text-gray-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+									/>
+								</svg>
+								<span className="text-gray-600">Data Points:</span>
+								<span className="font-medium text-gray-900">
+									{locationData.length}
+								</span>
+							</div>
+						</div>
+					</div>
+				)}
+			</div>
 
-      {/* No Routes Detected */}
-      {detectedRoutes.length === 0 && (
-        <div className="text-center py-6 text-gray-500">
-          <div className="mb-4">
-            <svg
-              className="w-10 h-10 mx-auto text-gray-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3v10"
-              />
-            </svg>
-          </div>
-          <p className="text-sm">No routes detected</p>
-          <p className="text-xs text-gray-400 mt-1">
-            Routes are split at stops and filtered to show meaningful journeys
-          </p>
-        </div>
-      )}
+			{/* No Routes Detected */}
+			{detectedRoutes.length === 0 && (
+				<div className="text-center py-6 text-gray-500">
+					<div className="mb-4">
+						<svg
+							className="w-10 h-10 mx-auto text-gray-300"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth={2}
+								d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3v10"
+							/>
+						</svg>
+					</div>
+					<p className="text-sm">No routes detected</p>
+					<p className="text-xs text-gray-400 mt-1">
+						Routes are split at stops and filtered to show meaningful journeys
+					</p>
+				</div>
+			)}
 
-      {/* Routes List */}
-      {detectedRoutes.length > 0 && (
-        <div className="space-y-3">
-          {displayRoutes.map((route, index) => (
-            <RouteCard
-              key={route.id}
-              route={route}
-              index={index}
-              isSelected={selectedRoute?.id === route.id}
-              onClick={() => handleRouteSelect(route)}
-            />
-          ))}
+			{/* Routes List */}
+			{detectedRoutes.length > 0 && (
+				<div className="space-y-3">
+					{displayRoutes.map((route, index) => (
+						<RouteCard
+							key={route.id}
+							route={route}
+							index={index}
+							isSelected={selectedRoute?.id === route.id}
+							onClick={() => handleRouteSelect(route)}
+						/>
+					))}
 
-          {/* Show More/Less Button */}
-          {detectedRoutes.length > 3 && (
-            <button
-              type="button"
-              onClick={() => setShowAllRoutes(!showAllRoutes)}
-              className="w-full py-2 px-4 text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors border border-blue-200 hover:border-blue-300"
-            >
-              {showAllRoutes
-                ? `Show Less (hiding ${detectedRoutes.length - 3} routes)`
-                : `Show All ${detectedRoutes.length} Routes`}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
+					{/* Show More/Less Button */}
+					{detectedRoutes.length > 3 && (
+						<button
+							type="button"
+							onClick={() => setShowAllRoutes(!showAllRoutes)}
+							className="w-full py-2 px-4 text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors border border-blue-200 hover:border-blue-300"
+						>
+							{showAllRoutes
+								? `Show Less (hiding ${detectedRoutes.length - 3} routes)`
+								: `Show All ${detectedRoutes.length} Routes`}
+						</button>
+					)}
+				</div>
+			)}
+		</div>
+	);
 };
