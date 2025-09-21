@@ -32,12 +32,6 @@ export const BackgroundLocationLogger: React.FC = () => {
 		sessionId,
 	} = useBackgroundLocationLogger({
 		defaultOptions: options,
-		onError: (error) => showError(error),
-		onStatusChange: (isRunning) => {
-			if (isRunning) {
-				showSuccess("Background location logging started!");
-			}
-		},
 	});
 
 	const handleRequestPermissions = async () => {

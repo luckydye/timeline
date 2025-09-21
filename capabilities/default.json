@@ -10,6 +10,9 @@
 		"geolocation:allow-request-permissions",
 		"geolocation:allow-get-current-position",
 		"geolocation:allow-watch-position",
+		"geolocation:allow-start-background-location",
+		"geolocation:allow-stop-background-location",
+		"geolocation:allow-is-background-location-running",
 		"opener:allow-default-urls",
 		"notification:allow-is-permission-granted",
 		"notification:default"

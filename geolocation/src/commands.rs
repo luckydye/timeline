@@ -40,3 +40,33 @@ pub(crate) async fn request_permissions<R: Runtime>(
 ) -> Result<PermissionStatus> {
     app.geolocation().request_permissions(permissions)
 }
+
+#[command]
+pub(crate) async fn start_background_location<R: Runtime>(
+    app: AppHandle<R>,
+    enable_high_accuracy: bool,
+    interval_ms: u64,
+) -> Result<()> {
+    app.geolocation().start_background_location(enable_high_accuracy, interval_ms)
+}
+
+#[command]
+pub(crate) async fn stop_background_location<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<()> {
+    app.geolocation().stop_background_location()
+}
+
+#[derive(serde::Serialize)]
+pub struct BackgroundLocationStatus {
+    #[serde(rename = "isRunning")]
+    pub is_running: bool,
+}
+
+#[command]
+pub(crate) async fn is_background_location_running<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<BackgroundLocationStatus> {
+    let is_running = app.geolocation().is_background_location_running()?;
+    Ok(BackgroundLocationStatus { is_running })
+}

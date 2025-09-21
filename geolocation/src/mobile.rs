@@ -104,6 +104,35 @@ impl<R: Runtime> Geolocation<R> {
             )
             .map_err(Into::into)
     }
+
+    pub fn start_background_location(
+        &self,
+        enable_high_accuracy: bool,
+        interval_ms: u64,
+    ) -> crate::Result<()> {
+        self.0
+            .run_mobile_plugin(
+                "startBackgroundLocation",
+                StartBackgroundLocationPayload {
+                    enable_high_accuracy,
+                    interval_ms,
+                },
+            )
+            .map_err(Into::into)
+    }
+
+    pub fn stop_background_location(&self) -> crate::Result<()> {
+        self.0
+            .run_mobile_plugin("stopBackgroundLocation", ())
+            .map_err(Into::into)
+    }
+
+    pub fn is_background_location_running(&self) -> crate::Result<bool> {
+        let response: BackgroundLocationStatusResponse = self.0
+            .run_mobile_plugin("isBackgroundLocationRunning", ())
+            .map_err(crate::Error::from)?;
+        Ok(response.is_running)
+    }
 }
 
 #[derive(Serialize)]
@@ -116,4 +145,17 @@ struct WatchPayload {
 #[serde(rename_all = "camelCase")]
 struct ClearWatchPayload {
     channel_id: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StartBackgroundLocationPayload {
+    enable_high_accuracy: bool,
+    interval_ms: u64,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct BackgroundLocationStatusResponse {
+    is_running: bool,
 }

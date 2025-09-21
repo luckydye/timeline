@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-is-background-location-running"
+description = "Enables the is_background_location_running command without any pre-configured scope."
+commands.allow = ["is_background_location_running"]
+
+[[permission]]
+identifier = "deny-is-background-location-running"
+description = "Denies the is_background_location_running command without any pre-configured scope."
+commands.deny = ["is_background_location_running"]

@@ -69,14 +69,43 @@ impl<R: Runtime> Geolocation<R> {
     }
 
     pub fn check_permissions(&self) -> crate::Result<PermissionStatus> {
-        Ok(PermissionStatus::default())
+        use tauri::plugin::PermissionState;
+        Ok(PermissionStatus {
+            location: PermissionState::Granted,
+            coarse_location: PermissionState::Granted,
+            background_location: PermissionState::Granted,
+        })
     }
 
     pub fn request_permissions(
         &self,
         _permissions: Option<Vec<PermissionType>>,
     ) -> crate::Result<PermissionStatus> {
-        Ok(PermissionStatus::default())
+        use tauri::plugin::PermissionState;
+        Ok(PermissionStatus {
+            location: PermissionState::Granted,
+            coarse_location: PermissionState::Granted,
+            background_location: PermissionState::Granted,
+        })
+    }
+
+    pub fn start_background_location(
+        &self,
+        _enable_high_accuracy: bool,
+        _interval_ms: u64,
+    ) -> crate::Result<()> {
+        // Desktop background location not implemented - return Ok for compatibility
+        Ok(())
+    }
+
+    pub fn stop_background_location(&self) -> crate::Result<()> {
+        // Desktop background location not implemented - return Ok for compatibility
+        Ok(())
+    }
+
+    pub fn is_background_location_running(&self) -> crate::Result<bool> {
+        // Desktop background location not implemented
+        Ok(false)
     }
 }
 

@@ -47,14 +47,6 @@ interface UseBackgroundLocationLoggerReturn {
 	sessionId: string | null;
 }
 
-interface UseBackgroundLocationLoggerOptions {
-	autoStart?: boolean;
-	defaultOptions?: BackgroundLocationOptions;
-	onLocationUpdate?: (location: unknown) => void;
-	onError?: (error: string) => void;
-	onStatusChange?: (isRunning: boolean) => void;
-}
-
 /**
  * Unified background location logging system
  *
@@ -75,10 +67,12 @@ export const useBackgroundLocationLogger = ({
 		enableHighAccuracy: false,
 		intervalMs: 15000, // 15 seconds for good balance
 	},
-	onLocationUpdate,
-	onError,
 	onStatusChange,
-}: UseBackgroundLocationLoggerOptions = {}): UseBackgroundLocationLoggerReturn => {
+}: {
+	autoStart?: boolean;
+	defaultOptions?: BackgroundLocationOptions;
+	onStatusChange?: (isRunning: boolean) => void;
+} = {}): UseBackgroundLocationLoggerReturn => {
 	// Authentication context
 	const { isAuthenticated, token } = useAuth();
 
@@ -112,10 +106,9 @@ export const useBackgroundLocationLogger = ({
 		} catch (err) {
 			const errorMessage = "Failed to check permissions";
 			setError(errorMessage);
-			onError?.(errorMessage);
 			throw err;
 		}
-	}, [onError]);
+	}, []);
 
 	// Check Android service status
 	const checkAndroidServiceStatus = useCallback(async () => {
@@ -128,10 +121,9 @@ export const useBackgroundLocationLogger = ({
 			console.error(err);
 			const errorMessage = "Failed to check Android service status";
 			setError(errorMessage);
-			onError?.(errorMessage);
 			return false;
 		}
-	}, [onError]);
+	}, []);
 
 	// Check Rust logger status
 	const refreshRustStatus = useCallback(async () => {
@@ -215,19 +207,17 @@ export const useBackgroundLocationLogger = ({
 				const errorMessage =
 					"Background location permissions required for continuous logging";
 				setError(errorMessage);
-				onError?.(errorMessage);
 			}
 
 			return hasAllPermissions;
 		} catch (err) {
 			const errorMessage = `Failed to request permissions: ${err}`;
 			setError(errorMessage);
-			onError?.(errorMessage);
 			return false;
 		} finally {
 			setIsLoading(false);
 		}
-	}, [onError]);
+	}, []);
 
 	// Start the coordinated background location logging system
 	const startBackgroundLocationLogging = useCallback(
@@ -289,7 +279,6 @@ export const useBackgroundLocationLogger = ({
 			} catch (err) {
 				const errorMessage = `Failed to start background location logging: ${err}`;
 				setError(errorMessage);
-				onError?.(errorMessage);
 
 				// Attempt cleanup on failure
 				try {
@@ -324,8 +313,6 @@ export const useBackgroundLocationLogger = ({
 			isAndroidServiceRunning,
 			isRustLoggerRunning,
 			stopRustLogger,
-			startRustLogger,
-			onError,
 			onStatusChange,
 		],
 	);
@@ -370,7 +357,6 @@ export const useBackgroundLocationLogger = ({
 		} catch (err) {
 			const errorMessage = `Failed to stop background location logging: ${err}`;
 			setError(errorMessage);
-			onError?.(errorMessage);
 		} finally {
 			setIsStopping(false);
 		}
@@ -379,7 +365,6 @@ export const useBackgroundLocationLogger = ({
 		isRustLoggerRunning,
 		stopRustLogger,
 		refreshStatus,
-		onError,
 		onStatusChange,
 	]);
 
@@ -418,14 +403,6 @@ export const useBackgroundLocationLogger = ({
 	useEffect(() => {
 		onStatusChange?.(isSystemRunning);
 	}, [isSystemRunning, onStatusChange]);
-
-	// Handle errors from Rust logger
-	useEffect(() => {
-		if (rustLoggerError) {
-			setError(rustLoggerError);
-			onError?.(rustLoggerError);
-		}
-	}, [rustLoggerError, onError]);
 
 	// Initialize Rust logger status on mount
 	useEffect(() => {

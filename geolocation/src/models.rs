@@ -23,6 +23,12 @@ pub struct PermissionStatus {
     ///
     /// On iOS it will have the same value as the `location` alias.
     pub coarse_location: PermissionState,
+    /// Permission state for background location tracking.
+    ///
+    /// On Android it requests/checks ACCESS_BACKGROUND_LOCATION, FOREGROUND_SERVICE and FOREGROUND_SERVICE_LOCATION permissions.
+    ///
+    /// On iOS it will have the same value as the `location` alias.
+    pub background_location: PermissionState,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -53,6 +59,7 @@ pub struct PositionOptions {
 pub enum PermissionType {
     Location,
     CoarseLocation,
+    BackgroundLocation,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

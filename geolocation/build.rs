@@ -8,6 +8,9 @@ const COMMANDS: &[&str] = &[
     "clear_watch",
     "check_permissions",
     "request_permissions",
+    "start_background_location",
+    "stop_background_location",
+    "is_background_location_running",
 ];
 
 fn main() {

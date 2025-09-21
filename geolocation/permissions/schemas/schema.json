@@ -343,6 +343,18 @@
           "markdownDescription": "Denies the get_current_position command without any pre-configured scope."
         },
         {
+          "description": "Enables the is_background_location_running command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-is-background-location-running",
+          "markdownDescription": "Enables the is_background_location_running command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the is_background_location_running command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-is-background-location-running",
+          "markdownDescription": "Denies the is_background_location_running command without any pre-configured scope."
+        },
+        {
           "description": "Enables the request_permissions command without any pre-configured scope.",
           "type": "string",
           "const": "allow-request-permissions",
@@ -353,6 +365,30 @@
           "type": "string",
           "const": "deny-request-permissions",
           "markdownDescription": "Denies the request_permissions command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the start_background_location command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-start-background-location",
+          "markdownDescription": "Enables the start_background_location command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the start_background_location command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-start-background-location",
+          "markdownDescription": "Denies the start_background_location command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the stop_background_location command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-stop-background-location",
+          "markdownDescription": "Enables the stop_background_location command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the stop_background_location command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-stop-background-location",
+          "markdownDescription": "Denies the stop_background_location command without any pre-configured scope."
         },
         {
           "description": "Enables the watch_position command without any pre-configured scope.",
