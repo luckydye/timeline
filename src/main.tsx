@@ -212,20 +212,12 @@ function LocationHistoryApp() {
 
 			// Highlight the loaded route on the map
 			setHighlightedRoute(detectedRoute);
-			console.log(
-				"Loaded saved route:",
-				savedRoute.name,
-				"with",
-				locationData.length,
-				"points",
-			);
 		}
 	};
 
 	// Handle route highlighting
 	const handleRouteHighlight = (route: DetectedRoute | null) => {
 		setHighlightedRoute(route);
-		console.log("Highlighting route:", route?.id || "none");
 		// Clear selected place when highlighting a route
 		if (route) {
 			setSelectedPlace(null);
@@ -239,7 +231,6 @@ function LocationHistoryApp() {
 		if (place) {
 			setHighlightedRoute(null);
 		}
-		console.log("Selected place:", place?.name || "none");
 	};
 
 	// Handle user profile icon click to focus on user position
@@ -437,7 +428,7 @@ function LocationHistoryApp() {
 					ref={mapRef}
 					locationData={locationData}
 					locations={locationsData}
-					onPersonClick={console.log}
+					onPersonClick={() => {}}
 					position={positionData}
 					highlightedRoute={highlightedRoute || undefined}
 					savedPlaces={allPlaces}

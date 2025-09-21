@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { API_CONFIG, debugLog, getApiUrl, getAuthHeaders } from "../config";
+import { API_CONFIG, getApiUrl, getAuthHeaders } from "../config";
 import { useAuth } from "./useAuth";
 
 interface LocationPoint {
@@ -56,8 +56,6 @@ export const useLatestPosition = () => {
 					stats: `From ${from.toLocaleDateString()} to ${to.toLocaleDateString()}`,
 				}));
 
-				debugLog(from, to);
-
 				const response = await fetch(
 					`${getApiUrl(API_CONFIG.ENDPOINTS.ROUTES)}?from=${from.toISOString()}&to=${to.toISOString()}&device=${deviceId}`,
 					{
@@ -82,8 +80,6 @@ export const useLatestPosition = () => {
 
 				// Validate data structure
 				if (!Array.isArray(data) && !Array.isArray(data.flat?.())) {
-					console.log(data);
-					console.warn("Unexpected data format received:", data);
 					throw new Error("Invalid data format received from API");
 				}
 

@@ -93,7 +93,6 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
 							<button
 								type="button"
 								onClick={() => {
-									console.log("asd");
 									setShowPopover(false);
 								}}
 							>
