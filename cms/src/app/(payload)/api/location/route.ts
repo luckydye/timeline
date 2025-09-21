@@ -12,12 +12,6 @@ type LocationRequest = {
 	session_id: string;
 }[];
 
-const db = drizzle({
-	connection: {
-		url: "file:./data/location.db",
-	},
-});
-
 const positions = sqlite.sqliteTable("positions", {
 	id: sqlite.int().primaryKey({ autoIncrement: true }),
 	userId: sqlite.int(),
@@ -25,16 +19,6 @@ const positions = sqlite.sqliteTable("positions", {
 	lng: sqlite.real(),
 	timestamp: sqlite.int(),
 });
-
-await db.run(sql`CREATE TABLE IF NOT EXISTS \`positions\` (
-   \`id\` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-   \`userId\` integer,
-   \`lat\` real,
-   \`lng\` real,
-   \`timestamp\` integer
-);`);
-
-console.log(await db.select().from(positions));
 
 export const POST = async (req: Request) => {
 	console.log(await db.select().from(positions));
@@ -80,12 +64,28 @@ export const POST = async (req: Request) => {
 				},
 			});
 
+			const db = drizzle({
+				connection: {
+					url: "file:./data/location.db",
+				},
+			});
+
+			await db.run(sql`CREATE TABLE IF NOT EXISTS \`positions\` (
+        \`id\` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        \`userId\` integer,
+        \`lat\` real,
+        \`lng\` real,
+        \`timestamp\` integer
+      );`);
+
 			await db.insert(positions).values({
 				userId: userData.id,
 				lat: position.coords[0],
 				lng: position.coords[1],
 				timestamp: position.timestamp,
 			});
+
+			console.log(await db.select().from(positions));
 
 			return new Response(
 				JSON.stringify({
