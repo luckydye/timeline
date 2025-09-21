@@ -9,8 +9,8 @@ import { calculateDistance } from "../utils/mapUtils";
  */
 export const LocationStats: React.FC<{
 	locationData: LocationPoint[];
-	fromDate?: string;
-	toDate?: string;
+	fromDate?: Date;
+	toDate?: Date;
 }> = ({ locationData, fromDate, toDate }) => {
 	// Calculate selected days from date range
 	const selectedDays = useMemo(() => {

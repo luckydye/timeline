@@ -1,7 +1,5 @@
 import type React from "react";
 import { useEffect, useState } from "react";
-import type { LocationPoint } from "../types";
-import { LocationStats } from "./LocationStats";
 
 /**
  * Modern mobile-first date range controls for location data
@@ -9,8 +7,7 @@ import { LocationStats } from "./LocationStats";
  */
 export const LocationControls: React.FC<{
 	onDateChange: (fromDate?: Date, toDate?: Date) => void;
-	locationData: LocationPoint[];
-}> = ({ onDateChange, locationData }) => {
+}> = ({ onDateChange }) => {
 	const [fromDate, setFromDate] = useState("");
 	const [toDate, setToDate] = useState("");
 
@@ -88,13 +85,6 @@ export const LocationControls: React.FC<{
 
 	return (
 		<div className="bg-white min-h-0">
-			{/* Location Stats at the top */}
-			<LocationStats
-				locationData={locationData}
-				fromDate={fromDate}
-				toDate={toDate}
-			/>
-
 			<div className="px-4">
 				{/* Quick Presets */}
 				<div className="space-y-3">

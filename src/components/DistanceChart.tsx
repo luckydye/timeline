@@ -26,9 +26,8 @@ interface ActivityData {
  */
 export const DistanceChart: React.FC<{
 	locationData: LocationPoint[];
-	fromDate: string;
-	toDate: string;
-	className?: string;
+	fromDate: Date;
+	toDate: Date;
 }> = ({ locationData, fromDate, toDate }) => {
 	// Calculate activity data based on the timespan
 	const activityData = useMemo(() => {
@@ -54,7 +53,7 @@ export const DistanceChart: React.FC<{
 
 	if (activityData.length === 0) {
 		return (
-			<div className={`bg-white rounded-lg`}>
+			<div className="px-4">
 				<div className="flex items-center justify-between mb-4">
 					<h3 className="text-lg font-semibold text-gray-800 flex items-center">
 						<svg
@@ -96,7 +95,7 @@ export const DistanceChart: React.FC<{
 	}
 
 	return (
-		<div className={`bg-white rounded-lg`}>
+		<div className="px-4">
 			<div className="flex items-center justify-between mb-4">
 				<h3 className="text-lg font-semibold text-gray-800 flex items-center">
 					<svg
