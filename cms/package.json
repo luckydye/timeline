@@ -15,11 +15,13 @@
     "start": "next start"
   },
   "dependencies": {
+    "@libsql/client": "^0.15.15",
     "@payloadcms/db-postgres": "3.55.0-canary.2",
     "@payloadcms/db-sqlite": "3.55.0-canary.2",
     "@payloadcms/next": "3.55.0-canary.2",
     "@payloadcms/richtext-lexical": "3.55.0-canary.2",
     "@payloadcms/ui": "3.55.0-canary.2",
+    "drizzle-orm": "^0.44.5",
     "graphql": "^16.8.1",
     "next": "15.4.4",
     "payload": "3.55.0-canary.2",

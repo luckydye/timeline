@@ -1,4 +1,7 @@
 import configPromise from "@payload-config";
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/libsql/node";
+import * as sqlite from "drizzle-orm/sqlite-core";
 import { headers as getHeaders } from "next/headers";
 import { getPayload } from "payload";
 
@@ -9,7 +12,33 @@ type LocationRequest = {
 	session_id: string;
 }[];
 
+const db = drizzle({
+	connection: {
+		url: "file:./data/location.db",
+	},
+});
+
+const positions = sqlite.sqliteTable("positions", {
+	id: sqlite.int().primaryKey({ autoIncrement: true }),
+	userId: sqlite.int(),
+	lat: sqlite.real(),
+	lng: sqlite.real(),
+	timestamp: sqlite.int(),
+});
+
+await db.run(sql`CREATE TABLE IF NOT EXISTS \`positions\` (
+   \`id\` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+   \`userId\` integer,
+   \`lat\` real,
+   \`lng\` real,
+   \`timestamp\` integer
+);`);
+
+console.log(await db.select().from(positions));
+
 export const POST = async (req: Request) => {
+	console.log(await db.select().from(positions));
+
 	const payload = await getPayload({
 		config: configPromise,
 	});
@@ -49,6 +78,13 @@ export const POST = async (req: Request) => {
 				data: {
 					location: position.coords,
 				},
+			});
+
+			await db.insert(positions).values({
+				userId: userData.id,
+				lat: position.coords[0],
+				lng: position.coords[1],
+				timestamp: position.timestamp,
 			});
 
 			return new Response(
