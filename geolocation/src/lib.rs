@@ -41,8 +41,6 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("geolocation")
         .invoke_handler(tauri::generate_handler![
             commands::get_current_position,
-            commands::watch_position,
-            commands::clear_watch,
             commands::check_permissions,
             commands::request_permissions,
             commands::start_background_location,

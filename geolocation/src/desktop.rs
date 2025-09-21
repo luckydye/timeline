@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-License-Identifier: MIT
 
-use serde::{de::DeserializeOwned, Serialize};
+use serde::de::DeserializeOwned;
 use tauri::{
-    ipc::{Channel, InvokeResponseBody},
     plugin::PluginApi,
     AppHandle, Runtime,
 };
@@ -29,44 +28,7 @@ impl<R: Runtime> Geolocation<R> {
         Ok(Position::default())
     }
 
-    pub fn watch_position<F: Fn(WatchEvent) + Send + Sync + 'static>(
-        &self,
-        options: PositionOptions,
-        callback: F,
-    ) -> crate::Result<u32> {
-        let channel = Channel::new(move |event| {
-            let payload = match event {
-                InvokeResponseBody::Json(payload) => serde_json::from_str::<WatchEvent>(&payload)
-                    .unwrap_or_else(|error| {
-                        WatchEvent::Error(format!(
-                            "Couldn't deserialize watch event payload: `{error}`"
-                        ))
-                    }),
-                _ => WatchEvent::Error("Unexpected watch event payload.".to_string()),
-            };
 
-            callback(payload);
-
-            Ok(())
-        });
-        let id = channel.id();
-
-        self.watch_position_inner(options, channel)?;
-
-        Ok(id)
-    }
-
-    pub(crate) fn watch_position_inner(
-        &self,
-        _options: PositionOptions,
-        _callback_channel: Channel,
-    ) -> crate::Result<()> {
-        Ok(())
-    }
-
-    pub fn clear_watch(&self, _channel_id: u32) -> crate::Result<()> {
-        Ok(())
-    }
 
     pub fn check_permissions(&self) -> crate::Result<PermissionStatus> {
         use tauri::plugin::PermissionState;
@@ -107,18 +69,4 @@ impl<R: Runtime> Geolocation<R> {
         // Desktop background location not implemented
         Ok(false)
     }
-}
-
-#[derive(Serialize)]
-#[allow(unused)] // TODO:
-struct WatchPayload {
-    options: PositionOptions,
-    channel: Channel,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-#[allow(unused)] // TODO:
-struct ClearWatchPayload {
-    channel_id: u32,
 }

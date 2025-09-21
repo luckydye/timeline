@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 import {
-	Channel,
 	checkPermissions as checkPluginPermissions,
 	invoke,
 	type PermissionState,
@@ -122,36 +121,11 @@ export type BackgroundLocationStatus = {
 	isRunning: boolean;
 };
 
-export async function watchPosition(
-	options: PositionOptions,
-	cb: (location: Position | null, error?: string) => void,
-): Promise<number> {
-	const channel = new Channel<Position | string>();
-	channel.onmessage = (message) => {
-		if (typeof message === "string") {
-			cb(null, message);
-		} else {
-			cb(message);
-		}
-	};
-	await invoke("plugin:geolocation|watch_position", {
-		options,
-		channel,
-	});
-	return channel.id;
-}
-
 export async function getCurrentPosition(
 	options?: PositionOptions,
 ): Promise<Position> {
 	return await invoke("plugin:geolocation|get_current_position", {
 		options,
-	});
-}
-
-export async function clearWatch(channelId: number): Promise<void> {
-	await invoke("plugin:geolocation|clear_watch", {
-		channelId,
 	});
 }
 

@@ -93,11 +93,3 @@ pub struct Position {
     /// The GPS coordinates along with the accuracy of the data.
     pub coords: Coordinates,
 }
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[cfg_attr(feature = "specta", derive(specta::Type))]
-#[serde(untagged)]
-pub enum WatchEvent {
-    Position(Position),
-    Error(String),
-}
