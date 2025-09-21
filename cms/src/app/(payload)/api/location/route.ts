@@ -21,8 +21,6 @@ const positions = sqlite.sqliteTable("positions", {
 });
 
 export const POST = async (req: Request) => {
-	console.log(await db.select().from(positions));
-
 	const payload = await getPayload({
 		config: configPromise,
 	});

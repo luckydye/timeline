@@ -22,7 +22,7 @@ jobs:
           SSH_HOST: "debian.luckydye.de"
           SSH_PORT: "33"
           SSH_USER: "location-history"
-      - run: task -t Deploy.yml cleanup pull restart
-        env:
-          REMOTE_WORKING_DIR: "/home/location-history/app"
-          GIT_URL: git@github.com:luckydye/location-history.git
+      # - run: task -t Deploy.yml cleanup pull restart
+      #   env:
+      #     REMOTE_WORKING_DIR: "/home/location-history/app"
+      #     GIT_URL: git@github.com:luckydye/location-history.git
