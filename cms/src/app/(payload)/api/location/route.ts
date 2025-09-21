@@ -2,6 +2,13 @@ import configPromise from "@payload-config";
 import { headers as getHeaders } from "next/headers";
 import { getPayload } from "payload";
 
+type LocationRequest = {
+	timestamp: string;
+	position: { timestamp: number; coords: [number, number] };
+	accuracy: number;
+	session_id: string;
+}[];
+
 export const POST = async (req: Request) => {
 	const payload = await getPayload({
 		config: configPromise,
@@ -17,30 +24,32 @@ export const POST = async (req: Request) => {
 		});
 
 		try {
-			const body = await req.json();
+			const body = (await req.json()) as LocationRequest;
 
 			console.info("Location:", body);
 
-			// const userLocations = await payload.find({
-			// 	collection: "locations",
-			// 	where: {
-			// 		user: {
-			// 			equals: userData.id,
-			// 		},
-			// 	},
-			// });
+			const position = body[body.length - 1]?.position;
 
-			// if (!userLocations.docs[0]) {
-			// 	throw new Error("Could not find user location");
-			// }
+			const userLocations = await payload.find({
+				collection: "locations",
+				where: {
+					user: {
+						equals: userData.id,
+					},
+				},
+			});
 
-			// await payload.update({
-			// 	collection: "locations", // required
-			// 	id: userLocations.docs[0]?.id, // required
-			// 	data: {
-			// 		location: [lng, lat],
-			// 	},
-			// });
+			if (!userLocations.docs[0]) {
+				throw new Error("Could not find user location");
+			}
+
+			await payload.update({
+				collection: "locations", // required
+				id: userLocations.docs[0]?.id, // required
+				data: {
+					location: position.coords,
+				},
+			});
 
 			return new Response(
 				JSON.stringify({
@@ -64,6 +73,6 @@ export const POST = async (req: Request) => {
 	}
 
 	return new Response("", {
-		status: 404,
+		status: 403,
 	});
 };

@@ -77,7 +77,7 @@ impl Default for HttpServerConfig {
             headers: None,
             request_timeout_ms: 10000, // 10 seconds
             batch_size: 10,
-            batch_interval_seconds: 3,
+            batch_interval_seconds: 10,
         }
     }
 }
