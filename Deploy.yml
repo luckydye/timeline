@@ -57,4 +57,4 @@ tasks:
     cmds:
       - ssh remote 'docker compose -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml down'
       - ssh remote 'docker compose -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml pull'
-      - ssh remote 'docker compose -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml up'
+      - ssh remote 'docker compose -d -f {{.REMOTE_WORKING_DIR}}/cms/docker-compose.yml up --build'
