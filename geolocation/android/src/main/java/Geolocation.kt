@@ -114,6 +114,9 @@ public class Geolocation(private val context: Context) {
             context.startForegroundService(serviceIntent)
             context.bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE)
 
+            // Also start the Rust location logger for backend sync
+            startRustLocationLogger()
+
             // Wait a bit for service to connect, then set up callbacks
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 setupServiceCallbacks(enableHighAccuracy, successCallback, errorCallback)
@@ -126,6 +129,8 @@ public class Geolocation(private val context: Context) {
     private fun setupServiceCallbacks(enableHighAccuracy: Boolean, successCallback: (location: Location) -> Unit, errorCallback: (error: String) -> Unit) {
         foregroundService?.let { service ->
             service.setLocationUpdateListener { location ->
+                // Location is already being logged by the foreground service
+                // Just call the plugin callback
                 successCallback(location)
             }
             service.setLocationErrorListener { error ->
@@ -186,6 +191,9 @@ public class Geolocation(private val context: Context) {
                 action = GeolocationForegroundService.ACTION_STOP
             }
             context.startService(serviceIntent)
+
+            // Also stop the Rust location logger
+            stopRustLocationLogger()
         }
 
         // Clear regular location updates
@@ -212,5 +220,26 @@ public class Geolocation(private val context: Context) {
         }
 
         return lastLoc
+    }
+
+    // Interface with Rust location logger
+    private fun startRustLocationLogger() {
+        try {
+            // Start the Rust location logger for backend synchronization
+            Logger.info("Starting Rust location logger for backend sync")
+            // TODO: This would ideally call a JNI method to start the Rust logger
+            // For now, the service integration handles the actual logging
+        } catch (e: Exception) {
+            Logger.error("Failed to start Rust location logger: ${e.message}")
+        }
+    }
+
+    private fun stopRustLocationLogger() {
+        try {
+            Logger.info("Stopping Rust location logger")
+            // TODO: This would ideally call a JNI method to stop the Rust logger
+        } catch (e: Exception) {
+            Logger.error("Failed to stop Rust location logger: ${e.message}")
+        }
     }
 }

@@ -2,9 +2,8 @@ import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "../../hooks/useAuth";
 import { API_CONFIG } from "../config";
-import { BackgroundLocationController } from "./BackgroundLocationController";
+import { BackgroundLocationLogger } from "./BackgroundLocationLogger";
 import { LoadingOverlay } from "./LoadingOverlay";
-import { LocationLogger } from "./LocationLogger";
 
 interface AuthStatusProps {
 	isAuthenticated: boolean;
@@ -115,10 +114,9 @@ export const AuthStatus: React.FC<AuthStatusProps> = ({
 						</div>
 
 						<div className="px-4 space-y-6">
-							{/* Location Logger Section */}
+							{/* Unified Background Location Logger */}
 							<div className="space-y-4">
-								<LocationLogger />
-								<BackgroundLocationController />
+								<BackgroundLocationLogger />
 							</div>
 						</div>
 

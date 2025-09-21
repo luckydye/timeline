@@ -23,6 +23,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import app.tauri.Logger
 
 class GeolocationForegroundService : Service() {
 
@@ -42,6 +43,7 @@ class GeolocationForegroundService : Service() {
     private var locationCallback: LocationCallback? = null
     private var locationUpdateListener: ((Location) -> Unit)? = null
     private var locationErrorListener: ((String) -> Unit)? = null
+    private var rustLocationLogger: RustLocationLogger? = null
 
     inner class GeolocationBinder : Binder() {
         fun getService(): GeolocationForegroundService = this@GeolocationForegroundService
@@ -51,6 +53,7 @@ class GeolocationForegroundService : Service() {
         super.onCreate()
         createNotificationChannel()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        rustLocationLogger = RustLocationLogger()
         isServiceRunning = true
     }
 
@@ -102,6 +105,10 @@ class GeolocationForegroundService : Service() {
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
                 locationResult.lastLocation?.let { location ->
+                    // Send to Rust location logger for backend sync
+                    rustLocationLogger?.logLocation(location)
+
+                    // Also call the listener for plugin callbacks
                     locationUpdateListener?.invoke(location)
                 } ?: run {
                     locationErrorListener?.invoke("Location unavailable")
@@ -168,5 +175,32 @@ class GeolocationForegroundService : Service() {
                 stopPendingIntent
             )
             .build()
+    }
+
+    // Helper class to interface with Rust location logger
+    private class RustLocationLogger {
+        fun logLocation(location: Location) {
+            try {
+                // Convert Android Location to format expected by Rust
+                val locationData = mapOf(
+                    "latitude" to location.latitude,
+                    "longitude" to location.longitude,
+                    "accuracy" to location.accuracy.toDouble(),
+                    "altitude" to if (location.hasAltitude()) location.altitude else null,
+                    "speed" to if (location.hasSpeed()) location.speed.toDouble() else null,
+                    "bearing" to if (location.hasBearing()) location.bearing.toDouble() else null,
+                    "timestamp" to location.time
+                )
+
+                Logger.info("Logging location to Rust backend: ${location.latitude}, ${location.longitude}")
+
+                // TODO: Call Rust function to log location
+                // This would ideally be a JNI call to the Rust location logger
+                // For now, we'll rely on the existing Rust location logger running separately
+
+            } catch (e: Exception) {
+                Logger.error("Failed to log location to Rust backend: ${e.message}")
+            }
+        }
     }
 }

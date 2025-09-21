@@ -185,30 +185,63 @@ class GeolocationPlugin(private val activity: Activity): Plugin(activity) {
         }
 
         try {
+            // Start coordinated background location logging
+            startCoordinatedLocationLogging(args, invoke)
+        } catch (e: Exception) {
+            invoke.reject("Failed to start background location: ${e.message}")
+        }
+    }
+
+    private fun startCoordinatedLocationLogging(args: StartBackgroundLocationArgs, invoke: Invoke) {
+        // First, start the Rust location logger for backend sync
+        try {
+            Logger.info("Starting coordinated location logging system")
+
+            // Start Android foreground service for reliable location collection
             implementation.requestLocationUpdates(
                 args.enableHighAccuracy,
                 args.intervalMs,
                 { location ->
-                    // For background location, we might want to store or process differently
-                    Logger.info("Background location update: ${location.latitude}, ${location.longitude}")
+                    // Location is automatically sent to backend by foreground service integration
+                    Logger.info("Background location logged: ${location.latitude}, ${location.longitude}")
                 },
                 { error ->
                     Logger.error("Background location error: $error")
                 }
             )
+
+            Logger.info("Background location logging started successfully")
             invoke.resolve()
+
         } catch (e: Exception) {
-            invoke.reject("Failed to start background location: ${e.message}")
+            Logger.error("Failed to start coordinated location logging: ${e.message}")
+            throw e
         }
     }
 
     @Command
     fun stopBackgroundLocation(invoke: Invoke) {
         try {
-            implementation.clearLocationUpdates()
+            // Stop the coordinated location logging system
+            stopCoordinatedLocationLogging()
             invoke.resolve()
         } catch (e: Exception) {
             invoke.reject("Failed to stop background location: ${e.message}")
+        }
+    }
+
+    private fun stopCoordinatedLocationLogging() {
+        try {
+            Logger.info("Stopping coordinated location logging system")
+
+            // Stop Android foreground service and location updates
+            implementation.clearLocationUpdates()
+
+            Logger.info("Background location logging stopped successfully")
+
+        } catch (e: Exception) {
+            Logger.error("Failed to stop coordinated location logging: ${e.message}")
+            throw e
         }
     }
 

@@ -3,23 +3,14 @@ import { useEffect, useState } from "react";
 import type { LocationPoint } from "../types";
 import { LocationStats } from "./LocationStats";
 
-interface LocationControlsProps {
-	onDateChange: (fromDate?: Date, toDate?: Date) => void;
-	isLoading: boolean;
-	stats: string;
-	locationData: LocationPoint[];
-}
-
 /**
  * Modern mobile-first date range controls for location data
  * Designed to work as a tab in the bottom drawer
  */
-export const LocationControls: React.FC<LocationControlsProps> = ({
-	onDateChange,
-	isLoading,
-	stats,
-	locationData,
-}) => {
+export const LocationControls: React.FC<{
+	onDateChange: (fromDate?: Date, toDate?: Date) => void;
+	locationData: LocationPoint[];
+}> = ({ onDateChange, locationData }) => {
 	const [fromDate, setFromDate] = useState("");
 	const [toDate, setToDate] = useState("");
 
@@ -100,8 +91,6 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
 			{/* Location Stats at the top */}
 			<LocationStats
 				locationData={locationData}
-				isLoading={isLoading}
-				stats={stats}
 				fromDate={fromDate}
 				toDate={toDate}
 			/>
@@ -137,7 +126,6 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
 							<button
 								key={days}
 								onClick={() => setPresetRange(days)}
-								disabled={isLoading}
 								className="px-4 py-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-xl text-sm font-medium text-gray-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border border-gray-200 hover:border-gray-300"
 							>
 								{label}
@@ -180,7 +168,6 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
 								name="dateFrom"
 								value={fromDate}
 								onChange={(e) => handleDateChange("from", e.target.value)}
-								disabled={isLoading}
 								className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:bg-gray-50 transition-colors bg-white"
 							/>
 						</div>
@@ -198,7 +185,6 @@ export const LocationControls: React.FC<LocationControlsProps> = ({
 								name="dateTo"
 								value={toDate}
 								onChange={(e) => handleDateChange("to", e.target.value)}
-								disabled={isLoading}
 								min={fromDate}
 								className="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:bg-gray-50 transition-colors bg-white"
 							/>
