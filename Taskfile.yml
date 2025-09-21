@@ -10,18 +10,18 @@ tasks:
 
   dev:
     cmds:
-      - bun tauri dev
+      - bun x tauri dev
 
   build:
     cmds:
-      - bun tauri android build --debug
+      - bun x tauri android build --debug
 
   android:
     cmds:
-      - bun tauri android dev
+      - bun x tauri android dev
 
   ios:
     env:
       APPLE_DEVELOPMENT_TEAM: "V54JVP5QGU"
     cmds:
-      - bun tauri ios dev
+      - bun x tauri ios dev

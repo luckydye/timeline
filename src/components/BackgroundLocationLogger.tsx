@@ -2,21 +2,14 @@ import type React from "react";
 import { useState } from "react";
 import {
 	getBackgroundLocationLoggerStatusText,
-	getBatteryOptimizationTips,
 	useBackgroundLocationLogger,
 } from "../hooks/useBackgroundLocationLogger";
 import { useToast } from "./Toast";
 
-interface BackgroundLocationLoggerProps {
-	className?: string;
-}
-
-export const BackgroundLocationLogger: React.FC<
-	BackgroundLocationLoggerProps
-> = ({ className = "" }) => {
+export const BackgroundLocationLogger: React.FC = () => {
 	const [options, setOptions] = useState({
-		enableHighAccuracy: false,
-		intervalMs: 15000,
+		enableHighAccuracy: true,
+		intervalMs: 5000,
 	});
 
 	const { showSuccess, showError, showWarning } = useToast();
@@ -112,13 +105,12 @@ export const BackgroundLocationLogger: React.FC<
 		isRustLoggerRunning,
 	);
 
-	const batteryTips = getBatteryOptimizationTips(options);
 	const hasRequiredPermissions = permissions?.backgroundLocation === "granted";
 	const canStart = hasRequiredPermissions && !isSystemRunning;
 	const canStop = isSystemRunning;
 
 	return (
-		<div className={`bg-white rounded-lg shadow-sm border p-4 ${className}`}>
+		<div className={`bg-white rounded-lg shadow-sm border p-4`}>
 			<h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
 				<div className="w-3 h-3 bg-purple-500 rounded-full"></div>
 				Background Location Logger
@@ -261,51 +253,47 @@ export const BackgroundLocationLogger: React.FC<
 
 			{/* Action Buttons */}
 			<div className="space-y-2">
-				{!hasRequiredPermissions && (
-					<button
-						type="button"
-						onClick={handleRequestPermissions}
-						disabled={isLoading}
-						className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-					>
-						{isLoading ? "Requesting..." : "Request Permissions"}
-					</button>
-				)}
+				<button
+					type="button"
+					onClick={handleRequestPermissions}
+					disabled={isLoading}
+					className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+				>
+					{isLoading ? "Requesting..." : "Request Permissions"}
+				</button>
 
-				{hasRequiredPermissions && (
-					<div className="flex gap-2">
-						{canStart && (
-							<button
-								type="button"
-								onClick={handleStartLogging}
-								disabled={isStarting || isLoading}
-								className="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-							>
-								{isStarting ? "Starting..." : "Start Logging"}
-							</button>
-						)}
-
-						{canStop && (
-							<button
-								type="button"
-								onClick={handleStopLogging}
-								disabled={isStopping || isLoading}
-								className="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-							>
-								{isStopping ? "Stopping..." : "Stop Logging"}
-							</button>
-						)}
-
+				<div className="flex gap-2">
+					{canStart && (
 						<button
 							type="button"
-							onClick={refreshStatus}
-							disabled={isLoading}
-							className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+							onClick={handleStartLogging}
+							disabled={isStarting || isLoading}
+							className="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
 						>
-							Refresh
+							{isStarting ? "Starting..." : "Start Logging"}
 						</button>
-					</div>
-				)}
+					)}
+
+					{canStop && (
+						<button
+							type="button"
+							onClick={handleStopLogging}
+							disabled={isStopping || isLoading}
+							className="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+						>
+							{isStopping ? "Stopping..." : "Stop Logging"}
+						</button>
+					)}
+
+					<button
+						type="button"
+						onClick={refreshStatus}
+						disabled={isLoading}
+						className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+					>
+						Refresh
+					</button>
+				</div>
 			</div>
 
 			{/* Error Display */}
@@ -316,31 +304,6 @@ export const BackgroundLocationLogger: React.FC<
 					</p>
 				</div>
 			)}
-
-			{/* Battery Tips */}
-			<div className="mt-4 p-3 bg-blue-50 rounded-lg">
-				<h5 className="text-xs font-medium text-blue-800 mb-2">
-					G'day! Battery Optimization Tips:
-				</h5>
-				<ul className="text-xs text-blue-700 space-y-1">
-					{batteryTips.map((tip, index) => (
-						<li key={index} className="flex items-start gap-1">
-							<span className="text-blue-500 mt-0.5">•</span>
-							<span>{tip}</span>
-						</li>
-					))}
-				</ul>
-			</div>
-
-			{/* System Info */}
-			<div className="mt-3 p-3 bg-purple-50 rounded-lg">
-				<p className="text-xs text-purple-700">
-					<strong>How it works:</strong> Android foreground service captures GPS
-					locations reliably (even when phone is locked), then the Rust backend
-					batches and sends them to your server. Fair dinkum reliable location
-					tracking!
-				</p>
-			</div>
 		</div>
 	);
 };

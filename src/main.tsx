@@ -134,18 +134,6 @@ function LocationHistoryApp() {
 		}
 	}, [dataError, showError, clearDataError]);
 
-	React.useEffect(() => {
-		if (savedPlacesError) {
-			showError(savedPlacesError);
-		}
-	}, [savedPlacesError, showError]);
-
-	React.useEffect(() => {
-		if (savedRoutesError) {
-			showError(savedRoutesError);
-		}
-	}, [savedRoutesError, showError]);
-
 	// Handle initial app loading and auth modal visibility
 	useEffect(() => {
 		// On first load with auth loading, keep initial load state

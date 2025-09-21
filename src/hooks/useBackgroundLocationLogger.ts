@@ -124,7 +124,8 @@ export const useBackgroundLocationLogger = ({
 				await isBackgroundLocationRunning();
 			setIsAndroidServiceRunning(status.isRunning);
 			return status.isRunning;
-		} catch {
+		} catch (err) {
+			console.error(err);
 			const errorMessage = "Failed to check Android service status";
 			setError(errorMessage);
 			onError?.(errorMessage);
@@ -493,34 +494,4 @@ export const getBackgroundLocationLoggerStatusText = (
 	}
 
 	return "🔴 Stopped - No location logging active";
-};
-
-/**
- * Get battery usage tips based on current settings
- */
-export const getBatteryOptimizationTips = (
-	options: BackgroundLocationOptions,
-) => {
-	const tips = [];
-
-	if (options.intervalMs < 10000) {
-		tips.push(
-			"Consider increasing interval to 10+ seconds for better battery life",
-		);
-	}
-
-	if (options.enableHighAccuracy) {
-		tips.push(
-			"High accuracy GPS uses more battery - disable if precision isn't critical",
-		);
-	}
-
-	tips.push(
-		"Location tracking shows a persistent notification - this is required by Android",
-	);
-	tips.push(
-		"Check device battery optimization settings if tracking stops unexpectedly",
-	);
-
-	return tips;
 };
