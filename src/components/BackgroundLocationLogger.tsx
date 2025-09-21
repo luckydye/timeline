@@ -110,42 +110,34 @@ export const BackgroundLocationLogger: React.FC = () => {
 				Background Location Logger
 			</h3>
 
-			{/* System Status Overview */}
-			<div className="mb-4 p-3 bg-gray-50 rounded-lg">
-				<h4 className="text-sm font-medium text-gray-700 mb-2">
-					System Status
-				</h4>
-				<div className="space-y-2">
-					<div className="flex items-center justify-between">
-						<span className="text-sm text-gray-600">Overall:</span>
-						<span className="text-sm font-medium">{statusText}</span>
-					</div>
-					<div className="flex items-center justify-between text-xs text-gray-500">
-						<span>Android Service:</span>
-						<span
-							className={
-								isAndroidServiceRunning ? "text-green-600" : "text-red-600"
-							}
-						>
-							{isAndroidServiceRunning ? "Running" : "Stopped"}
-						</span>
-					</div>
-					<div className="flex items-center justify-between text-xs text-gray-500">
-						<span>Backend Logger:</span>
-						<span
-							className={
-								isRustLoggerRunning ? "text-green-600" : "text-red-600"
-							}
-						>
-							{isRustLoggerRunning ? "Running" : "Stopped"}
-						</span>
-					</div>
-				</div>
+			<h4 className="text-sm font-medium text-gray-700 mb-2">System Status</h4>
+
+			<div className="flex items-center justify-between">
+				<span className="text-sm text-gray-600">Overall:</span>
+				<span className="text-sm font-medium">{statusText}</span>
+			</div>
+			<div className="flex items-center justify-between text-xs text-gray-500">
+				<span>Android Service:</span>
+				<span
+					className={
+						isAndroidServiceRunning ? "text-green-600" : "text-red-600"
+					}
+				>
+					{isAndroidServiceRunning ? "Running" : "Stopped"}
+				</span>
+			</div>
+			<div className="flex items-center justify-between text-xs text-gray-500">
+				<span>Backend Logger:</span>
+				<span
+					className={isRustLoggerRunning ? "text-green-600" : "text-red-600"}
+				>
+					{isRustLoggerRunning ? "Running" : "Stopped"}
+				</span>
 			</div>
 
 			{/* Statistics */}
 			{isSystemRunning && (
-				<div className="mb-4">
+				<div className="mb-4 mt-4">
 					<h4 className="text-sm font-medium text-gray-700 mb-2">Statistics</h4>
 					<div className="grid grid-cols-2 gap-4 text-xs">
 						<div>
